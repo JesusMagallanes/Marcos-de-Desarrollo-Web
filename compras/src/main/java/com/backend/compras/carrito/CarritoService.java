@@ -142,11 +142,24 @@ public class CarritoService {
         return releerCarrito(usuarioId);
     }
 
+    /**
+     * Borra todas las líneas con una sentencia y saca el carrito del contexto
+     * de persistencia.
+     *
+     * <p>El {@code detach} es lo que hace que funcione dentro del checkout. Ahí
+     * el carrito ya se leyó con sus líneas (de ellas sale el pedido), así que
+     * siguen en memoria después del DELETE. Vaciar la colección —lo que se
+     * hacía— activaba el {@code orphanRemoval}: al confirmar, Hibernate volvía a
+     * borrar esas líneas, no encontraba ninguna fila y abortaba la transacción
+     * entera. Cada compra contra entrega acababa en un 409 y se deshacía.
+     * Desacoplado (y por cascada, sus líneas), Hibernate deja de seguirlo; el
+     * pedido y el envío de la misma transacción siguen gestionados.
+     */
     @Transactional
     public CarritoResponse vaciar(Long usuarioId) {
         Carrito carrito = obtenerOCrear(usuarioId);
         itemRepositorio.borrarTodoElCarrito(carrito.getId());
-        carrito.vaciar();
+        entityManager.detach(carrito);
         return vacio();
     }
 
