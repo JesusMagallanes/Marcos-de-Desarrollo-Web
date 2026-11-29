@@ -48,6 +48,20 @@ class CheckoutDraft {
   final pais = TextEditingController(text: 'PE');
 
   String modalidad = 'envio';
+
+  /// Dirección de entrega con la forma que espera `POST /pagos/preferencia`.
+  Map<String, dynamic> entregaJson() => {
+        'receptorNombre': nombre.text.trim(),
+        'telefonoContacto': telefono.text.trim(),
+        'calle': calle.text.trim(),
+        'numero': numero.text.trim(),
+        'referencia': referencia.text.trim(),
+        'codigoPostal': codigoPostal.text.trim(),
+        'distrito': distrito.text.trim(),
+        'provincia': provincia.text.trim(),
+        'departamento': departamento.text.trim(),
+        'pais': pais.text.trim().isEmpty ? 'PE' : pais.text.trim().toUpperCase(),
+      };
   MetodoPago? metodoSeleccionado;
   int paso = 1;
 

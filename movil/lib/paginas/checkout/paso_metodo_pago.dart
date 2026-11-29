@@ -4,12 +4,14 @@ import 'package:provider/provider.dart';
 import '../../../nucleo/api/error_api.dart';
 import '../../../nucleo/config/tema.dart';
 import '../../../nucleo/modelos/metodo_pago.dart';
+import '../../../nucleo/servicios/carrito_servicio.dart';
 import '../../../nucleo/servicios/compras_servicio.dart';
 import '../../../widgets/boton_accion.dart';
 import '../../../widgets/formatos.dart';
 import '../../../widgets/indicador_pasos.dart';
 import 'checkout_estado.dart';
 import 'datos_tarjeta.dart';
+import '../pedidos/pagina_compra_realizada.dart';
 import 'resultado_pago.dart';
 
 class PasoMetodoPago extends StatefulWidget {
@@ -29,7 +31,10 @@ class PasoMetodoPago extends StatefulWidget {
 }
 
 class _PasoMetodoPagoEstado extends State<PasoMetodoPago> {
-  late final Future<List<MetodoPago>> _metodos;
+  // No es final: «Reintentar» la vuelve a asignar, y con `late final` eso
+  // lanzaba LateInitializationError en vez de reintentar.
+  late Future<List<MetodoPago>> _metodos;
+  bool _comprando = false;
 
   @override
   void initState() {
@@ -45,7 +50,7 @@ class _PasoMetodoPagoEstado extends State<PasoMetodoPago> {
 
   void _confirmar() {
     final metodo = widget.draft.metodoSeleccionado;
-    if (metodo == null) return;
+    if (metodo == null || _comprando) return;
 
     if (metodo.requierePasarela) {
       Navigator.of(context).push(
@@ -56,11 +61,46 @@ class _PasoMetodoPagoEstado extends State<PasoMetodoPago> {
       return;
     }
 
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => const ResultadoPago(sinProveedor: true),
-      ),
-    );
+    _comprarSinPasarela(metodo);
+  }
+
+  /// Contra entrega: no hay pasarela a la que ir, así que la compra se cierra
+  /// aquí mismo. Antes este camino enseñaba "proveedor no configurado" sin
+  /// llamar al backend, que sí sabe cerrar estas compras.
+  Future<void> _comprarSinPasarela(MetodoPago metodo) async {
+    setState(() => _comprando = true);
+    final compras = context.read<ComprasServicio>();
+    final carrito = context.read<CarritoServicio>();
+    final navegador = Navigator.of(context);
+    final mensajero = ScaffoldMessenger.of(context);
+    try {
+      final id = await compras.comprarSinPasarela(
+        metodoPagoId: metodo.id,
+        entrega: widget.draft.entregaJson(),
+      );
+      final pedido = await compras.pedido(id);
+      // El servidor vació el carrito al convertirlo en pedido.
+      await carrito.cargar();
+      if (!mounted) return;
+      navegador.pushReplacement(
+        MaterialPageRoute<void>(
+          builder: (_) => PaginaCompraRealizada(
+            pedido: pedido,
+            correo: widget.draft.correo.text.trim(),
+          ),
+        ),
+      );
+    } on ErrorApi catch (e) {
+      mensajero.showSnackBar(
+        SnackBar(
+          content: Text(e.mensajeCompleto),
+          backgroundColor: Paleta.rojo,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _comprando = false);
+    }
   }
 
   @override

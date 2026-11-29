@@ -538,7 +538,11 @@ class _TarjetaFavorito extends StatelessWidget {
         border: Border.all(color: const Color(0xFFEAEAEA)),
       ),
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
-      child: Row(
+      // IntrinsicHeight: la columna de la derecha usa un Spacer para bajar la
+      // fila del precio, y dentro de la lista recibía alto infinito
+      // («RenderFlex children have non-zero flex…»). Mismo caso que el carrito.
+      child: IntrinsicHeight(
+        child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           GestureDetector(
@@ -659,6 +663,7 @@ class _TarjetaFavorito extends StatelessWidget {
             ),
           ),
         ],
+        ),
       ),
     );
   }

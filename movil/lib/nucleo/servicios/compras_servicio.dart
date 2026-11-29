@@ -31,6 +31,23 @@ class ComprasServicio {
     return _lista(datos).map((e) => MetodoPago.desdeJson(e)).toList();
   }
 
+  /// Compra con un método sin pasarela (contra entrega).
+  ///
+  /// El backend cierra la compra en esta misma petición: reserva el stock, deja
+  /// el pedido CONFIRMADO, crea el envío y vacía el carrito. Devuelve el id del
+  /// pedido. Los métodos con pasarela no pasan por aquí: necesitan volver de
+  /// MercadoPago, que la app todavía no gestiona.
+  Future<int> comprarSinPasarela({
+    required int metodoPagoId,
+    required Map<String, dynamic> entrega,
+  }) async {
+    final datos = await _api.post(
+      '/pagos/preferencia',
+      cuerpo: {'metodoPagoId': metodoPagoId, 'entrega': entrega},
+    ) as Map<String, dynamic>;
+    return (datos['pedidoId'] as num).toInt();
+  }
+
   /// El backend valida los mismos límites que [Direccion] y actualiza también
   /// la línea de texto del perfil. El id del usuario NO se toma de aquí: sale
   /// del token.

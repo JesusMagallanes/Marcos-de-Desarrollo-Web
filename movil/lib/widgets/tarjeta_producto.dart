@@ -110,6 +110,22 @@ class TarjetaProducto extends StatelessWidget {
 ///   frontend Angular, no a un recurso del catálogo. Con el gateway delante
 ///   esa ruta da 500; sin él, 401. Mejor no pedirla y mostrar el respaldo
 ///   local (el icono de "sin imagen").
+/// URL de la foto de un producto lista para cargar, o null si no hay foto.
+///
+/// El backend devuelve rutas relativas (`/uploads/…`): sin el servidor delante
+/// la imagen no se puede pedir. `/Img/…` es el marcador de la web antigua y en
+/// el móvil se trata como "sin foto". Todas las pantallas pasan por aquí; antes
+/// cada una lo resolvía a su manera y una llevaba la IP de la red de casa de
+/// alguien escrita a mano.
+String? urlImagenProducto(String? url) {
+  final limpia = url?.trim() ?? '';
+  if (limpia.isEmpty || limpia.startsWith('/Img/')) return null;
+  if (limpia.startsWith('http')) return limpia;
+  return limpia.startsWith('/')
+      ? '${Entorno.apiUrl}$limpia'
+      : '${Entorno.apiUrl}/$limpia';
+}
+
 class ImagenProducto extends StatelessWidget {
   const ImagenProducto({
     super.key,
@@ -122,17 +138,8 @@ class ImagenProducto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final limpia = url?.trim() ?? '';
-
-    // Vacío o el placeholder heredado de la web antigua: no sirve para el
-    // móvil, se cae al respaldo local.
-    if (limpia.isEmpty || limpia.startsWith('/Img/')) {
-      return const _SinImagen();
-    }
-
-    final absoluta = limpia.startsWith('http')
-        ? limpia
-        : '${Entorno.apiUrl}$limpia';
+    final absoluta = urlImagenProducto(url);
+    if (absoluta == null) return const _SinImagen();
 
     return CachedNetworkImage(
       imageUrl: absoluta,

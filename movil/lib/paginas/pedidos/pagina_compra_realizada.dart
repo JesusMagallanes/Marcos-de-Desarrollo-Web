@@ -136,9 +136,13 @@ class PaginaCompraRealizada extends StatelessWidget {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text(
-                            'Total pagado',
-                            style: TextStyle(
+                          // Contra entrega queda CONFIRMADO sin cobrar: el
+                          // dinero llega con el repartidor, no está pagado aún.
+                          Text(
+                            pedido.estado == 'PAGADO'
+                                ? 'Total pagado'
+                                : 'Total a pagar al recibir',
+                            style: const TextStyle(
                               fontSize: 13,
                               color: Paleta.verdeOscuro,
                             ),

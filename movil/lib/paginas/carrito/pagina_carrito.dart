@@ -418,7 +418,9 @@ class _CarritoVacio extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           SizedBox(
-            height: 196,
+            // 196 se quedaba 8 px corto para la tarjeta (chip + foto + dos líneas
+            // de nombre + precio) y se desbordaba por abajo.
+            height: 212,
             child: FutureBuilder<List<Producto>>(
               future: context.read<CatalogoServicio>().productos(),
               builder: (context, estado) {

@@ -35,12 +35,19 @@ class _DatosTarjetaEstado extends State<DatosTarjeta> {
   @override
   void initState() {
     super.initState();
-    _numero.addListener(() => setState(() {}));
-    _titular.addListener(() => setState(() {}));
+    _numero.addListener(_redibujar);
+    _titular.addListener(_redibujar);
   }
+
+  void _redibujar() => setState(() {});
 
   @override
   void dispose() {
+    // Los listeners se quitan ANTES de borrar: `clear()` avisa a quien escucha,
+    // y el listener llamaba a setState sobre esta pantalla, que ya se está
+    // destruyendo (assert «_lifecycleState != defunct» al salir del formulario).
+    _numero.removeListener(_redibujar);
+    _titular.removeListener(_redibujar);
     _numero
       ..clear()
       ..dispose();

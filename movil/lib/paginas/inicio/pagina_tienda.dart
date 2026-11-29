@@ -13,6 +13,7 @@ import '../categorias/pagina_categorias.dart';
 import '../chat/chat_pagina.dart';
 import '../producto/pagina_producto.dart';
 import 'buscador_widget.dart';
+import '../../widgets/tarjeta_producto.dart';
 
 class PaginaTienda extends StatefulWidget {
   const PaginaTienda({super.key});
@@ -512,9 +513,9 @@ class _TarjetaProductoFigma extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String? urlImagen = producto.imagenes.isNotEmpty
-        ? producto.imagenes.first
-        : producto.imagenUrl;
+    final String? urlImagen = urlImagenProducto(
+      producto.imagenes.isNotEmpty ? producto.imagenes.first : producto.imagenUrl,
+    );
 
     return GestureDetector(
       onTap: alPulsar,

@@ -8,6 +8,7 @@ import '../../nucleo/servicios/catalogo_servicio.dart';
 import '../../widgets/boton_favorito.dart';
 import '../producto/pagina_producto.dart';
 import '../inicio/buscador_widget.dart';
+import '../../widgets/tarjeta_producto.dart';
 
 class PaginaCategoriaProductos extends StatefulWidget {
   final Categoria? categoria;
@@ -621,18 +622,9 @@ class _TarjetaProductoCategoria extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    String? urlImagen = producto.imagenes.isNotEmpty
-        ? producto.imagenes.first
-        : producto.imagenUrl;
-
-    if (urlImagen != null &&
-        urlImagen.isNotEmpty &&
-        !urlImagen.startsWith('http')) {
-      const String baseUrl = 'http://192.168.1.35:8080';
-      urlImagen = urlImagen.startsWith('/')
-          ? '$baseUrl$urlImagen'
-          : '$baseUrl/$urlImagen';
-    }
+    final String? urlImagen = urlImagenProducto(
+      producto.imagenes.isNotEmpty ? producto.imagenes.first : producto.imagenUrl,
+    );
 
     return GestureDetector(
       onTap: () => Navigator.of(context).push(

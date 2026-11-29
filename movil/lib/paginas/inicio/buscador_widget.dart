@@ -6,6 +6,7 @@ import '../../nucleo/config/tema.dart';
 import '../../nucleo/modelos/producto.dart';
 import '../../nucleo/servicios/catalogo_servicio.dart';
 import '../producto/pagina_producto.dart';
+import '../../widgets/tarjeta_producto.dart';
 
 class BuscadorWidget extends StatefulWidget {
   const BuscadorWidget({super.key});
@@ -305,9 +306,9 @@ class _TarjetaBusquedaHorizontal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String? urlImagen = producto.imagenes.isNotEmpty
-        ? producto.imagenes.first
-        : producto.imagenUrl;
+    final String? urlImagen = urlImagenProducto(
+      producto.imagenes.isNotEmpty ? producto.imagenes.first : producto.imagenUrl,
+    );
 
     return GestureDetector(
       onTap: () => Navigator.of(context).push(
