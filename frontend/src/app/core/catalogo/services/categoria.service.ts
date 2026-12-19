@@ -5,7 +5,7 @@ import { CacheLecturaService, TTL } from '../../offline';
 import { RUTAS_CATALOGO } from '../catalogo.routes';
 import { Categoria, CategoriaRequest } from '../models';
 
-/** Categorías — servicio `catalogo` (:8081). */
+/** Categorías — módulo `catalogo` del backend. */
 @Injectable({ providedIn: 'root' })
 export class CategoriaService {
   private readonly http = inject(HttpClient);

@@ -126,7 +126,7 @@ describe('errorInterceptor', () => {
   });
 
   it('si un proxy duplica la cabecera, se queda con el primer valor', async () => {
-    // El gateway y el servicio destino pueden acumularla: "abc-123, abc-123".
+    // Un proxy y el backend pueden acumularla: "abc-123, abc-123".
     const error = await provocar(500, null, { 'X-Correlation-Id': 'abc-123, abc-123' });
 
     expect(error.correlacionId).toBe('abc-123');

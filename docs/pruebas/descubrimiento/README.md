@@ -1,7 +1,7 @@
 # Recorridos de descubrimiento con cuatro visitantes
 
 La validación final del recomendador: cuatro visitantes distintos navegan la
-tienda de verdad —Chromium, gateway, servicios y PostgreSQL— y se comprueban
+tienda de verdad —Chromium, backend y PostgreSQL— y se comprueban
 las garantías que cerraron las fases A–I.
 
 ```
@@ -85,5 +85,5 @@ la base aislada. No se fabrica ninguna firma ni se toca otro sujeto.
 
 La salida marca cada comprobación con `OK` o `FALLA` y el visitante al que
 pertenece. Los logs de la pila se leen con `docker compose -p smartzone-e2e
-logs catalogo` **antes** de que `ejecutar.py` la derribe; para mirarlos con
+logs backend` **antes** de que `ejecutar.py` la derribe; para mirarlos con
 calma, lanza `visitantes.py` a mano con la pila ya levantada.

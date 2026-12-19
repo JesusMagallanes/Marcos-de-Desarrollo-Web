@@ -1,7 +1,7 @@
 /** Estados del envío. Definidos aquí porque son del dominio de compras. */
 export type EstadoEnvio = 'PENDIENTE' | 'EN_TRANSITO' | 'ENTREGADO';
 
-/** Servicio `compras` (:8083). El envío se crea al confirmarse el pago. */
+/** Módulo `compras` del backend. El envío se crea al confirmarse el pago. */
 export interface Envio {
   id: number;
   pedidoId: number;

@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { RUTAS_USUARIOS } from '../usuarios.routes';
 import { CambioRol, PerfilUpdate, Usuario, UsuarioCreate } from '../models';
 
-/** Gestión administrativa de usuarios — servicio `usuarios` (:8082). */
+/** Gestión administrativa de usuarios — módulo `usuarios` del backend. */
 @Injectable({ providedIn: 'root' })
 export class UsuarioService {
   private readonly http = inject(HttpClient);

@@ -1,6 +1,6 @@
 import { API } from '../shared/config/api.base';
 
-/** Rutas del servicio `compras` (:8083). */
+/** Rutas del módulo `compras` del backend. */
 export const RUTAS_COMPRAS = {
   carrito: {
     base: `${API}/carrito`,

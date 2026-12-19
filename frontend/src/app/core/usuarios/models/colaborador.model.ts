@@ -1,5 +1,5 @@
 /**
- * Solicitudes para vender en la tienda — servicio `usuarios` (:8082).
+ * Solicitudes para vender en la tienda — módulo `usuarios` del backend.
  *
  * El contrato completo está en `docs/contrato-colaboradores.md`. Aquí solo las
  * formas que viajan por HTTP.

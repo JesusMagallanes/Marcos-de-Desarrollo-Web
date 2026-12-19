@@ -449,10 +449,7 @@ En la app puedes comprar **contra entrega**. El pago con tarjeta, Yape o Plin (M
 |---|---|---|
 | App móvil | Flutter | — |
 | Web | Angular | 4200 (desarrollo) |
-| Gateway | Spring Boot | 8080 |
-| Catálogo | Spring Boot | 8081 |
-| Usuarios | Spring Boot | 8082 |
-| Compras | Spring Boot | 8083 |
+| Backend (usuarios, catálogo con inventario y compras) | Spring Boot | 8080 |
 | Base de datos | PostgreSQL | 5432 |
 
 ### 14.2 Levantar el backend
@@ -464,13 +461,10 @@ En la app puedes comprar **contra entrega**. El pago con tarjeta, Yape o Plin (M
    docker compose --profile neon up -d
    ```
 
-3. Sin Docker, un terminal por servicio, empezando por `usuarios`:
+3. Sin Docker:
 
    ```bash
-   cd usuarios    && ./mvnw spring-boot:run
-   cd catalogo    && ./mvnw spring-boot:run
-   cd compras     && ./mvnw spring-boot:run
-   cd web-gateway && ./mvnw spring-boot:run
+   cd backend && ./mvnw spring-boot:run
    ```
 
 **Variables opcionales:**
@@ -502,7 +496,7 @@ La app se conecta sola al backend:
 
 ```bash
 flutter test --exclude-tags integracion   # pruebas de la app sin backend
-./mvnw verify                             # en cada servicio (requiere Docker)
+./mvnw verify                             # en backend/ (requiere Docker)
 ```
 
 El recorrido completo de la app en un emulador está descrito en `movil/README.md`.

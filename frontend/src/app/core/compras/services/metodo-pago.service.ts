@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { RUTAS_COMPRAS } from '../compras.routes';
 import { MetodoPago, MetodoPagoRequest } from '../models';
 
-/** Métodos de pago — servicio `compras` (:8083). */
+/** Métodos de pago — módulo `compras` del backend. */
 @Injectable({ providedIn: 'root' })
 export class MetodoPagoService {
   private readonly http = inject(HttpClient);

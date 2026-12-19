@@ -53,8 +53,7 @@ Para saber tu IP: `ipconfig` en Windows, `ifconfig` o `ip a` en Linux y macOS.
 Si la app no carga nada, mira el pie de "Mi cuenta": en desarrollo enseña
 contra qué backend está hablando.
 
-Siempre se apunta al **gateway (:8080)**, nunca a un servicio suelto: es la
-única puerta de entrada y la que enruta a catálogo, usuarios y compras.
+Siempre se apunta al **backend (:8080)**, que atiende toda la API.
 
 ## Pruebas
 
@@ -70,7 +69,7 @@ error de la app. Si aun así te quedas fuera, reinicia los servicios que llevan
 el contador en memoria:
 
 ```bash
-docker compose restart usuarios web-gateway
+docker compose restart backend
 ```
 
 Además hay un **recorrido de la app entera** en un emulador, tocando la interfaz

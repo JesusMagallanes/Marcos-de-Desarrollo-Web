@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { RUTAS_COMPRAS } from '../compras.routes';
 import { CambioEstadoPedido, EstadoPedido, Pedido } from '../models';
 
-/** Pedidos — servicio `compras` (:8083). */
+/** Pedidos — módulo `compras` del backend. */
 @Injectable({ providedIn: 'root' })
 export class PedidoService {
   private readonly http = inject(HttpClient);

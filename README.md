@@ -1,24 +1,34 @@
-# SmartZone — Tienda de tecnología (microservicios)
+# SmartZone — Tienda de tecnología
 
-Migración del monolito Spring Boot + Thymeleaf a 4 servicios y un frontend Angular.
+Un backend Spring Boot (**monolito modular**), un frontend Angular y una app móvil Flutter.
 
-| Puerto | Módulo | Responsabilidad | BD |
-|---|---|---|---|
-| 4200 | [frontend/](frontend/) | Angular 21 (solo desarrollo) | — |
-| 8080 | [web-gateway/](web-gateway/) | Enruta `/api/**` y sirve el bundle Angular | no |
-| 8081 | [catalogo/](catalogo/) | Productos, categorías, marcas, chatbot | esquema `catalogo` |
-| 8082 | [usuarios/](usuarios/) | Autenticación, JWT, usuarios, roles y alta de colaboradores | esquema `usuarios` |
-| 8083 | [compras/](compras/) | Carrito, pedidos, pagos, envíos | esquema `compras` |
+| Puerto | Carpeta | Responsabilidad |
+|---|---|---|
+| 4200 | [frontend/](frontend/) | Angular 21 |
+| 8080 | [backend/](backend/) | Toda la API `/api/**`; puede servir también el bundle Angular |
+| — | [movil/](movil/) | App Flutter; habla con el backend en `:8080` |
 
-El monolito original queda en [Web-de-Ventas-de-Computadoras/](Web-de-Ventas-de-Computadoras/) como
-referencia. No se arranca.
+El backend es **un solo proceso** con tres módulos, cada uno dueño de su esquema en la misma base:
+
+| Módulo | Responsabilidad | Esquema |
+|---|---|---|
+| [usuarios](backend/src/main/java/com/backend/usuarios/) | Autenticación, JWT, usuarios, roles y alta de colaboradores | `usuarios` |
+| [catalogo](backend/src/main/java/com/backend/catalogo/) | Productos, categorías, marcas, **inventario**, valoraciones, descubrimiento, chatbot e IA | `catalogo` |
+| [compras](backend/src/main/java/com/backend/compras/) | Carrito, pedidos, pagos, envíos | `compras` |
+
+Antes eran cuatro servicios (`usuarios`, `catalogo`, `compras` y `web-gateway`). La API no cambió ni una
+ruta y **la base de datos tampoco**: una creada por los microservicios funciona tal cual. Ver
+[de microservicios a monolito](#de-microservicios-a-monolito).
+
+El monolito original (Thymeleaf) queda en [Web-de-Ventas-de-Computadoras/](Web-de-Ventas-de-Computadoras/)
+como referencia. No se arranca.
 
 ## Contenido
 
 - [1. Configuración](#1-configuración) · [Google y Facebook](#1b-login-con-google-y-facebook-opcional)
-- [2. Arranque](#2-arranque) · [3. Despliegue](#3-despliegue-como-una-sola-app)
-- [Decisiones de arquitectura](#decisiones-de-arquitectura) · [Estructura de un servicio](#estructura-de-un-servicio)
-- [La saga de compra](#la-saga-de-compra) · [Resiliencia entre servicios](#resiliencia-entre-servicios)
+- [2. Arranque](#2-arranque) · [3. Despliegue](#3-despliegue-web-y-api-juntas)
+- [Decisiones de arquitectura](#decisiones-de-arquitectura) · [Estructura de un módulo](#estructura-de-un-módulo)
+- [La saga de compra](#la-saga-de-compra) · [Cómo se hablan los módulos](#cómo-se-hablan-los-módulos)
 - [Roles y alta de colaboradores](#roles-y-alta-de-colaboradores) · [Row Level Security](#row-level-security)
 - [IA aplicada](#ia-aplicada) · [Frontend](#frontend)
 - [OWASP Top 10](#owasp-top-10-2021) · [DDoS](#defensa-frente-a-abuso-ddos) · [Métricas](#métricas-de-seguridad)
@@ -36,7 +46,7 @@ cp .env.example .env        # Git Bash
 Copy-Item .env.example .env # PowerShell
 ```
 
-Los cuatro servicios lo leen solos al arrancar:
+El backend lo lee solo al arrancar:
 
 ```properties
 spring.config.import=optional:file:../.env[.properties],optional:file:./.env[.properties]
@@ -50,8 +60,8 @@ del código.
 
 | Variable | Obligatoria | Nota |
 |---|---|---|
-| `DB_URL` · `DB_USER` · `DB_PASSWORD` | **Sí** | Neon o Postgres local. Cada servicio crea su propio esquema |
-| `JWT_SECRET` | **Sí** | Genera uno con `openssl rand -base64 48`; mínimo 32 bytes e idéntico en los cuatro |
+| `DB_URL` · `DB_USER` · `DB_PASSWORD` | **Sí** | Neon o Postgres local. Cada módulo crea su propio esquema |
+| `JWT_SECRET` | **Sí** | Genera uno con `openssl rand -base64 48`; mínimo 32 bytes |
 | `ADMIN_PASSWORD` | No | Vacío = no se crea administrador inicial |
 | `GOOGLE_CLIENT_ID` · `GOOGLE_CLIENT_SECRET` | No | Vacío = sin botón de Google |
 | `FACEBOOK_CLIENT_ID` · `FACEBOOK_CLIENT_SECRET` | No | Vacío = sin botón de Facebook |
@@ -107,7 +117,7 @@ valida esas propiedades al arrancar y **un `client-id` vacío tumba el servicio*
 credenciales; el resto simplemente no existe, y el frontend consulta
 `GET /api/auth/proveedores` para saber qué botones pintar.
 
-**URLs de callback a registrar** (apuntan al gateway, no al servicio):
+**URLs de callback a registrar:**
 
 | Proveedor | Dónde | URI exacta |
 |---|---|---|
@@ -118,13 +128,13 @@ credenciales; el resto simplemente no existe, y el frontend consulta
 
 ```
 Angular  ──"Continuar con Google"──►  :8080/oauth2/authorization/google
-                                              │  (gateway → usuarios)
+                                              │
                                               ▼
                                         Google / Facebook
                                               │
                                               ▼
                                 :8080/login/oauth2/code/google
-                                              │  (gateway → usuarios)
+                                              │
                                               ▼
                               OAuth2SuccessHandler: crea o busca la cuenta,
                                     firma el JWT y redirige a
@@ -134,10 +144,10 @@ Angular  ──"Continuar con Google"──►  :8080/oauth2/authorization/googl
 El token viaja en el **fragmento** (`#`), no en la query, para que no acabe en los logs del
 servidor ni en la cabecera `Referer`. Angular lo consume, lo guarda y limpia la URL.
 
-**El servicio `usuarios` tiene dos cadenas de seguridad** por este motivo: el flujo de código
+**El flujo social tiene su propia cadena de seguridad** por este motivo: el flujo de código
 de autorización necesita sesión para conservar el `state` entre la ida y la vuelta, mientras
 que el resto de la API es stateless. La sesión dura solo el handshake; a partir del JWT todo
-vuelve a ser stateless, que es lo único que funciona entre los cuatro servicios.
+vuelve a ser stateless.
 
 ## 2. Arranque
 
@@ -147,37 +157,33 @@ vuelve a ser stateless, que es lo único que funciona entre los cuatro servicios
 docker compose --profile default up --build
 ```
 
-Levanta Postgres, los cuatro servicios y el frontend en nginx, respetando el orden de arranque
+Levanta Postgres, el backend y el frontend en nginx, respetando el orden de arranque
 mediante *healthchecks*. Con `--profile neon` omite el Postgres local y usa la base del `.env`.
 
 ### Sin Docker (para desarrollar)
 
-Docker reconstruye la imagen en cada cambio, lo que se hace lento mientras programas. Para
-iterar sobre un servicio conviene levantarlo a mano y dejar el resto en Compose. Una terminal
-por servicio; no hace falta exportar nada, cada uno lee el `.env`:
+Dos terminales; no hace falta exportar nada, el backend lee el `.env`:
 
 ```bash
-cd usuarios     && ./mvnw spring-boot:run     # 8082 — primero: emite los tokens
-cd catalogo     && ./mvnw spring-boot:run     # 8081
-cd compras      && ./mvnw spring-boot:run     # 8083
-cd web-gateway  && ./mvnw spring-boot:run     # 8080
-cd frontend     && pnpm start                  # 4200
+cd backend   && ./mvnw spring-boot:run     # 8080
+cd frontend  && pnpm start                  # 4200
 ```
 
-Abre `http://localhost:4200`. El proxy de Angular manda `/api/**` al gateway.
+Abre `http://localhost:4200`. El proxy de Angular manda `/api/**` al backend. Flyway crea los tres
+esquemas en el primer arranque.
 
-Flyway crea los tres esquemas en el primer arranque de cada servicio.
-
-## 3. Despliegue como una sola app
+## 3. Despliegue: web y API juntas
 
 ```bash
 cd frontend && pnpm run build
-cp -r dist/frontend/browser/* ../web-gateway/src/main/resources/static/
-cd ../web-gateway && ./mvnw package
-java -jar target/web-gateway-0.0.1-SNAPSHOT.jar
+mkdir -p ../backend/src/main/resources/static
+cp -r dist/frontend/browser/* ../backend/src/main/resources/static/
+cd ../backend && ./mvnw package
+java -jar target/smartzone-0.0.1-SNAPSHOT.jar
 ```
 
-El gateway sirve el bundle en `/` con *fallback* a `index.html` para las rutas del router.
+El backend sirve el bundle en `/` con *fallback* a `index.html` para las rutas del router. Para la app
+móvil basta con desplegar el backend.
 
 ---
 
@@ -185,42 +191,47 @@ El gateway sirve el bundle en `/` con *fallback* a `index.html` para las rutas d
 
 **Paquete por funcionalidad, no por capa.** El monolito agrupaba `Model/`, `Repository/`,
 `Service/`, `Controller/` — justo lo que hizo invisible dónde estaban las fronteras del
-dominio. Ahora cada servicio agrupa por concepto (`producto/`, `carrito/`, `pedido/`) con sus
-capas dentro, y `shared/` para seguridad, errores y clientes HTTP.
+dominio. Ahora cada módulo agrupa por concepto (`producto/`, `carrito/`, `pedido/`) con sus
+capas dentro, y un único `shared/` para seguridad, errores y configuración.
 
-**Validación de JWT en cada servicio, no solo en el gateway.** Los puertos 8081-8083 son
-alcanzables directamente; si la autorización viviera solo en el gateway, bastaría llamar a
-`:8081` para saltársela. Se usa `oauth2-resource-server` en lugar de un filtro propio.
+### De microservicios a monolito
 
-**Un esquema por servicio en la misma instancia.** Da propiedad de datos sin el coste de
-migrar a tres bases. `ddl-auto=validate` + Flyway: cuatro servicios con `ddl-auto=update`
-sobre la misma base sería una carrera de migraciones.
+**Por qué.** Los cuatro servicios compartían base, despliegue y equipo: pagaban el coste de estar
+separados (llamadas HTTP, reintentos, tokens entre servicios, diecisiete clases copiadas cuatro veces,
+cuatro JVM) sin aprovechar lo que eso compra, que es desplegar y escalar por separado.
 
-**RestClient, no OpenFeign.** Solo existe una llamada entre servicios (compras → catálogo,
-para precios y stock). Un único consumidor no justifica arrastrar Spring Cloud entero.
+**Qué se conserva.** Las fronteras. Cada módulo sigue siendo dueño de su esquema, sus entidades y sus
+migraciones, y nadie hace un `JOIN` al esquema de otro.
 
-**Sin Eureka ni Config Server.** Tres destinos fijos y conocidos; el descubrimiento de
-servicios resuelve un problema que este sistema no tiene.
+**Un esquema por módulo, tres historiales de Flyway.** Cada módulo numera sus migraciones por su cuenta
+en `db/migration/<modulo>/`, y `MigracionesConfig` lanza los tres. Juntarlas en una sola numeración
+habría obligado a reescribir historiales en bases que ya existen. Cada entidad declara su esquema en
+`@Table(schema = …)`; no hay `default_schema`, para que olvidarlo dé error y no una tabla en el sitio
+equivocado.
+
+**El inventario no tiene endpoint.** `/api/inventario/**` solo existía para que `compras` llamara a
+`catalogo` por HTTP. Ahora es una llamada a un método, así que la ruta desapareció: desde fuera no hay
+forma de mover el stock sin comprar.
 
 **Comentarios cortos en el código, el porqué aquí.** En el código quedan una o dos líneas que
 dicen *qué* hace algo; el razonamiento largo —por qué se eligió una opción, qué fallo del
 monolito cierra, qué pasaría sin ello— vive en este documento. Así el código se lee rápido y
 la explicación no queda desperdigada en cincuenta archivos.
 
-### Estructura de un servicio
+### Estructura de un módulo
 
-Los cuatro comparten el mismo esqueleto, para que moverse entre ellos no requiera aprender
-nada nuevo:
+Los tres comparten el mismo esqueleto, para que moverse entre ellos no requiera aprender nada nuevo:
 
 ```
-com.backend.<servicio>/
-├── <concepto>/              producto/, carrito/, pedido/, usuario/…
+com.backend/
+├── <modulo>/<concepto>/     catalogo/producto/, compras/carrito/, usuarios/usuario/…
 │   ├── XController.java     entrada HTTP, @PreAuthorize, validación
 │   ├── XService.java        reglas de negocio y transacciones
 │   ├── XRepository.java     acceso a datos (solo lo usa el Service)
 │   ├── X.java               entidad JPA
 │   └── dto/XDtos.java       records de entrada y salida
-└── shared/
+├── web/                     el bundle de Angular y su política de caché
+└── shared/                  lo transversal, una sola vez
     ├── security/            SecurityConfig, RespuestasSeguridad, JWT
     ├── seguridad/           LimitadorPeticiones, RateLimitFilter, cabeceras, RLS
     ├── metricas/            Metricas (catálogo de nombres), MetricasSeguridad
@@ -234,11 +245,11 @@ Tres reglas que el monolito rompía:
 1. **La entidad nunca sale del `Service`.** Al controlador solo van DTOs (`record`).
 2. **El `Repository` solo se inyecta en el `Service`.** El `CarritoController` del monolito
    inyectaba `MetodoPagoRepository` directo y creaba métodos de pago desde el controlador.
-3. **Nada de `System.out.println`.** SLF4J y un `@RestControllerAdvice` por servicio.
+3. **Nada de `System.out.println`.** SLF4J y un `@RestControllerAdvice` común.
 
 ### La saga de compra
 
-El checkout toca dos servicios y una pasarela externa, repartido en **dos peticiones HTTP**
+El checkout toca dos módulos y una pasarela externa, repartido en **dos peticiones HTTP**
 separadas por el tiempo que el usuario tarde en pagar. Ninguna transacción de base de datos
 cubre eso, así que el estado se persiste paso a paso en `saga_checkout` y cada paso tiene su
 compensación.
@@ -270,7 +281,7 @@ total con envío que la pasarela no cobraba.
 
 El carrito se lee **una sola vez** por checkout y de esa lectura salen las líneas del pedido,
 el importe que se cobra y el desglose que verá el comprador. Se construía dos veces —una para
-el total y otra dentro de `crearDesdeCarrito`— lo que además de una segunda llamada a catálogo
+el total y otra dentro de `crearDesdeCarrito`— lo que además de una segunda consulta al catálogo
 eran dos fotos distintas de los precios.
 
 `pedido` guarda `subtotal`, `costo_envio` y `total`, con un CHECK que exige que el primero más
@@ -297,8 +308,14 @@ si abandona. La reserva con caducidad resuelve ambos.
 
 1. `SagaBarrendero` compensa las sagas que llevan >25 min esperando pago (cada 2 min).
 2. Si la compensación falla, se reintenta (cada 5 min, hasta 5 veces).
-3. Si aun así falla, catálogo libera la reserva por caducidad a los 20 min, y la saga queda
-   en `FALLIDA` para revisión manual.
+3. Si aun así falla, el catálogo libera la reserva por caducidad a los 20 min (`ExpiracionReservas`),
+   y la saga queda en `FALLIDA` para revisión manual.
+
+Esa tercera red **no funcionaba**: el barrido corría sin contexto de sistema, Row Level Security le
+escondía el producto, y la reserva quedaba `EXPIRADA` con las unidades perdidas para siempre. Y si la
+pasarela fallaba al crear el pago, la compensación chocaba consigo misma: el comprador leía un 409 y el
+stock se quedaba reservado. `CompraConRlsIT` cubre las dos cosas con un rol de base sin privilegios,
+que es donde se veían.
 
 La compensación **y la conciliación** corren en `REQUIRES_NEW`, y se invocan a través del
 proxy de Spring: si la saga principal hace rollback, lo que ellas escribieron debe persistir
@@ -351,25 +368,27 @@ de envíos ofrecía `PENDIENTE → EN_TRANSITO`, transición que el backend rech
 vez de crear otro; las reservas son idempotentes por `referencia`. Recargar la página de
 retorno no duplica nada.
 
-### Resiliencia entre servicios
+### Cómo se hablan los módulos
 
-`compras → catálogo` es la llamada de la que depende una venta, y va con lo de abajo. Las otras
-salidas son secundarias y fallan en cerrado sin arrastrar nada: `catálogo → compras` (¿lo compró?,
-y los pedidos propios para el chat, con el token de la persona y timeouts de 3 s / 5 s) y la del
-proveedor de IA (ver [IA aplicada](#ia-aplicada), con su propio cortacircuitos). La de la venta va con:
+La dependencia va en un solo sentido: **`compras` conoce `catalogo`; `catalogo` no conoce `compras`.**
 
-- **Timeouts** explícitos (3 s conexión / 5 s lectura).
-- **Reintentos** con espera exponencial, solo en operaciones idempotentes. Un 4xx (sin stock)
-  no se reintenta: es una respuesta de negocio.
-- **Cortacircuitos**: tras 5 fallos seguidos se rechaza sin llamar durante 30 s, luego tantea
-  con una petición. Sin esto, catálogo caído agota los hilos de compras y lo tumba por arrastre.
-- **Correlación**: `X-Correlation-Id` nace en el gateway y se propaga; una compra deja una
-  traza seguible en los tres servicios.
+| Quién pregunta | Por dónde | Para qué |
+|---|---|---|
+| `compras` → `catalogo` | `CatalogoInterno` | precios, y reservar, confirmar o liberar stock |
+| `catalogo` → `compras` | la interfaz `ComprasDelCliente`, que define `catalogo` e implementa `compras` | ¿compró este producto? y sus pedidos, para el chat |
 
-Escrito a mano en lugar de Resilience4j porque su integración publicada apunta a Spring Boot 3
-y aquí estamos en 4.1.
+**Los movimientos de stock van como sistema y en su propia transacción.** Como sistema, porque quien los
+provoca es un cliente comprando y la política de `producto` solo deja editar al dueño o al personal. En
+la suya, porque la identidad de RLS se fija al coger la conexión —dentro de la transacción del checkout
+no tendría efecto— y porque la saga necesita que cada paso quede confirmado para poder compensarlo. Se
+sigue necesitando la saga: entre la reserva y el cobro hay una pasarela externa y un comprador que puede
+no volver, y ninguna transacción cubre eso.
 
-### Las 5 FK que cruzaban servicios
+Las únicas salidas por HTTP que quedan son MercadoPago y el proveedor de IA (ver
+[IA aplicada](#ia-aplicada)), cada una con sus timeouts. `X-Correlation-Id` identifica cada petición en
+los logs.
+
+### Las 5 FK que cruzaban módulos
 
 | Antes (`@ManyToOne`) | Ahora |
 |---|---|
@@ -402,7 +421,7 @@ gente de fuera pueda vender en la tienda sin ser personal de la casa.
 
 **Los roles son datos, no un enum de la base.** La tabla `rol` (con `rol_permiso`) permite
 crearlos y asignarles permisos desde el panel. El claim `rol` del JWT sigue siendo un string, así
-que catálogo, compras y el gateway no cambian de contrato.
+que los demás módulos no cambian de contrato.
 
 > COLABORADOR lleva **`PRODUCTOS_PROPIOS`**, no `PRODUCTOS_GESTIONAR`: aquel da el catálogo
 > **entero, incluidos los productos ajenos**. Pero `catalogo` todavía no comprueba el permiso ni
@@ -575,8 +594,8 @@ contraseña de cualquiera.
 
 ## IA aplicada
 
-La rama `mobile` trajo un chatbot con **Groq**, hecho sobre el monolito. Aquí esa idea se lleva a
-los microservicios y a **todo el negocio**, no solo al chat: la IA interviene donde hay texto que
+La rama `mobile` trajo un chatbot con **Groq**, hecho sobre el monolito. Aquí esa idea se lleva
+a **todo el negocio**, no solo al chat: la IA interviene donde hay texto que
 leer o escribir y una persona que se ahorra trabajo con ello. Se mantiene Groq como proveedor
 —el que eligió el equipo— detrás de la API de chat de OpenAI, así que cambiar a OpenAI, Together o
 un Ollama local es cambiar `GROQ_API_URL` y `GROQ_MODEL`, no código.
@@ -669,7 +688,7 @@ Además, `smartzone_ia_cache_total{funcion,resultado}` (aciertos de la caché de
 especificaciones en el formato del formulario.
 
 **Quién las recoge.** `/actuator/prometheus` pide rol de administrador, y un recolector no puede
-tener uno: los JWT de la tienda caducan en minutos. Por eso los cuatro servicios aceptan también el
+tener uno: los JWT de la tienda caducan en minutos. Por eso el backend acepta también el
 secreto `METRICAS_TOKEN` en la cabecera `X-Metricas-Token` (`AccesoMetricas`, idéntica en los
 cuatro, comparación en tiempo constante). Sin ese secreto definido, todo sigue como antes: solo JWT
 de administrador. Con él, `docker compose --profile default --profile observabilidad up -d` levanta
@@ -727,7 +746,7 @@ en `/api/ia/**`), `catalogo/chatbot/AsistenteChat` y `usuarios/colaborador/Revis
 > de foto con la imagen incrustada al modelo de visión, URL externa rechazada, búsqueda por foto con
 > bytes validados y «cómo corregir» solo para colaboradores. 
 >
-> **Pedidos en el chat, con pedidos de verdad.** Los tres servicios contra una base Postgres
+> **Pedidos en el chat, con pedidos de verdad.** El backend contra una base Postgres
 > desechable (contenedor) con dos pedidos de clientes distintos, y el envío con receptor, teléfono,
 > calle y referencia: 8/8 comprobaciones. El chat contesta con el número real; al modelo le llegan
 > número, fecha, estado, producto, total, envío y distrito, y **nada** de receptor, teléfono, calle,
@@ -779,7 +798,7 @@ Cuatro cambios, del más al menos importante:
    anónimo y el contexto fuera el vacío. Ahora una petición sin identidad no toca el contexto,
    sobre la invariante de que toda conexión que vuelve al pool está vacía; si la limpieza de una
    conexión con identidad falla, la conexión se **expulsa** del pool en vez de devolverse. Los
-   `AislamientoBaseIT` de los tres servicios lo comprueban contra Postgres real.
+   `AislamientoBaseIT` lo comprueba contra Postgres real.
 4. **Lo lento fuera del camino crítico.** La pantalla de carga espera a que no quede ninguna
    petición abierta, y los carruseles personalizados de descubrimiento (una treintena de
    consultas encadenadas, ~3 s) tenían la tienda tapada mientras la portada, ya descargada,
@@ -801,7 +820,7 @@ depende de que *cada* consulta, hoy y dentro de un año, se acuerde de poner el 
 `findAll()` colado en un repositorio se lleva por delante todo el modelo de acceso. Con RLS el
 filtro lo pone Postgres en el plan de ejecución.
 
-Activo en los tres servicios de dominio:
+Activo en los tres esquemas:
 
 | Servicio | Tablas | Regla |
 |---|---|---|
@@ -870,34 +889,22 @@ regreso del comprador.
 > Si la pasarela no responde, **no se cancela nada** y se reintenta en la siguiente pasada.
 > Compensar a ciegas es exactamente lo que se está evitando.
 
-### Los servicios se identifican entre ellos
-
-Las tareas de fondo llaman a `catalogo` para liberar o confirmar reservas, y
-`/api/inventario/**` exige estar autenticado. Se llamaba con `null` como token, así que la
-cabecera de autorización **no viajaba y catálogo respondía 401**: la compensación fallaba en
-silencio y se apoyaba en que la reserva caducase sola. Para confirmar una venta esa red no existe,
-porque una reserva caducada libera stock de un pedido ya pagado.
-
-`TokenServicio` firma un token propio con el secreto compartido —el mismo con el que cada
-servicio valida los que recibe, así que no añade ningún secreto ni ninguna confianza nueva—, con
-identidad `servicio:compras` y **dos minutos de vida**. Se emite al usarlo; no se guarda.
-
 ## Frontend
 
 Angular 21 standalone, sin zonas (`zoneless`), con signals. Reemplaza por completo las
-plantillas Thymeleaf: los servicios Spring quedaron como APIs REST puras.
+plantillas Thymeleaf: el backend quedó como una API REST pura.
 
 ### `core/` organizado igual que el backend
 
 ```
 src/app/core/
 ├── shared/       transversal: config, errores, paginación, guards, interceptores
-├── usuarios/     :8082  rutas + modelos + services de identidad
-├── catalogo/     :8081  productos, categorías, marcas, chatbot
-└── compras/      :8083  carrito, pedidos, pagos, envíos
+├── usuarios/     rutas + modelos + services de identidad
+├── catalogo/     productos, categorías, marcas, chatbot
+└── compras/      carrito, pedidos, pagos, envíos
 ```
 
-Cada carpeta de servicio contiene **sus rutas, sus modelos y sus services**. Las páginas
+Cada carpeta de módulo contiene **sus rutas, sus modelos y sus services**. Las páginas
 importan del barrel raíz y no conocen ninguna URL:
 
 ```typescript
@@ -978,7 +985,7 @@ servicio.listar().subscribe({
 El listado de categorías lo piden a la vez la cabecera, la portada, la página de categoría y
 tres pantallas de admin: sin caché eran nueve peticiones idénticas por navegación.
 
-Lo hacía `shareReplay` guardado en un campo, **copiado en cuatro servicios** —productos,
+Lo hacía `shareReplay` guardado en un campo, **copiado en cuatro `service` de Angular** —productos,
 categorías, marcas y ubigeo, este último con tres cachés dentro— y con tres límites: solo
 cubría la lista completa de cada recurso (el listado por categoría, la pantalla más visitada de
 la tienda, no estaba cacheado en ninguna parte), no caducaba nunca —una vez leída, la lista se
@@ -1139,7 +1146,7 @@ Estaban mal en los dos sitios, y de formas distintas:
   real con la configuración anterior y con la nueva: con la vieja, el navegador no vuelve a
   pedirla; con la nueva, revalida cada hora y una imagen reemplazada llega en el acto.
 
-- **En el gateway no se cacheaba NADA**, ni siquiera los bundles con hash. Spring Security pone
+- **En el servidor de Spring no se cacheaba NADA**, ni siquiera los bundles con hash. Spring Security pone
   `no-cache, no-store` en todas las respuestas por defecto, y la línea que supuestamente daba
   caché larga —`spring.web.resources.cache.cachecontrol.max-age`— no llegaba a aplicarse: Boot
   solo la usa en sus propios manejadores de recursos, no en el que registra `SpaConfig`. El
@@ -1153,7 +1160,7 @@ Estaban mal en los dos sitios, y de formas distintas:
 La regla vive en `PoliticaCache.java` con sus pruebas, y está repetida en `frontend/nginx.conf`
 porque el bundle se sirve por los dos sitios según cómo se despliegue: arreglarlo en uno solo
 dejaba el fallo vivo en el otro. Las dos mitades están verificadas con peticiones reales —nginx
-sirviendo el build de producción, y el gateway con el bundle copiado como indica el apartado de
+sirviendo el build de producción, y Spring con el bundle copiado como indica el apartado de
 despliegue— no solo con pruebas unitarias.
 
 **Imágenes que no cargan.** Las de los productos eran URLs de otros sitios, y las plantillas
@@ -1175,10 +1182,10 @@ ocurre dentro del worker. Se reprodujo en Chromium con tres visitas seguidas al 
 Dos arreglos, uno para cada mitad del problema:
 
 - **El worker lleva su propia CSP** (`connect-src 'self' https:`), en nginx (`location =
-  /ngsw-worker.js`) y en el gateway (`DelegatingRequestMatcherHeaderWriter` sobre esa ruta, con la
+  /ngsw-worker.js`) y en el backend (`DelegatingRequestMatcherHeaderWriter` sobre esa ruta, con la
   del HTML negada para el resto; con dos cabeceras el navegador aplica la intersección y el
   worker seguiría bloqueado). No amplía nada: el worker solo reenvía peticiones que la página
-  inició, y esas ya están limitadas por la CSP del documento. `PasarelaIT` comprueba que cada
+  inició, y esas ya están limitadas por la CSP del documento. `AplicacionIT` comprueba que cada
   respuesta lleva UNA CSP y cuál.
 - **Las fotos se suben y se sirven desde aquí.** `POST /api/productos/imagenes` (multipart, quien
   pueda publicar: `PRODUCTOS_GESTIONAR` o `PRODUCTOS_PROPIOS`) guarda el archivo en el volumen
@@ -1194,7 +1201,7 @@ Dos arreglos, uno para cada mitad del problema:
 
 Dos cosas de infraestructura que salieron al probarlo por nginx: `location /api/` era un prefijo
 a secas y **la regex de estáticos (`.jpg$`) le ganaba**, así que la foto subida daba un 404 de
-nginx sin llegar al gateway —ahora es `location ^~ /api/`—; y sin `client_max_body_size` nginx
+nginx sin llegar al backend —ahora es `location ^~ /api/`—; y sin `client_max_body_size` nginx
 cortaba cualquier subida por encima de su 1 MB por defecto, lo que también afectaba a los
 documentos de identidad de 5 MB.
 
@@ -1234,7 +1241,7 @@ navegador. Es duplicación consciente: si cambian en el backend, hay que cambiar
 
 | | Riesgo | Qué se hizo |
 |---|---|---|
-| **A01** | Control de acceso roto | **[Row Level Security](#row-level-security) en los tres servicios de dominio**: el filtro por usuario lo aplica Postgres, no el `WHERE` que alguien puede olvidar; `@PreAuthorize` por endpoint; el `usuarioId` sale del token, nunca de la URL; los ítems del carrito se buscan por `id` **y** `carrito_id`; un pedido o documento ajeno responde 404 (no 403) para no confirmar que existe; validación en **cada** servicio, no solo en el gateway |
+| **A01** | Control de acceso roto | **[Row Level Security](#row-level-security) en los tres esquemas**: el filtro por usuario lo aplica Postgres, no el `WHERE` que alguien puede olvidar; `@PreAuthorize` por endpoint; el `usuarioId` sale del token, nunca de la URL; los ítems del carrito se buscan por `id` **y** `carrito_id`; un pedido o documento ajeno responde 404 (no 403) para no confirmar que existe; la API está cerrada por defecto: lo que no se abre en `SecurityConfig` pide sesión |
 | **A02** | Fallos criptográficos | BCrypt con coste 12; el arranque falla si `JWT_SECRET` tiene <32 bytes o es un valor de ejemplo; HSTS; comparación de firmas en tiempo constante |
 | **A03** | Inyección | JPA parametrizado en todas las consultas; validación con Bean Validation en cada DTO; los archivos subidos —documentos de identidad y fotos de producto— se identifican **por sus primeros bytes**, no por la extensión ni el `Content-Type` que declara el cliente; el nombre original nunca construye una ruta; el chatbot escapa los nombres de producto antes de meterlos en HTML; Angular sanea con `[innerHTML]` |
 | **A04** | Diseño inseguro | Saga con compensaciones; reservas de stock con caducidad; máquina de estados del pedido; importe calculado siempre en el servidor; rate limiting |
@@ -1242,25 +1249,27 @@ navegador. Es duplicación consciente: si cambian en el backend, hay que cambiar
 | **A06** | Componentes vulnerables | Spring Boot 4.1.0 y JJWT 0.12.6 (el monolito usaba JJWT 0.11.5, con API retirada) |
 | **A07** | Fallos de autenticación | Rate limit en login (10/15 min) y registro (5/h); rotación de refresh token con detección de reúso; revocación por `jti`; contraseñas 8+ con mayúscula, minúscula, número y símbolo; mensajes genéricos que no revelan si el correo existe |
 | **A08** | Fallos de integridad | Firma HMAC del webhook de MercadoPago verificada; JWT con emisor y audiencia validados; idempotencia por `payment_id` y por `referencia` |
-| **A09** | Registro y monitorización | `AuditoriaService` con logger propio para login, fallos, cambios de rol, borrados y **todo acceso a un documento de identidad** —incluido el del propio dueño, porque «quién miró el DNI de quién» es justo lo que hay que poder responder—; `X-Correlation-Id` propagado entre servicios; correos ofuscados en los logs; nunca se registran tokens ni contraseñas |
+| **A09** | Registro y monitorización | `AuditoriaService` con logger propio para login, fallos, cambios de rol, borrados y **todo acceso a un documento de identidad** —incluido el del propio dueño, porque «quién miró el DNI de quién» es justo lo que hay que poder responder—; `X-Correlation-Id` en cada petición; correos ofuscados en los logs; nunca se registran tokens ni contraseñas |
 | **A10** | SSRF | Las únicas llamadas salientes van a destinos fijos de configuración; el `imageUrl` de producto no se descarga en el servidor |
 
 ### Defensa frente a abuso (DDoS)
 
-Rate limiting **en los cuatro servicios**, no solo en el gateway: los puertos 8081-8083 son
-alcanzables directamente, así que confiar solo en la puerta de entrada equivaldría a no tener
-límite para quien llame de frente.
+Los cupos (`RateLimitFilter`) se separan por ámbito según lo caro que sea abusar:
 
-Los cupos se separan por ámbito según lo caro que sea abusar:
-
-| Ámbito | Cupo | Dónde | Por qué |
-|---|---|---|---|
-| `autenticacion` | 20 / 15 min | gateway, usuarios | Fuerza bruta contra el login |
-| `pagos` | 20 / 10 min | gateway, compras | Cada intento reserva stock real |
-| `chatbot` | 30 / min | catalogo | Recorre el catálogo en memoria |
-| `escritura` | 120 / min | todos | Uso normal |
-| `lectura` | 600 / min | todos | Uso normal |
-| `inventario` | 600 / min | catalogo | Contrato interno; lo consume compras, no un navegador |
+| Ámbito | Cupo | Por qué |
+|---|---|---|
+| `login` · `restablecer` | 10 / 15 min | Fuerza bruta contra la contraseña o el código |
+| `registro` · `recuperar` | 5 / h | Cuentas en masa y correos a terceros |
+| `autenticacion` | 20 / 15 min | El resto de `/api/auth/` que cambia estado, y `/oauth2/` |
+| `pagos` | 20 / 10 min | Cada intento reserva stock real |
+| `adjuntos` · `subida` | 30 / 10 min | Documentos de identidad y fotos: disco |
+| `valoracion` | 10 / min | Reseñas en bucle |
+| `ia` | 20 / min | Cada llamada cuesta dinero |
+| `chatbot` | 30 / min | Recorre el catálogo |
+| `webhook` | 300 / min | Lo llama MercadoPago; descartar un aviso es perder un cobro |
+| `carrito` | 200 / min | Uso normal, con botones de + y − |
+| `escritura` | 120 / min | Uso normal |
+| `lectura` | 600 / min | Uso normal |
 
 Al rechazar devuelve **429 con `Retry-After`** en segundos, que el frontend lee y respeta.
 El healthcheck y los assets no consumen cupo.
@@ -1286,7 +1295,7 @@ dinero, no CPU—, y eso está resuelto abajo sin añadir Redis.
 
 ### Topes de entrada
 
-`Limites.java`, idéntico en los tres servicios de dominio. Cada uno cierra un vector concreto
+`Limites.java`. Cada uno cierra un vector concreto
 de agotamiento de recursos:
 
 | Tope | Valor | Qué evita |
@@ -1302,7 +1311,7 @@ de agotamiento de recursos:
 
 ### Errores: nunca crudos
 
-Un único formato RFC 7807 en los cuatro servicios, cubriendo 12 tipos de error. **Regla sin
+Un único formato RFC 7807, cubriendo 12 tipos de error. **Regla sin
 excepciones: el detalle técnico va al registro, nunca a la respuesta.** Un mensaje de Hibernate
 o una traza revelan versiones, nombres de tabla y estructura interna.
 
@@ -1313,14 +1322,14 @@ o una traza revelan versiones, nombres de tabla y estructura interna.
 
 `RespuestasSeguridad` cubre además los 401 y 403, que Spring Security devolvía con **cuerpo
 vacío**. De paso suprime la cabecera `WWW-Authenticate`, que incluía
-`resource_metadata="http://localhost:8081/…"` y filtraba la URL interna del servicio.
+`resource_metadata` con la URL interna del servidor.
 
 ### Métricas de seguridad
 
-Los cuatro servicios exponen `/actuator/prometheus`, **restringido a ADMINISTRADOR**: las
+El backend expone `/actuator/prometheus`, **restringido a ADMINISTRADOR**: las
 métricas revelan volumen de tráfico, errores y sesiones activas.
 
-Catálogo común (`Metricas.java`, idéntico en los cuatro), con convención de Prometheus —
+Catálogo común (`Metricas.java`), con convención de Prometheus —
 prefijo `smartzone_`, contadores en `_total`, medidores sin sufijo:
 
 | Métrica | Tipo | Etiquetas | OWASP |
@@ -1342,7 +1351,7 @@ Ojo con esa última: la alimentan **las dos** vías por las que cambia un rol, `
 | `smartzone_correo_total` | contador | `resultado` | A09 |
 | `smartzone_compras_saga_total` | contador | `resultado` | — |
 
-Todas llevan además `aplicacion` para distinguir el servicio de origen.
+Todas llevan además `aplicacion`.
 
 **Dos reglas que se cumplen sin excepción:**
 
@@ -1351,8 +1360,7 @@ Todas llevan además `aplicacion` para distinguir el servicio de origen.
    a la monitorización. Hay una prueba que lo verifica.
 2. **Sin métricas muertas.** Todo lo declarado se invoca de verdad. Un contador que siempre
    marca cero se lee como «no hay ataques» cuando en realidad significa «no está
-   instrumentado». Por eso el gateway declara menos que los servicios de dominio: enruta, no
-   valida cuerpos.
+   instrumentado».
 
 **Lo que merece alerta inmediata**: cualquier valor distinto de cero en
 `smartzone_seguridad_integridad_total` (reúso de refresh token, webhook falsificado, importe
@@ -1376,15 +1384,10 @@ Densidad actual: 6-10 % de líneas de comentario, frente al 11-21 % anterior.
 
 ### Pruebas
 
-**283 unitarias de backend** + **320 de frontend** + las de integración:
-
 ```bash
 # Backend
-cd compras  && ./mvnw test      # 75 — saga, carrito, cortacircuitos, webhook, conciliación
-cd usuarios && ./mvnw test      # 102 — JWT, refresco de sesión, rate limit, OAuth, identidad
-cd catalogo && ./mvnw test      # 78 — reservas de stock, portada y paginación, moderación
-cd web-gateway && ./mvnw test   # 28 — limitador bajo concurrencia, política de caché
-cd compras  && ./mvnw verify    # añade las *IT con Testcontainers
+cd backend && ./mvnw test       # unitarias, sin Docker
+cd backend && ./mvnw verify     # añade las *IT con Testcontainers (requiere Docker)
 
 # Frontend
 cd frontend && pnpm lint         # ESLint + reglas de accesibilidad de Angular (0 errores)
@@ -1396,23 +1399,21 @@ rompen sin que nadie lo note:
 
 | Qué | Por qué importaba |
 |---|---|
-| `JwtService` y el refresco de sesión | Emisión, rotación, reúso de refresh y corte de sesiones. Los otros tres servicios confían en esto sin preguntar |
+| `JwtService` y el refresco de sesión | Emisión, rotación, reúso de refresh y corte de sesiones. Los otros módulos confían en esto sin preguntar |
 | `InventarioService` | Apartar, confirmar y devolver stock. Confirmar una reserva caducada descuadra el inventario en silencio |
 | `CarritoService` | Incluido el caso de que el borrado no borre, que es como falló |
 
-**Todo esto corre solo en cada push**, en `.github/workflows/pruebas.yml`: los cuatro servicios
-en paralelo, el frontend (lint, pruebas y compilación), la app móvil, un trabajo que aplica
-**todas las migraciones desde cero** contra un Postgres real, y un guardián de las copias de
-infraestructura. Los dos últimos existen por un motivo concreto cada uno: en esta misma rama se
-coló una migración que rompía el descuento de stock al comprar, y dos veces se ha arreglado algo
-en una copia de una clase transversal dejando las otras como estaban.
+**Todo esto corre solo en cada push**, en `.github/workflows/pruebas.yml`: el backend, el
+frontend (lint, pruebas y compilación), la app móvil y un trabajo que aplica **todas las migraciones
+desde cero** contra un Postgres real. Este último existe porque una vez se coló una migración que
+rompía el descuento de stock al comprar.
 
 `mvn test` corre solo las unitarias; `mvn verify` añade las de integración, que levantan un
 PostgreSQL real con Testcontainers para verificar migraciones y consultas JPA. **Si no hay
 Docker se saltan en vez de fallar**: un build roto por eso solo enseña al equipo a ignorarlo.
 
-**Verificación de integración ejecutada** contra la base Neon real y la API real de
-MercadoPago, con los cuatro servicios y el frontend levantados:
+**Verificación de integración ejecutada antes de unir los servicios**, contra la base Neon real y la
+API real de MercadoPago:
 
 | Bloque | Resultado |
 |---|---|
@@ -1483,7 +1484,7 @@ stock 5 → preferencia creada (init_point real de MercadoPago) → stock 2 (res
 - **El móvil no conoce a los colaboradores**: la app solo compra, y tampoco pide la ubicación de
   entrega.
 - **Parte de las pruebas de integración siguen siendo guiones bash** que hay que lanzar a mano
-  (`docs/pruebas/colaboradores.sh`). El CI ya ejecuta las unitarias de los cuatro servicios, las
+  (`docs/pruebas/colaboradores.sh`). El CI ya ejecuta las unitarias del backend, las
   del frontend y aplica todas las migraciones desde cero contra un Postgres real; falta llevar
   esos recorridos a Testcontainers.
 - **El pago no se completó de extremo a extremo**: se verificó hasta la creación de la

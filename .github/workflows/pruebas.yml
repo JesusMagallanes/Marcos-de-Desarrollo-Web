@@ -4,9 +4,6 @@
 # hasta ahora solo corrían si alguien se acordaba de lanzarlas a mano. En esta
 # misma rama se coló una migración que rompía el descuento de stock al comprar y
 # no lo vio nadie hasta que se probó por casualidad.
-#
-# Los cuatro servicios van en paralelo: son independientes y así el aviso llega
-# en el tiempo del más lento, no en la suma de los cuatro.
 
 name: Pruebas
 
@@ -23,14 +20,8 @@ concurrency:
 
 jobs:
   backend:
-    name: ${{ matrix.servicio }}
+    name: backend
     runs-on: ubuntu-latest
-    strategy:
-      # Sin esto, el primer servicio que falla cancela los demás y solo se ve
-      # uno de los problemas por vuelta.
-      fail-fast: false
-      matrix:
-        servicio: [usuarios, catalogo, compras, web-gateway]
 
     steps:
       - uses: actions/checkout@v4
@@ -39,14 +30,14 @@ jobs:
         with:
           java-version: '21'
           distribution: temurin
-          # Cachea ~/.m2 por servicio: la primera vuelta baja dependencias, las
+          # Cachea ~/.m2: la primera vuelta baja dependencias, las
           # siguientes arrancan en segundos.
           cache: maven
 
       # El wrapper baja Maven de Central. Un corte de red puntual tumba el job
       # antes de compilar; se reintenta solo la descarga, no las pruebas.
       - name: Preparar Maven
-        working-directory: ${{ matrix.servicio }}
+        working-directory: backend
         run: |
           for intento in 1 2 3; do
             if ./mvnw -v; then exit 0; fi
@@ -56,9 +47,8 @@ jobs:
           exit 1
 
       - name: Compilar y probar
-        working-directory: ${{ matrix.servicio }}
-        # `verify` y no `test` para que corran también las *IT con Testcontainers
-        # donde las haya.
+        working-directory: backend
+        # `verify` y no `test` para que corran también las *IT con Testcontainers.
         #
         # En el runner hay Docker y no hace falta configurar nada: Testcontainers
         # encuentra el daemon por el socket de siempre. Y como GitHub pone `CI`,
@@ -69,18 +59,14 @@ jobs:
       # El paso de arriba no distingue "las IT pasaron" de "no habia ninguna que
       # ejecutar". Son cosas muy distintas y la segunda se disfraza de verde: si
       # un dia dejan de compilar, cambian de nombre o alguien borra la ultima,
-      # `verify` sigue diciendo BUILD SUCCESS. Esto lo cuenta y lo enseña.
-      # El paso de arriba no distingue "las IT pasaron" de "no habia ninguna que
-      # ejecutar". Son cosas muy distintas y la segunda se disfraza de verde: si
-      # un dia dejan de compilar, cambian de nombre o alguien borra la ultima,
       # `verify` sigue diciendo BUILD SUCCESS. Esto lo cuenta y lo ensena.
       - name: Comprobar que las de integracion se ejecutaron de verdad
-        working-directory: ${{ matrix.servicio }}
+        working-directory: backend
         run: |
           informes=target/failsafe-reports
           if [ ! -d "$informes" ]; then
-            echo "- ${{ matrix.servicio }} no tiene pruebas de integracion."
-            exit 0
+            echo "No hay informes: las pruebas de integracion no se ejecutaron."
+            exit 1
           fi
           leer() {
             cat $informes/TEST-*.xml 2>/dev/null |
@@ -104,8 +90,8 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: informes-${{ matrix.servicio }}
-          path: ${{ matrix.servicio }}/target/surefire-reports/
+          name: informes-backend
+          path: backend/target/surefire-reports/
           retention-days: 7
 
   frontend:
@@ -172,7 +158,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Aplica las migraciones de cada servicio en orden de versión, en su
+      # Aplica las migraciones de cada módulo en orden de versión, en su
       # esquema. Sirve para dos cosas: que ninguna esté rota, y que la cadena
       # entera siga aplicando desde cero (que es como arranca cualquiera nuevo
       # en el equipo).
@@ -181,14 +167,14 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
           export PGPASSWORD=prueba
           fallo=0
-          for servicio in usuarios catalogo compras; do
-            echo "── $servicio ──"
+          for modulo in usuarios catalogo compras; do
+            echo "── $modulo ──"
             psql -h localhost -U postgres -d smartzone -q \
-              -c "CREATE SCHEMA IF NOT EXISTS $servicio;"
-            for f in $(ls $servicio/src/main/resources/db/migration/V*.sql | sort -V); do
+              -c "CREATE SCHEMA IF NOT EXISTS $modulo;"
+            for f in $(ls backend/src/main/resources/db/migration/$modulo/V*.sql | sort -V); do
               printf '   %-46s ' "$(basename "$f")"
               if psql -h localhost -U postgres -d smartzone -v ON_ERROR_STOP=1 -q \
-                   -c "SET search_path TO $servicio;" -f "$f" > /tmp/salida 2>&1; then
+                   -c "SET search_path TO $modulo;" -f "$f" > /tmp/salida 2>&1; then
                 echo OK
               else
                 echo FALLO
@@ -232,16 +218,3 @@ jobs:
       # cerrado y un "pasa" que en realidad no probó nada.
       - name: Probar
         run: flutter test --exclude-tags integracion
-
-  duplicados:
-    name: duplicados
-    runs-on: ubuntu-latest
-
-    # Los cuatro servicios repiten diecisiete clases transversales porque no hay
-    # un módulo común. Esto no lo arregla; vigila que una copia no se quede
-    # atrás cuando se arregla algo en otra, que ya ha pasado dos veces.
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Comprobar las copias de infraestructura
-        run: bash .github/scripts/verificar-duplicados.sh

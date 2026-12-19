@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { RUTAS_CATALOGO } from '../catalogo.routes';
 import { Guia, GuiaRequest, GuiaResumen } from '../models';
 
-/** Guías de ayuda — servicio `catalogo` (:8081). */
+/** Guías de ayuda — módulo `catalogo` del backend. */
 @Injectable({ providedIn: 'root' })
 export class GuiaService {
   private readonly http = inject(HttpClient);

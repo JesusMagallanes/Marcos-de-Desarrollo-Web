@@ -1,5 +1,5 @@
 /**
- * Servicio `catalogo` (:8081). Una marca vende en VARIAS categorías.
+ * Módulo `catalogo` del backend. Una marca vende en VARIAS categorías.
  *
  * Era una sola, y eso obligaba a dar de alta «LG», «LG (TV)» y «LG (Línea
  * blanca)» como marcas distintas. Ver `docs/modelo-datos.md` y la migración V18.

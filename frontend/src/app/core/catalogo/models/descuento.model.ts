@@ -1,6 +1,6 @@
 import { Producto } from './producto.model';
 
-/** Servicio `catalogo` (:8081). Descuentos sobre el precio de venta. */
+/** Módulo `catalogo` del backend. Descuentos sobre el precio de venta. */
 
 export type TipoDescuento = 'PORCENTAJE' | 'MONTO';
 

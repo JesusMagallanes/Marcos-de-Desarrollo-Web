@@ -1,7 +1,7 @@
 import { API } from '../shared/config/api.base';
 
 /**
- * Rutas del módulo de descubrimiento (vive en `catalogo`, :8081).
+ * Rutas del módulo de descubrimiento (vive en `catalogo`).
  *
  * <p>Están aquí y no repartidas por los componentes por lo mismo que las demás:
  * un cambio de prefijo se hace en un sitio, y quien lee el módulo ve de un

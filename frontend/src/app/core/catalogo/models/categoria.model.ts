@@ -1,4 +1,4 @@
-/** Servicio `catalogo` (:8081). */
+/** Módulo `catalogo` del backend. */
 export interface Categoria {
   id: number;
   name: string;

@@ -38,7 +38,7 @@ obligatoria "DB_URL"      "${DB_URL:-}"      "URL JDBC de la base de datos"
 obligatoria "DB_USER"     "${DB_USER:-}"     "Usuario de base de datos"
 obligatoria "DB_PASSWORD" "${DB_PASSWORD:-}" "Contrasena de base de datos"
 
-# El secreto se mide en bytes: por debajo de 32 el arranque de los servicios
+# El secreto se mide en bytes: por debajo de 32 el arranque del backend
 # se detiene, porque HS256 no admite claves mas cortas.
 secreto="${JWT_SECRET:-}"
 bytes=$(printf '%s' "$secreto" | wc -c)
@@ -69,8 +69,8 @@ else
   printf "    [OK] %-20s separado del rol de la aplicacion\n" "DB_MIGRACION_USER"
 fi
 
-# CORS con comodin deja la API abierta a cualquier web. Los servicios ya fallan
-# al arrancar si lo detectan, pero es mejor decirlo antes de construir nada.
+# CORS con comodin deja la API abierta a cualquier web. El backend ya falla
+# al arrancar si lo detecta, pero es mejor decirlo antes de construir nada.
 origenes="${CORS_ORIGENES:-}"
 if [ -z "$origenes" ]; then
   printf "    [ ]  %-20s sin definir, se usara localhost (solo desarrollo)\n" "CORS_ORIGENES"

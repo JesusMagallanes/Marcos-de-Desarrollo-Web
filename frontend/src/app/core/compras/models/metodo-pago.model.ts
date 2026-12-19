@@ -1,4 +1,4 @@
-/** Servicio `compras` (:8083). */
+/** Módulo `compras` del backend. */
 
 /**
  * Qué hace el checkout con este método.

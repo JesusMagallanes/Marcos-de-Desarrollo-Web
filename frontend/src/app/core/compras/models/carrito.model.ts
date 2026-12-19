@@ -1,4 +1,4 @@
-/** Servicio `compras` (:8083). El carrito siempre es el del usuario del token. */
+/** Módulo `compras` del backend. El carrito siempre es el del usuario del token. */
 export interface CarritoItem {
   itemId: number;
   productId: number;

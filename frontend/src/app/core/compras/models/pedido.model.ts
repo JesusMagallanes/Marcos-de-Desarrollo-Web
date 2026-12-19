@@ -8,7 +8,7 @@
 export type EstadoPedido =
   'PENDIENTE' | 'CONFIRMADO' | 'PAGADO' | 'EN_TRANSITO' | 'ENTREGADO' | 'CANCELADO';
 
-/** Servicio `compras` (:8083). */
+/** Módulo `compras` del backend. */
 export interface DetallePedido {
   productoId: number;
   /** Copia guardada al comprar: no cambia si luego se edita el producto. */

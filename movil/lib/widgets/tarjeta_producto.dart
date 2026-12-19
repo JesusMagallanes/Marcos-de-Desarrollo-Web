@@ -107,8 +107,8 @@ class TarjetaProducto extends StatelessWidget {
 /// - Relativas al backend (`/api/…`, `/archivos/…`): se completan con la
 ///   dirección del backend antes de pedirlas.
 /// - El placeholder histórico `/Img/img.png`: apuntaba a un asset del antiguo
-///   frontend Angular, no a un recurso del catálogo. Con el gateway delante
-///   esa ruta da 500; sin él, 401. Mejor no pedirla y mostrar el respaldo
+///   frontend Angular, no a un recurso del catálogo. El backend
+///   no la tiene. Mejor no pedirla y mostrar el respaldo
 ///   local (el icono de "sin imagen").
 /// URL de la foto de un producto lista para cargar, o null si no hay foto.
 ///

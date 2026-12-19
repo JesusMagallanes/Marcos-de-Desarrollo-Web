@@ -11,7 +11,7 @@ import {
   VerificacionPago,
 } from '../models';
 
-/** Checkout — servicio `compras` (:8083). Fachada de la saga de compra. */
+/** Checkout — módulo `compras` del backend. Fachada de la saga de compra. */
 @Injectable({ providedIn: 'root' })
 export class PagoService {
   private readonly http = inject(HttpClient);

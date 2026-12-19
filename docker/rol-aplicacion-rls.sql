@@ -34,8 +34,7 @@
 --
 --  4. Arranca. El log debe decir:
 --
---         Row Level Security activo en las 7 tablas con datos de usuario
---         Row Level Security activo sobre catalogo.valoracion
+--         Row Level Security activo en las 16 tablas protegidas
 --
 --     Si dice "RLS INACTIVO", el rol tiene BYPASSRLS y las políticas no se
 --     están aplicando.

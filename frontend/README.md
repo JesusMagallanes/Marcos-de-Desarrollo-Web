@@ -15,7 +15,7 @@ pnpm run build      # genera dist/frontend/browser
 pnpm test           # 320 pruebas
 ```
 
-`proxy.conf.json` redirige `/api/**`, `/oauth2/**` y `/login/oauth2/**` al gateway (`:8080`),
+`proxy.conf.json` redirige `/api/**`, `/oauth2/**` y `/login/oauth2/**` al backend (`:8080`),
 así que en desarrollo no hay CORS ni puertos incrustados en el código.
 
 ## Gestor de paquetes: pnpm
@@ -34,15 +34,15 @@ Si una dependencia nueva pide compilar, `pnpm approve-builds --all` la añade.
 
 ## Estructura
 
-`core/` está organizado igual que el backend, una carpeta por microservicio:
+`core/` está organizado igual que el backend, una carpeta por módulo:
 
 ```
 src/app/
 ├── core/
 │   ├── shared/       transversal: config, errores, paginación, guards, interceptores
-│   ├── usuarios/     :8082  rutas + modelos + services de identidad
-│   ├── catalogo/     :8081  productos, categorías, marcas, chatbot, IA aplicada
-│   └── compras/      :8083  carrito, pedidos, pagos, envíos
+│   ├── usuarios/     rutas + modelos + services de identidad
+│   ├── catalogo/     productos, categorías, marcas, chatbot, IA aplicada
+│   └── compras/      carrito, pedidos, pagos, envíos
 ├── layout/           header, footer, chatbot, barra-comparacion
 ├── pages/            home, categoria, producto-detalle, buscar, carrito, comparar, login,
 │                     perfil/{cuenta,mis-compras}, envios,
@@ -54,7 +54,7 @@ src/app/
                       ia (componentes de IA aplicada, ver abajo)
 ```
 
-Cada carpeta de servicio contiene **sus rutas, sus modelos y sus services**. Las páginas
+Cada carpeta de módulo contiene **sus rutas, sus modelos y sus services**. Las páginas
 importan del barrel raíz y no conocen ninguna URL:
 
 ```typescript

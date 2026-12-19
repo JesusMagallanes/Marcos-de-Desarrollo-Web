@@ -331,7 +331,7 @@ def preparar_catalogo():
 
 def sin_errores_ni_identificadores(visitante, sujetos):
     """El log del backend: sin errores y sin ningun identificador de sujeto."""
-    log = subprocess.run(["docker", "logs", "--since", "15m", PROYECTO + "-catalogo-1"],
+    log = subprocess.run(["docker", "logs", "--since", "15m", PROYECTO + "-backend-1"],
                          capture_output=True, text=True)
     texto = log.stdout + log.stderr
     graves = [l for l in texto.splitlines() if "ERROR" in l and "RLS INACTIVO" not in l]
@@ -651,19 +651,19 @@ def metricas_sin_identificadores(sujetos):
     V = "Metricas"
     env = _env()
     login = subprocess.run(
-        ["docker", "exec", PROYECTO + "-catalogo-1", "wget", "-qO-",
+        ["docker", "exec", PROYECTO + "-backend-1", "wget", "-qO-",
          "--header=Content-Type: application/json", "--post-data",
          json.dumps({"email": env["ADMIN_EMAIL"], "password": env["ADMIN_PASSWORD"]}),
-         "http://usuarios:8082/api/auth/login"], capture_output=True, text=True).stdout
+         "http://localhost:8080/api/auth/login"], capture_output=True, text=True).stdout
     try:
         token = json.loads(login)["accessToken"]
     except Exception:
         anota(V, "Prometheus accesible con rol de administrador", False, "sin token")
         return
     salida = subprocess.run(
-        ["docker", "exec", PROYECTO + "-catalogo-1", "wget", "-qO-",
+        ["docker", "exec", PROYECTO + "-backend-1", "wget", "-qO-",
          "--header=Authorization: Bearer " + token,
-         "http://localhost:8081/actuator/prometheus"], capture_output=True, text=True).stdout
+         "http://localhost:8080/actuator/prometheus"], capture_output=True, text=True).stdout
     lineas = [l for l in salida.splitlines() if l.startswith("smartzone_descubrimiento")]
     anota(V, "Prometheus expone las metricas de descubrimiento", len(lineas) > 0,
           "%d series" % len(lineas))

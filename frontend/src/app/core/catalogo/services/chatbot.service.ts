@@ -5,7 +5,7 @@ import { RUTAS_CATALOGO } from '../catalogo.routes';
 import { LIMITES } from '../../shared/config/limites';
 import { MensajeChat, RespuestaChat, TurnoChat } from '../models';
 
-/** Chatbot — servicio `catalogo` (:8081). Público, no requiere sesión. */
+/** Chatbot — módulo `catalogo` del backend. Público, no requiere sesión. */
 @Injectable({ providedIn: 'root' })
 export class ChatbotService {
   private readonly http = inject(HttpClient);

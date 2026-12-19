@@ -15,7 +15,7 @@ import {
 } from '../models';
 
 /**
- * Solicitudes para vender en la tienda — servicio `usuarios` (:8082).
+ * Solicitudes para vender en la tienda — módulo `usuarios` del backend.
  *
  * Contrato en `docs/contrato-colaboradores.md`.
  */

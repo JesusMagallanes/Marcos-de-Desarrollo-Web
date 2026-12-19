@@ -11,7 +11,7 @@ import {
   ValoracionRequest,
 } from '../models';
 
-/** Valoraciones de productos — servicio `catalogo` (:8081). */
+/** Valoraciones de productos — módulo `catalogo` del backend. */
 @Injectable({ providedIn: 'root' })
 export class ValoracionService {
   private readonly http = inject(HttpClient);

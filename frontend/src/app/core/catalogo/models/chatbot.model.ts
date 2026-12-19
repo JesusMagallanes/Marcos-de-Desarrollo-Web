@@ -1,6 +1,6 @@
 import { Producto } from './producto.model';
 
-/** Servicio `catalogo` (:8081). Endpoint público. */
+/** Módulo `catalogo` del backend. Endpoint público. */
 export interface TurnoChat {
   autor: 'usuario' | 'asistente';
   /** Texto plano: el HTML de las respuestas se quita antes de mandarlo. */

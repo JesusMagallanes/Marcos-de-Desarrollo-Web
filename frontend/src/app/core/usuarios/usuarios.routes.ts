@@ -1,6 +1,6 @@
 import { API } from '../shared/config/api.base';
 
-/** Rutas del servicio `usuarios` (:8082). */
+/** Rutas del módulo `usuarios` del backend. */
 export const RUTAS_USUARIOS = {
   auth: {
     login: `${API}/auth/login`,

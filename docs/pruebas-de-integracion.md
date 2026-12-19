@@ -7,17 +7,21 @@ mvn test      # solo las unitarias (*Test). No necesita Docker.
 mvn verify    # añade las de integración (*IT).
 ```
 
-Cada servicio arranca **un** PostgreSQL en contenedor para toda la ejecución,
-le aplica sus migraciones de Flyway y prueba contra él. El gateway es la
-excepción: no tiene base de datos, así que sus `*IT` levantan la aplicación
-entera en un puerto y le hablan por HTTP.
+Desde `backend/`. La ejecución arranca **un** PostgreSQL en contenedor, le aplica las
+migraciones de los tres módulos y prueba contra él.
 
-| servicio | unitarias | integración | qué cubre la integración |
-|---|---|---|---|
-| catalogo | 178 | 270 | descubrimiento (aislamiento de sujetos, cooldown, sesión, purga, procesos programados), consultas del panel de descuentos, galería con JOIN FETCH, y **búsqueda/categoría con filtros, orden, paginación y facetas** (`BusquedaFiltradaIT`) |
-| usuarios | 106 | 4 | la cadena Flyway → esquema → entidades, con `ddl-auto=validate` |
-| compras | 100 | 16 | saga de checkout, métodos de pago, envíos |
-| web-gateway | 52 | 2 | la cadena de filtros montada de verdad: cupos y cabeceras |
+| pruebas | qué cubren |
+|---|---|
+| `AplicacionIT` | la aplicación en un puerto, por HTTP: cupos, cabeceras, qué es público y qué pide sesión |
+| `RutasApiIT` | que cada familia de rutas tenga controlador, y que el inventario **no** se exponga |
+| `CompraConRlsIT` | la compra entera con Row Level Security **activo**: reserva, caducidad y fallo de la pasarela |
+| `catalogo/**` | descubrimiento, búsqueda con filtros, descuentos, galería |
+| `compras/**` | saga de checkout, métodos de pago, envíos, vaciar el carrito |
+| `usuarios/**` | la cadena Flyway → esquema → entidades, con `ddl-auto=validate` |
+
+`CompraConRlsIT` usa su propia base y un rol sin privilegios. Las demás entran con el
+superusuario del contenedor, y a ese Postgres no le aplica RLS: lo que dependa de una política
+hay que probarlo ahí.
 
 ## Sin Docker
 
@@ -61,8 +65,8 @@ propia copia SOMBREADA de `docker-java-core`
 (`org.testcontainers.shaded.com.github.dockerjava.core`), así que sustituir la
 dependencia externa no cambia nada. Comprobado con la 3.7.1: mismo 400.
 
-**Solución.** Fijar la versión de la API que hablan las pruebas, en el `pom` de
-cada servicio con Testcontainers:
+**Solución.** Fijar la versión de la API que hablan las pruebas, en el
+`pom` del backend:
 
 ```xml
 <docker.api.version>1.41</docker.api.version>

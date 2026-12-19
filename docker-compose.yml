@@ -7,67 +7,10 @@
 # MercadoPago tienen alternativa local.
 #
 # Perfiles:
-#   --profile default  → Postgres local + los 4 servicios + frontend
+#   --profile default  → Postgres local + backend + frontend
 #   --profile neon     → omite Postgres y usa la base en la nube del .env
 
 name: smartzone
-
-x-jvm-comun: &jvm-comun
-  restart: unless-stopped
-  networks: [smartzone]
-  # Techo de memoria por servicio.
-  #
-  # La imagen arranca con `-XX:MaxRAMPercentage=75`, y ese porcentaje se calcula
-  # sobre la memoria que VE la JVM: sin un limite declarado aqui, ve la del
-  # anfitrion entera. Con los cuatro servicios a la vez eso son cuatro procesos
-  # convencidos de poder crecer hasta el 75% de la misma maquina, y el que se
-  # queda sin memoria no es necesariamente el que la pidio.
-  #
-  # Con el limite puesto, `MaxRAMPercentage` pasa a significar lo que promete:
-  # 75% de 512 MB, unos 384 MB de heap por servicio.
-  mem_limit: 512m
-  # Suficiente para que la JVM no se ahogue en el arranque, que es cuando mas
-  # hilos crea, sin reservarle nada al sistema el resto del tiempo.
-  mem_reservation: 256m
-
-# Tiempos de la sonda de salud.
-#
-# OJO CON EL SITIO EN QUE ESTÁ ESTO: iba dentro de `x-jvm-comun`, junto a
-# `restart` y `networks`, y no servía de nada. Cuando un servicio hace
-# `<<: *jvm-comun` y luego declara su propio `healthcheck:` con el `test`, YAML
-# no fusiona los dos bloques: el del servicio SUSTITUYE al del anchor entero.
-# Se perdían interval, timeout, retries y start_period, y Docker aplicaba sus
-# valores por defecto: comprobar cada 30 s y sin periodo de gracia.
-#
-# El efecto era caro y silencioso. Un servicio listo a los 18 s no se marcaba
-# sano hasta la siguiente comprobación, hasta 30 s después, y como el arranque
-# encadena tres esperas, se iban casi 70 s solo en sondeo.
-#
-# Por eso el anchor es ahora del propio healthcheck y cada servicio lo mezcla
-# DENTRO de su bloque: `healthcheck: {<<: *sonda, test: [...]}`. Ahí sí fusiona.
-x-sonda: &sonda
-  interval: 3s
-  timeout: 3s
-  retries: 15
-  # Margen de arranque: los servicios Spring tardan ~18 s, de los cuales unos 9
-  # son ida y vuelta a la base remota. Durante este periodo los fallos de la
-  # sonda no cuentan como caída.
-  start_period: 45s
-
-x-entorno-bd: &entorno-bd
-  DB_URL: ${DB_URL:-jdbc:postgresql://postgres:5432/smartzone}
-  # Rol con el que corre la APLICACION: no debe ser superusuario ni tener
-  # BYPASSRLS, o Postgres ignoraria las politicas de Row Level Security.
-  DB_USER: ${DB_USER:-smartzone}
-  DB_PASSWORD: ${DB_PASSWORD:-smartzone_local}
-  # Rol con el que Flyway aplica las migraciones: necesita ser el DUENO de las
-  # tablas para poder hacer DDL. Si no se define, se reutiliza el de la
-  # aplicacion (valido solo en local, donde ambos coinciden).
-  DB_MIGRACION_USER: ${DB_MIGRACION_USER:-${DB_USER:-smartzone}}
-  DB_MIGRACION_PASSWORD: ${DB_MIGRACION_PASSWORD:-${DB_PASSWORD:-smartzone_local}}
-  CORS_ORIGENES: ${CORS_ORIGENES:-http://localhost:4200,http://localhost:8080}
-  PROXIES_DE_CONFIANZA: ${PROXIES_DE_CONFIANZA:-127.0.0.1,::1,10.,172.,192.168.}
-  JWT_SECRET: ${JWT_SECRET:?define JWT_SECRET en el .env}
 
 services:
   # ── Preflight: revisa el .env antes de levantar nada ───────────────
@@ -111,15 +54,40 @@ services:
       timeout: 3s
       retries: 10
 
-  # ── usuarios :8082 — emite los tokens, arranca primero ─────────────
-  usuarios:
-    <<: *jvm-comun
+  # ── backend :8080 — la aplicación entera ───────────────────────────
+  #
+  # Un solo proceso con los tres módulos (usuarios, catalogo, compras). Publica
+  # su puerto porque la app móvil habla con él directamente.
+  backend:
     build:
-      context: ./usuarios
+      context: ./backend
       dockerfile: ../docker/Dockerfile.jvm
-    ports: ['${PUERTO_USUARIOS:-8082}:8082']
+    ports: ['${PUERTO_BACKEND:-8080}:8080']
+    restart: unless-stopped
+    networks: [smartzone]
+    # La imagen arranca con `-XX:MaxRAMPercentage=75`, y ese porcentaje se calcula
+    # sobre la memoria que VE la JVM: sin un limite declarado aqui veria la del
+    # anfitrion entera. Con 1 GB son unos 768 MB de heap.
+    mem_limit: 1g
+    mem_reservation: 512m
     environment:
-      <<: *entorno-bd
+      DB_URL: ${DB_URL:-jdbc:postgresql://postgres:5432/smartzone}
+      # Rol con el que corre la APLICACION: no debe ser superusuario ni tener
+      # BYPASSRLS, o Postgres ignoraria las politicas de Row Level Security.
+      DB_USER: ${DB_USER:-smartzone}
+      DB_PASSWORD: ${DB_PASSWORD:-smartzone_local}
+      DB_POOL_MAXIMO: ${DB_POOL_MAXIMO:-20}
+      # Rol con el que Flyway aplica las migraciones: necesita ser el DUENO de las
+      # tablas para poder hacer DDL. Si no se define, se reutiliza el de la
+      # aplicacion (valido solo en local, donde ambos coinciden).
+      DB_MIGRACION_USER: ${DB_MIGRACION_USER:-${DB_USER:-smartzone}}
+      DB_MIGRACION_PASSWORD: ${DB_MIGRACION_PASSWORD:-${DB_PASSWORD:-smartzone_local}}
+      CORS_ORIGENES: ${CORS_ORIGENES:-http://localhost:4200,http://localhost:8080}
+      PROXIES_DE_CONFIANZA: ${PROXIES_DE_CONFIANZA:-127.0.0.1,::1,10.,172.,192.168.}
+      JWT_SECRET: ${JWT_SECRET:?define JWT_SECRET en el .env}
+      # El mismo que usa Prometheus. Sin el, /actuator/prometheus pide un JWT de
+      # administrador y cada recogida de metricas da 401.
+      METRICAS_TOKEN: ${METRICAS_TOKEN:-}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@smartzone.com}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
@@ -134,119 +102,41 @@ services:
       MAIL_USERNAME: ${MAIL_USERNAME:-}
       MAIL_PASSWORD: ${MAIL_PASSWORD:-}
       MAIL_REMITENTE: ${MAIL_REMITENTE:-}
-      # IA aplicada: pre-revision de solicitudes. Opcional.
+      # IA aplicada: chat, busqueda en lenguaje natural, fichas, moderacion,
+      # resumen de resenas y pre-revision de solicitudes. Opcional: sin clave,
+      # todo cae a su version algoritmica.
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       GROQ_MODEL: ${GROQ_MODEL:-llama-3.3-70b-versatile}
       GROQ_VISION_MODEL: ${GROQ_VISION_MODEL:-meta-llama/llama-4-scout-17b-16e-instruct}
       IA_MAX_POR_MINUTO: ${IA_MAX_POR_MINUTO:-120}
-    # Documentos de identidad de los colaboradores. En un volumen y no dentro
-    # del contenedor porque si no se perderian en cada despliegue, y con ellos
-    # la prueba de que la identidad se verifico. No lo monta nadie mas: solo
-    # salen por el endpoint que comprueba quien pregunta.
-    volumes:
-      - documentos-identidad:/datos/identidad
-    depends_on:
-      verificador: {condition: service_completed_successfully}
-      postgres: {condition: service_healthy, required: false}
-    healthcheck:
-      <<: *sonda
-      test: ['CMD', 'wget', '-qO-', 'http://localhost:8082/actuator/health']
-
-  # ── catalogo :8081 ─────────────────────────────────────────────────
-  catalogo:
-    <<: *jvm-comun
-    build:
-      context: ./catalogo
-      dockerfile: ../docker/Dockerfile.jvm
-    ports: ['${PUERTO_CATALOGO:-8081}:8081']
-    environment:
-      <<: *entorno-bd
+      # La reserva de stock tiene que caducar ANTES de que la compra se de por
+      # abandonada: es la ultima red de seguridad si la compensacion falla.
       RESERVA_MINUTOS: ${RESERVA_MINUTOS:-20}
-      # Para comprobar que quien valora un producto lo compro.
-      COMPRAS_URL: http://compras:8083
+      SAGA_MINUTOS_ABANDONO: ${SAGA_MINUTOS_ABANDONO:-25}
+      MP_ACCESS_TOKEN: ${MP_ACCESS_TOKEN:-}
+      MP_WEBHOOK_SECRET: ${MP_WEBHOOK_SECRET:-}
+      MP_RETORNO_BASE: ${MP_RETORNO_BASE:-http://localhost:4200}
+      MP_NOTIFICACION_URL: ${MP_NOTIFICACION_URL:-}
       # Cada cuanto se reconstruyen las relaciones colaborativas. Se pasa por
-      # aqui para poder acelerarlo en un entorno de prueba sin recompilar: el
-      # valor por defecto —una hora— es el que tiene sentido en produccion,
-      # porque el gusto colectivo no cambia por minutos.
+      # aqui para poder acelerarlo en un entorno de prueba sin recompilar.
       DESCUBRIMIENTO_COLABORATIVO_INTERVALO_MS: ${DESCUBRIMIENTO_COLABORATIVO_INTERVALO_MS:-3600000}
       DESCUBRIMIENTO_COLABORATIVO_RETRASO_INICIAL_MS: ${DESCUBRIMIENTO_COLABORATIVO_RETRASO_INICIAL_MS:-180000}
-      # IA aplicada: chat, busqueda en lenguaje natural, fichas, moderacion y
-      # resumen de resenas. Opcional: sin clave, todo cae a su version algoritmica.
-      GROQ_API_KEY: ${GROQ_API_KEY:-}
-      GROQ_MODEL: ${GROQ_MODEL:-llama-3.3-70b-versatile}
-      GROQ_VISION_MODEL: ${GROQ_VISION_MODEL:-meta-llama/llama-4-scout-17b-16e-instruct}
-      IA_MAX_POR_MINUTO: ${IA_MAX_POR_MINUTO:-120}
-    # Fotos de producto subidas desde el panel. En un volumen para que
-    # sobrevivan a un despliegue: se sirven por /api/productos/imagenes/**.
+    # En volumenes para que sobrevivan a un despliegue: los documentos de
+    # identidad de los colaboradores (solo salen por el endpoint que comprueba
+    # quien pregunta) y las fotos de producto subidas desde el panel.
     volumes:
+      - documentos-identidad:/datos/identidad
       - imagenes-productos:/datos/imagenes
     depends_on:
       verificador: {condition: service_completed_successfully}
       postgres: {condition: service_healthy, required: false}
     healthcheck:
-      <<: *sonda
-      test: ['CMD', 'wget', '-qO-', 'http://localhost:8081/actuator/health']
-
-  # ── compras :8083 — depende de catalogo para precios y stock ───────
-  compras:
-    <<: *jvm-comun
-    build:
-      context: ./compras
-      dockerfile: ../docker/Dockerfile.jvm
-    ports: ['${PUERTO_COMPRAS:-8083}:8083']
-    environment:
-      <<: *entorno-bd
-      # Dentro de la red de Compose los servicios se ven por nombre, no por
-      # localhost: cada contenedor tiene su propia interfaz de red.
-      CATALOGO_URL: http://catalogo:8081
-      MP_ACCESS_TOKEN: ${MP_ACCESS_TOKEN:-}
-      MP_WEBHOOK_SECRET: ${MP_WEBHOOK_SECRET:-}
-      MP_RETORNO_BASE: ${MP_RETORNO_BASE:-http://localhost:4200}
-      MP_NOTIFICACION_URL: ${MP_NOTIFICACION_URL:-}
-      SAGA_MINUTOS_ABANDONO: ${SAGA_MINUTOS_ABANDONO:-25}
-    depends_on:
-      verificador: {condition: service_completed_successfully}
-      postgres: {condition: service_healthy, required: false}
-      # `service_started`, no `service_healthy`: compras no llama a catalogo
-      # durante el arranque, solo al calcular un carrito o reservar stock, y para
-      # eso ya tiene cortacircuitos y reintentos con espera exponencial. Esperar
-      # a que catalogo estuviera sano ponía un arranque completo de Spring (~18 s)
-      # en la ruta crítica a cambio de nada.
-      catalogo: {condition: service_started}
-    healthcheck:
-      <<: *sonda
-      test: ['CMD', 'wget', '-qO-', 'http://localhost:8083/actuator/health']
-
-  # ── gateway :8080 — puerta de entrada ──────────────────────────────
-  web-gateway:
-    <<: *jvm-comun
-    build:
-      context: ./web-gateway
-      dockerfile: ../docker/Dockerfile.jvm
-    ports: ['${PUERTO_GATEWAY:-8080}:8080']
-    environment:
-      JWT_SECRET: ${JWT_SECRET:?define JWT_SECRET en el .env}
-      CATALOGO_URL: http://catalogo:8081
-      USUARIOS_URL: http://usuarios:8082
-      COMPRAS_URL: http://compras:8083
-      # El gateway es el que da la cara al navegador, asi que es EL que mas
-      # necesita la lista de origenes. Sin esto se quedaba con el valor por
-      # defecto (localhost) mientras el resto de servicios recibia el dominio
-      # real: en produccion habria rechazado al propio frontend.
-      CORS_ORIGENES: ${CORS_ORIGENES:-http://localhost:4200,http://localhost:8080}
-      PROXIES_DE_CONFIANZA: ${PROXIES_DE_CONFIANZA:-127.0.0.1,::1,10.,172.,192.168.}
-      # Regex (no lista) que decide de que saltos se cree X-Forwarded-*. Sin
-      # ella Spring Cloud Gateway no propaga X-Forwarded-Host a los servicios y
-      # el CORS de mismo origen se rompe en el salto interno.
-      GATEWAY_PROXIES_DE_CONFIANZA: ${GATEWAY_PROXIES_DE_CONFIANZA:-127\.0\.0\.1|0:0:0:0:0:0:0:1|::1|10\..*|172\..*|192\.168\..*}
-    depends_on:
-      verificador: {condition: service_completed_successfully}
-      usuarios: {condition: service_healthy}
-      catalogo: {condition: service_healthy}
-      compras: {condition: service_healthy}
-    healthcheck:
-      <<: *sonda
       test: ['CMD', 'wget', '-qO-', 'http://localhost:8080/actuator/health']
+      interval: 3s
+      timeout: 3s
+      retries: 15
+      # Margen de arranque: aqui los fallos de la sonda no cuentan como caida.
+      start_period: 60s
 
   # ── frontend :4200 — Angular servido por nginx ─────────────────────
   frontend:
@@ -257,7 +147,7 @@ services:
     restart: unless-stopped
     networks: [smartzone]
     depends_on:
-      web-gateway: {condition: service_healthy}
+      backend: {condition: service_healthy}
 
   # ── prometheus :9090 — solo con el perfil `observabilidad` ─────────
   #

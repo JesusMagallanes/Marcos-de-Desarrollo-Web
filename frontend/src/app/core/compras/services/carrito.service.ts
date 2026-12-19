@@ -8,7 +8,7 @@ import { AgregarItemRequest, CambiarCantidadRequest, Carrito, CarritoItem } from
 // Dependencia cruzada legítima: el carrito solo se pide si hay sesión.
 import { AuthService } from '../../usuarios/services/auth.service';
 
-/** Carrito — servicio `compras` (:8083). */
+/** Carrito — módulo `compras` del backend. */
 @Injectable({ providedIn: 'root' })
 export class CarritoService {
   private readonly http = inject(HttpClient);

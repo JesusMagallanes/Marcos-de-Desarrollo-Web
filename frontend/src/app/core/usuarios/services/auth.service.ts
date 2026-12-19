@@ -18,7 +18,7 @@ import {
   Usuario,
 } from '../models';
 
-/** Sesión y autenticación — servicio `usuarios` (:8082). */
+/** Sesión y autenticación — módulo `usuarios` del backend. */
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);

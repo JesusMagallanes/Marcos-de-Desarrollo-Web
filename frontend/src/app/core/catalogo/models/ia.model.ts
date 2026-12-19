@@ -1,6 +1,6 @@
 import { OrdenCatalogo, Producto } from './producto.model';
 
-/** IA aplicada — servicio `catalogo` (:8081). Espejo de `IaDtos.java`. */
+/** IA aplicada — módulo `catalogo` del backend. Espejo de `IaDtos.java`. */
 
 /**
  * Una búsqueda escrita como se habla, ya convertida en filtros que existen.

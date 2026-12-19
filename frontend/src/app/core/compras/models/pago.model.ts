@@ -1,5 +1,5 @@
 /**
- * Checkout — servicio `compras` (:8083). Es la fachada de la saga de compra.
+ * Checkout — módulo `compras` del backend. Es la fachada de la saga de compra.
  */
 
 /**

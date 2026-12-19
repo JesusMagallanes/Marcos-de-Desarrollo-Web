@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { RUTAS_USUARIOS } from '../usuarios.routes';
 import { PermisoInfo, RolCreate, RolResponse, RolUpdate } from '../models';
 
-/** Gestión de roles — servicio `usuarios` (:8082). Requiere PERMISO_ROLES_GESTIONAR. */
+/** Gestión de roles — módulo `usuarios` del backend. Requiere PERMISO_ROLES_GESTIONAR. */
 @Injectable({ providedIn: 'root' })
 export class RolService {
   private readonly http = inject(HttpClient);

@@ -1,7 +1,4 @@
-# Imagen común a los cuatro servicios Spring Boot.
-#
-# El contexto de build es la carpeta del servicio, así que este mismo archivo
-# sirve para usuarios, catalogo, compras y web-gateway sin duplicarlo.
+# Imagen del backend (Spring Boot). El contexto de build es ./backend.
 
 # ── Compilación ────────────────────────────────────────────────────────
 FROM maven:3.9-eclipse-temurin-21 AS build
@@ -27,7 +24,7 @@ RUN apk add --no-cache wget
 RUN addgroup -S spring && adduser -S spring -G spring
 
 # Punto de montaje para datos que tienen que sobrevivir al contenedor: los
-# documentos de identidad (`usuarios`) y las fotos de producto (`catalogo`).
+# documentos de identidad y las fotos de producto.
 #
 # Se crea AQUI y no en Compose por como funcionan los volumenes con nombre:
 # Docker copia el contenido y los permisos de esta carpeta al volumen la primera

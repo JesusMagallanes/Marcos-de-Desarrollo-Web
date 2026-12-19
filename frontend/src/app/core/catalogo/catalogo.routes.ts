@@ -1,6 +1,6 @@
 import { API } from '../shared/config/api.base';
 
-/** Rutas del servicio `catalogo` (:8081). */
+/** Rutas del módulo `catalogo` del backend. */
 export const RUTAS_CATALOGO = {
   /** IA aplicada. Todo responde 204 cuando la IA no puede aportar. */
   ia: {

@@ -11,7 +11,7 @@ import 'http_cliente_io.dart'
     if (dart.library.html) 'http_cliente_web.dart'
     as fabrica_http;
 
-/// Cliente HTTP contra el gateway. Es el equivalente de los interceptores de
+/// Cliente HTTP contra el backend. Es el equivalente de los interceptores de
 /// la web (auth, error, correlación) reunidos en un sitio.
 ///
 /// Hace tres cosas que no conviene repetir en cada pantalla:

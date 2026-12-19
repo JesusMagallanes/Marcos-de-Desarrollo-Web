@@ -23,7 +23,7 @@ import {
   ordenBackend,
 } from '../models';
 
-/** Productos — servicio `catalogo` (:8081). */
+/** Productos — módulo `catalogo` del backend. */
 @Injectable({ providedIn: 'root' })
 export class ProductoService {
   private readonly http = inject(HttpClient);

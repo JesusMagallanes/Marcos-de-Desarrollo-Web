@@ -17,8 +17,7 @@ import 'dart:io' show Platform;
 ///
 ///   flutter run --dart-define=API_URL=http://192.168.1.40:8080
 ///
-/// Se apunta al gateway (:8080) y no a cada servicio: es la única puerta de
-/// entrada, la que enruta a catálogo, usuarios y compras.
+/// Se apunta al backend (:8080), que atiende toda la API.
 class Entorno {
   const Entorno._();
 

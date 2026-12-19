@@ -48,7 +48,7 @@ TOK_C=$(crear_cliente 3 | ruta accessToken)
 for tk in "$TOK_A" "$TOK_B" "$TOK_C" "$ADMIN"; do
   [ -z "$tk" ] && { echo "  NO SE PUDO PREPARAR: falta algun token."
     echo "  Casi siempre es el limitador: 5 registros por hora, 10 logins por 15 min."
-    echo "  Reinicialo con:  docker compose restart usuarios web-gateway"; exit 1; }
+    echo "  Reinicialo con:  docker compose restart backend"; exit 1; }
 done
 
 # Sin los tres documentos la solicitud se rechaza antes de mirar el domicilio,

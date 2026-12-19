@@ -78,7 +78,7 @@ export function teselasAlrededor(c: Coordenadas): { teselas: Tesela[]; centro: {
  *
  * <h4>Por qué un mapa estático y no uno interactivo</h4>
  *
- * <p>La CSP del gateway declara `frame-src 'none'` y `script-src 'self'`: ni un
+ * <p>La CSP del servidor declara `frame-src 'none'` y `script-src 'self'`: ni un
  * iframe de Google Maps ni su API de JavaScript pueden cargarse, y está bien que
  * sea así. Lo que sí permite es `img-src ... https:`.
  *

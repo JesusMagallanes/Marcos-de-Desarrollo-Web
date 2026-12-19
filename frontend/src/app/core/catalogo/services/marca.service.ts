@@ -5,7 +5,7 @@ import { CacheLecturaService, TTL } from '../../offline';
 import { RUTAS_CATALOGO } from '../catalogo.routes';
 import { Marca, MarcaRequest } from '../models';
 
-/** Marcas — servicio `catalogo` (:8081). */
+/** Marcas — módulo `catalogo` del backend. */
 @Injectable({ providedIn: 'root' })
 export class MarcaService {
   private readonly http = inject(HttpClient);

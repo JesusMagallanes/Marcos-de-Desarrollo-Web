@@ -9,7 +9,7 @@
 # archivos de prueba en la base: son inofensivos, pero conviene saberlo.
 #
 # Si la preparación falla, el script se para y lo dice. Casi siempre es el
-# limitador de peticiones: docker compose restart usuarios web-gateway
+# limitador de peticiones: docker compose restart backend
 
 G=http://localhost:8080; ok=0; fallo=0
 comprobar(){ if [ "$2" = "$3" ]; then printf "   [OK]    %-54s %s\n" "$1" "$3"; ok=$((ok+1));
@@ -25,10 +25,9 @@ t=sys.stdin.read().strip().split('.')[1]
 t+='='*(-len(t)%4)
 print(json.loads(base64.urlsafe_b64decode(t)).get('rol',''))"; }
 
-# Espera a que TODO lo que se va a usar responda, no solo el gateway: si
-# `usuarios` aun esta arrancando, el gateway contesta 503 y la prueba entera
-# se llena de 401 que no significan nada.
-for s in 8080 8082; do
+# Espera a que el backend responda: si aun esta arrancando, la prueba entera se
+# llena de fallos que no significan nada.
+for s in 8080; do
   ini=$(date +%s)
   until curl -s -f -o /dev/null "http://localhost:$s/actuator/health"; do
     [ $(( $(date +%s) - ini )) -gt 90 ] && { echo "  El servicio en :$s no arranco"; exit 1; }
@@ -41,7 +40,7 @@ exigir_token() {
     echo ""
     echo "  NO SE PUDO PREPARAR LA PRUEBA: falta el token de $1."
     echo "  Casi siempre es el limitador: 10 logins por 15 min, 5 registros por hora."
-    echo "  Reinicialo con:  docker compose restart usuarios web-gateway"
+    echo "  Reinicialo con:  docker compose restart backend"
     exit 1
   fi
 }
@@ -134,7 +133,7 @@ if [ "$PRIMERA" = "429" ]; then
   echo ""
   echo "  CUPO DE SUBIDAS AGOTADO (30 cada 10 min). Es el limitador haciendo su trabajo,"
   echo "  no un fallo: pasa al repetir la prueba varias veces seguidas."
-  echo "  Reinicialo con:  docker compose restart usuarios web-gateway"
+  echo "  Reinicialo con:  docker compose restart backend"
   exit 1
 fi
 comprobar "un JPG de verdad -> 201" "201" "$PRIMERA"
@@ -152,13 +151,13 @@ REEMPLAZO=$(subir "$TOK_A" DOCUMENTO_ANVERSO "$TMP/anverso.jpg")
 DOC_A=$(echo "$REEMPLAZO" | campo id)
 comprobar "resubir el mismo tipo -> otro id (sustituye)" "si" "$([ -n "$DOC_A" ] && echo si || echo no)"
 
-# Tamanio real, por el gateway: es donde estaba el limite que rompia las subidas.
+# Tamanio real, contra el backend: es donde estaba el limite que rompia las subidas.
 #
 # Va como ANVERSO y no como FICHA_RUC a proposito: subir la ficha aqui
 # completaria los tres adjuntos antes de tiempo y la seccion siguiente, que
 # comprueba que FALTAN, dejaria de comprobar nada.
 GRANDE=$(subir "$TOK_A" DOCUMENTO_ANVERSO "$TMP/grande.pdf")
-comprobar "un PDF de 3 MB pasa por el gateway" "application/pdf" "$(echo "$GRANDE" | campo tipoMime)"
+comprobar "un PDF de 3 MB llega al backend" "application/pdf" "$(echo "$GRANDE" | campo tipoMime)"
 DOC_A=$(echo "$GRANDE" | campo id)
 
 echo ""

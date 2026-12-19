@@ -11,7 +11,7 @@ export interface AtributoValor {
 
 import { Categoria } from './categoria.model';
 
-/** Servicio `catalogo` (:8081). */
+/** Módulo `catalogo` del backend. */
 /** Si un producto se puede enseñar en la tienda. */
 export type EstadoModeracion = 'PENDIENTE' | 'APROBADO' | 'RECHAZADO';
 

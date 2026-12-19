@@ -9,7 +9,7 @@ import 'package:smartzone_movil/nucleo/servicios/carrito_servicio.dart';
 import 'package:smartzone_movil/nucleo/servicios/catalogo_servicio.dart';
 import 'package:provider/provider.dart';
 
-/// Recorrido de la app real contra el backend real (gateway en :8080).
+/// Recorrido de la app real contra el backend real (:8080).
 ///
 ///   flutter drive -d emulator-5554 --driver=test_driver/integration_test.dart ///     --target=integration_test/recorrido_app_test.dart
 ///

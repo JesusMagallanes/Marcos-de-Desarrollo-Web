@@ -18,7 +18,7 @@ import {
 } from '../models';
 
 /**
- * IA aplicada — servicio `catalogo` (:8081).
+ * IA aplicada — módulo `catalogo` del backend.
  *
  * Todas las lecturas devuelven `null` cuando la IA no aporta nada: el backend
  * responde 204 (sin modelo configurado, texto sospechoso, proveedor caído) y
