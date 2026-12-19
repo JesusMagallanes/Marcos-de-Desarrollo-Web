@@ -72,4 +72,13 @@ public class ReservaStock {
     public boolean estaActiva() {
         return estado == Estado.ACTIVA;
     }
+
+    /** ¿Sus unidades están fuera del almacén? Tanto apartadas como ya vendidas. */
+    public boolean retieneStock() {
+        return estado == Estado.ACTIVA || estado == Estado.CONFIRMADA;
+    }
+
+    public boolean caducoAntesDe(Instant momento) {
+        return estaActiva() && expiraEn.isBefore(momento);
+    }
 }

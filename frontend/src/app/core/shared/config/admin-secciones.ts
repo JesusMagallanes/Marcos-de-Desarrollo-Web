@@ -6,6 +6,7 @@ export const SECCIONES_ADMIN: readonly {
   permiso: string;
 }[] = [
   { ruta: 'productos', icono: 'fa-box', etiqueta: 'Productos', permiso: 'PRODUCTOS_GESTIONAR' },
+  { ruta: 'inventario', icono: 'fa-warehouse', etiqueta: 'Inventario', permiso: 'PRODUCTOS_GESTIONAR' },
   { ruta: 'descuentos', icono: 'fa-percent', etiqueta: 'Descuentos', permiso: 'DESCUENTOS_GESTIONAR' },
   { ruta: 'categorias', icono: 'fa-layer-group', etiqueta: 'Categorías', permiso: 'CATEGORIAS_GESTIONAR' },
   { ruta: 'marcas', icono: 'fa-tag', etiqueta: 'Marcas', permiso: 'MARCAS_GESTIONAR' },

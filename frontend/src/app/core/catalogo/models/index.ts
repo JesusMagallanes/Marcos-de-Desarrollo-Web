@@ -1,6 +1,7 @@
 export * from './categoria.model';
 export * from './marca.model';
 export * from './producto.model';
+export * from './inventario.model';
 export * from './descuento.model';
 export * from './chatbot.model';
 export * from './valoracion.model';

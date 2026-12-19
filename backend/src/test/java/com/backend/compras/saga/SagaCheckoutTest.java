@@ -36,17 +36,11 @@ class SagaCheckoutTest {
 
     @ParameterizedTest
     @EnumSource(value = Paso.class, names = {
-            "STOCK_RESERVADO", "PEDIDO_CREADO", "PREFERENCIA_CREADA", "PAGO_VERIFICADO" })
-    @DisplayName("entre reservar y confirmar, la compensación debe liberar stock")
+            "STOCK_RESERVADO", "PEDIDO_CREADO", "PREFERENCIA_CREADA", "PAGO_VERIFICADO",
+            "STOCK_CONFIRMADO", "PEDIDO_PAGADO", "ENVIO_CREADO" })
+    @DisplayName("desde que se reserva, deshacer la compra obliga a liberar el stock")
     void reservaViva(Paso paso) {
         assertThat(enPaso(paso).tieneStockReservado()).isTrue();
-    }
-
-    @ParameterizedTest
-    @EnumSource(value = Paso.class, names = { "STOCK_CONFIRMADO", "PEDIDO_PAGADO", "ENVIO_CREADO", "FIN" })
-    @DisplayName("una vez confirmada la reserva ya no se libera: el stock está vendido")
-    void reservaYaConfirmada(Paso paso) {
-        assertThat(enPaso(paso).tieneStockReservado()).isFalse();
     }
 
     @Test

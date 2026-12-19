@@ -2,6 +2,7 @@ import { RevisionFoto } from '../../../shared/ia/revision-foto';
 import { ComoCorregir } from '../../../shared/ia/como-corregir';
 import { Cargando } from '../../../shared/cargando/cargando';
 import { SubirImagen } from '../../../shared/imagen/subir-imagen';
+import { StockProducto } from '../../../shared/stock/stock-producto';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -27,7 +28,7 @@ import {
  */
 @Component({
   selector: 'app-mis-productos',
-  imports: [RouterLink, CurrencyPipe, Cargando, SubirImagen, ComoCorregir, RevisionFoto],
+  imports: [RouterLink, CurrencyPipe, Cargando, SubirImagen, ComoCorregir, RevisionFoto, StockProducto],
   templateUrl: './mis-productos.html',
   styleUrl: './mis-productos.css',
 })
@@ -45,6 +46,9 @@ export class MisProductos implements OnInit {
 
   /** `null` = no hay formulario abierto; `0` = uno nuevo. */
   protected editando = signal<number | null>(null);
+
+  /** Producto cuyo stock se está ajustando. No pasa por revisión: la ficha no cambia. */
+  protected ajustando = signal<Producto | null>(null);
 
   protected nombre = signal('');
   protected descripcion = signal('');
@@ -182,7 +186,8 @@ ${imagen.url}` : imagen.url);
       // descripción basta, y un campo más es una barrera más.
       specifications: null,
       precio: Number(this.precio()),
-      stock: Number(this.stock()),
+      // Al editar no viaja: pisaría las ventas hechas con el formulario abierto.
+      ...(id === 0 ? { stock: Number(this.stock()) } : {}),
       categoriaId: this.categoriaId()!,
       marcaId: this.marcaId(),
       imagenes: this.imagenes()

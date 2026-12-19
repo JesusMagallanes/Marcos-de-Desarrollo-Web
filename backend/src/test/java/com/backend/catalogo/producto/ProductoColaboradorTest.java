@@ -26,6 +26,8 @@ import com.backend.catalogo.producto.dto.ProductoDtos.ProductoRequest;
 import com.backend.shared.error.ConflictoException;
 import com.backend.shared.error.RecursoNoEncontradoException;
 import com.backend.shared.metricas.MetricasSeguridad;
+import com.backend.catalogo.inventario.RegistroStock;
+import com.backend.catalogo.inventario.ReservaStockRepository;
 import com.backend.catalogo.valoracion.ValoracionService;
 
 /**
@@ -50,6 +52,10 @@ class ProductoColaboradorTest {
     private ValoracionService valoracionService;
     @Mock
     private MetricasSeguridad metricas;
+    @Mock
+    private RegistroStock registroStock;
+    @Mock
+    private ReservaStockRepository reservas;
 
     @InjectMocks
     private ProductoService servicio;

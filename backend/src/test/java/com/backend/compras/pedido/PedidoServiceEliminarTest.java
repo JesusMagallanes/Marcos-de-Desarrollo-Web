@@ -8,13 +8,16 @@ import static org.mockito.Mockito.when;
 
 import java.util.Optional;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
+import com.backend.compras.CatalogoInterno;
 import com.backend.compras.envio.Envio;
 import com.backend.compras.envio.EnvioRepository;
 import com.backend.compras.metodopago.MetodoPagoRepository;
@@ -32,8 +35,18 @@ class PedidoServiceEliminarTest {
     @Mock
     private EnvioRepository envioRepositorio;
 
-    @InjectMocks
+    @Mock
+    private CatalogoInterno catalogo;
+    @Mock
+    private PlatformTransactionManager transacciones;
+
     private PedidoService servicio;
+
+    @BeforeEach
+    void preparar() {
+        servicio = new PedidoService(pedidoRepositorio, metodoPagoRepositorio, envioRepositorio,
+                catalogo, new TransactionTemplate(transacciones));
+    }
 
     @Test
     @DisplayName("un pedido sin envío se puede eliminar")
@@ -45,6 +58,21 @@ class PedidoServiceEliminarTest {
         servicio.eliminar(1L);
 
         verify(pedidoRepositorio).delete(pedido);
+    }
+
+    @Test
+    @DisplayName("borrar un pedido sin entregar devuelve sus unidades; uno entregado, no")
+    void eliminarDevuelveElStock() {
+        when(envioRepositorio.findByPedidoId(1L)).thenReturn(Optional.empty());
+        when(pedidoRepositorio.findById(1L)).thenReturn(Optional.of(
+                Pedido.builder().id(1L).estado(EstadoPedido.PAGADO).referenciaSaga("sz-1").build()));
+        servicio.eliminar(1L);
+        verify(catalogo).anularReserva("sz-1");
+
+        when(pedidoRepositorio.findById(1L)).thenReturn(Optional.of(
+                Pedido.builder().id(1L).estado(EstadoPedido.ENTREGADO).referenciaSaga("sz-2").build()));
+        servicio.eliminar(1L);
+        verify(catalogo, never()).anularReserva("sz-2");
     }
 
     @Test

@@ -21,9 +21,9 @@ import lombok.extern.slf4j.Slf4j;
  * al personal. Lo que autoriza el movimiento es la reserva, no la persona. Por eso
  * no hay ningún endpoint HTTP para esto.
  *
- * <p>Cada movimiento se confirma en su propia transacción (ver
- * {@link InventarioService}): la saga decide después si lo da por bueno o lo
- * compensa.
+ * <p>Apartar y liberar van en su propia transacción (ver {@link InventarioService}):
+ * la saga decide después si lo da por bueno o lo compensa. Confirmar y anular, en
+ * cambio, van en la de quien llama.
  */
 @Component
 @RequiredArgsConstructor
@@ -43,9 +43,21 @@ public class CatalogoInterno {
         ContextoRls.comoSistema(() -> inventario.reservar(referencia, lineas));
     }
 
-    /** La compra es firme: la reserva pasa a definitiva. */
+    /**
+     * La compra es firme: la reserva pasa a definitiva, junto con lo que haya hecho
+     * quien llama. Si la reserva había caducado y quedan unidades, las recupera.
+     */
     public void confirmarReserva(String referencia) {
-        ContextoRls.comoSistema(() -> inventario.confirmar(referencia));
+        ContextoRls.comoSistema(() -> inventario.renovar(referencia));
+        inventario.confirmar(referencia);
+    }
+
+    /**
+     * Se cancela o se borra un pedido: sus unidades vuelven a la venta. Se une a la
+     * transacción de quien llama, que tiene que haberse abierto como sistema.
+     */
+    public void anularReserva(String referencia) {
+        inventario.anular(referencia);
     }
 
     /**

@@ -10,6 +10,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import com.backend.catalogo.inventario.dto.InventarioDtos.ItemInventario;
+import com.backend.catalogo.inventario.dto.InventarioDtos.ResumenInventario;
+
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.Lock;
 
@@ -263,6 +266,37 @@ public interface ProductoRepository extends JpaRepository<Producto, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT p FROM Producto p WHERE p.id = :id")
     Optional<Producto> buscarParaActualizarStock(@Param("id") Long id);
+
+    String FILTRO_INVENTARIO = """
+            WHERE LOCATE(LOWER(:texto), LOWER(p.name)) > 0
+              AND (:situacion = 'TODO'
+                   OR (:situacion = 'AGOTADO' AND p.stock = 0)
+                   OR (:situacion = 'BAJO' AND p.stock > 0 AND p.stock <= p.stockMinimo)
+                   OR (:situacion = 'NORMAL' AND p.stock > p.stockMinimo))
+            """;
+
+    /** El panel de inventario. {@code situacion}: TODO, AGOTADO, BAJO o NORMAL. */
+    @Query(value = """
+            SELECT new com.backend.catalogo.inventario.dto.InventarioDtos$ItemInventario(
+                p.id, p.name, p.imageUrl, p.stock,
+                (SELECT COALESCE(SUM(r.cantidad), 0L) FROM ReservaStock r
+                 WHERE r.productoId = p.id
+                   AND r.estado = com.backend.catalogo.inventario.ReservaStock$Estado.ACTIVA),
+                p.stockMinimo)
+            FROM Producto p
+            """ + FILTRO_INVENTARIO + " ORDER BY p.stock, p.id",
+            countQuery = "SELECT COUNT(p) FROM Producto p " + FILTRO_INVENTARIO)
+    Page<ItemInventario> listarInventario(@Param("texto") String texto,
+            @Param("situacion") String situacion, Pageable pagina);
+
+    @Query("""
+            SELECT new com.backend.catalogo.inventario.dto.InventarioDtos$ResumenInventario(
+                COUNT(p), COALESCE(SUM(p.stock), 0L),
+                COALESCE(SUM(CASE WHEN p.stock > 0 AND p.stock <= p.stockMinimo THEN 1 ELSE 0 END), 0L),
+                COALESCE(SUM(CASE WHEN p.stock = 0 THEN 1 ELSE 0 END), 0L))
+            FROM Producto p
+            """)
+    ResumenInventario resumenInventario();
 
     boolean existsByCategoriaId(Long categoriaId);
 

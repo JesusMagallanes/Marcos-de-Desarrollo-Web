@@ -34,6 +34,8 @@ import com.backend.catalogo.marca.MarcaService;
 import com.backend.catalogo.producto.dto.ProductoDtos.PaginaResponse;
 import com.backend.catalogo.producto.dto.ProductoDtos.ProductoResponse;
 import com.backend.shared.metricas.MetricasSeguridad;
+import com.backend.catalogo.inventario.RegistroStock;
+import com.backend.catalogo.inventario.ReservaStockRepository;
 import com.backend.catalogo.valoracion.ValoracionService;
 
 /**
@@ -59,13 +61,17 @@ class PortadaYPaginacionTest {
     private ValoracionService valoracionService;
     @Mock
     private MetricasSeguridad metricas;
+    @Mock
+    private RegistroStock registroStock;
+    @Mock
+    private ReservaStockRepository reservas;
 
     private ProductoService servicio;
 
     @BeforeEach
     void preparar() {
         servicio = new ProductoService(repositorio, categoriaService, marcaService,
-                valoracionService, metricas);
+                valoracionService, metricas, registroStock, reservas);
         lenient().when(valoracionService.resumenPorProductos(anyList())).thenReturn(Map.of());
     }
 

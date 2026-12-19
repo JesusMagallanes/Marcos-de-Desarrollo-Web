@@ -119,6 +119,13 @@ export const routes: Routes = [
         title: 'Admin · Productos',
       },
       {
+        path: 'inventario',
+        canActivate: [permisoGuard('PRODUCTOS_GESTIONAR')],
+        loadComponent: () =>
+          import('./pages/admin/admin-inventario/admin-inventario').then((m) => m.AdminInventario),
+        title: 'Admin · Inventario',
+      },
+      {
         path: 'descuentos',
         canActivate: [permisoGuard('DESCUENTOS_GESTIONAR')],
         loadComponent: () =>

@@ -209,9 +209,10 @@ habría obligado a reescribir historiales en bases que ya existen. Cada entidad 
 `@Table(schema = …)`; no hay `default_schema`, para que olvidarlo dé error y no una tabla en el sitio
 equivocado.
 
-**El inventario no tiene endpoint.** `/api/inventario/**` solo existía para que `compras` llamara a
-`catalogo` por HTTP. Ahora es una llamada a un método, así que la ruta desapareció: desde fuera no hay
-forma de mover el stock sin comprar.
+**Las reservas de stock no tienen endpoint.** `/api/inventario/**` solo existía para que `compras`
+llamara a `catalogo` por HTTP. Ahora es una llamada a un método, así que la ruta desapareció: un cliente
+no puede mover el stock sin comprar. El personal y los colaboradores lo ajustan por su propia ruta, con
+motivo e historial; ver [Inventario](#inventario).
 
 **Comentarios cortos en el código, el porqué aquí.** En el código quedan una o dos líneas que
 dicen *qué* hace algo; el razonamiento largo —por qué se eligió una opción, qué fallo del
@@ -317,6 +318,10 @@ pasarela fallaba al crear el pago, la compensación chocaba consigo misma: el co
 stock se quedaba reservado. `CompraConRlsIT` cubre las dos cosas con un rol de base sin privilegios,
 que es donde se veían.
 
+**Un pago que llega tarde no pierde la venta si quedan unidades.** Un efectivo puede aprobarse horas
+después, con la reserva ya caducada. Al confirmar se vuelven a apartar las unidades; solo si ya no
+quedan se rechaza.
+
 La compensación **y la conciliación** corren en `REQUIRES_NEW`, y se invocan a través del
 proxy de Spring: si la saga principal hace rollback, lo que ellas escribieron debe persistir
 igualmente. Una llamada directa se salta el proxy y con él la anotación — y entonces
@@ -374,19 +379,56 @@ La dependencia va en un solo sentido: **`compras` conoce `catalogo`; `catalogo` 
 
 | Quién pregunta | Por dónde | Para qué |
 |---|---|---|
-| `compras` → `catalogo` | `CatalogoInterno` | precios, y reservar, confirmar o liberar stock |
+| `compras` → `catalogo` | `CatalogoInterno` | precios, y reservar, confirmar, liberar o anular stock |
 | `catalogo` → `compras` | la interfaz `ComprasDelCliente`, que define `catalogo` e implementa `compras` | ¿compró este producto? y sus pedidos, para el chat |
 
-**Los movimientos de stock van como sistema y en su propia transacción.** Como sistema, porque quien los
+**Apartar y devolver stock va como sistema y en su propia transacción.** Como sistema, porque quien lo
 provoca es un cliente comprando y la política de `producto` solo deja editar al dueño o al personal. En
 la suya, porque la identidad de RLS se fija al coger la conexión —dentro de la transacción del checkout
-no tendría efecto— y porque la saga necesita que cada paso quede confirmado para poder compensarlo. Se
-sigue necesitando la saga: entre la reserva y el cobro hay una pasarela externa y un comprador que puede
-no volver, y ninguna transacción cubre eso.
+no tendría efecto— y porque la reserva tiene que sobrevivir mientras el comprador paga fuera. Por eso se
+sigue necesitando la saga: ninguna transacción cubre una pasarela externa y a alguien que puede no volver.
+
+**Confirmar y cancelar, en cambio, van en la transacción de quien llama.** El stock, el pedido y el envío
+se confirman juntos, y un pedido se cancela devolviendo sus unidades o no se cancela.
 
 Las únicas salidas por HTTP que quedan son MercadoPago y el proveedor de IA (ver
 [IA aplicada](#ia-aplicada)), cada una con sus timeouts. `X-Correlation-Id` identifica cada petición en
 los logs.
+
+### Inventario
+
+`producto.stock` es lo que se puede vender ahora mismo; lo que se está pagando ya está descontado. Lo
+cambia un solo sitio, `RegistroStock`, que además lo anota en `movimiento_stock`: qué cambió, cuánto, por
+qué, quién y cuánto quedó. **La suma del historial de un producto es su stock**, y con eso se comprueba
+que cuadra:
+
+```sql
+SELECT p.id, p.stock, SUM(m.cantidad) FROM catalogo.producto p
+LEFT JOIN catalogo.movimiento_stock m ON m.producto_id = p.id
+GROUP BY p.id HAVING p.stock <> COALESCE(SUM(m.cantidad), 0);   -- cero filas
+```
+
+El historial se añade y no se reescribe: no hay política RLS de `UPDATE` ni de `DELETE`, así que ni un
+administrador lo cambia desde la aplicación.
+
+| Ruta | Quién | Para qué |
+|---|---|---|
+| `GET /api/productos/inventario`, `…/inventario/resumen` | `PRODUCTOS_GESTIONAR` | Stock, apartado y qué falta reponer |
+| `POST /api/productos/{id}/ajustes` | `PRODUCTOS_GESTIONAR` | Entran o salen unidades, con motivo obligatorio |
+| `PUT /api/productos/{id}/stock-minimo` | `PRODUCTOS_GESTIONAR` | Con cuántas unidades avisar |
+| `GET /api/productos/{id}/movimientos` | `PRODUCTOS_GESTIONAR` | El historial |
+| `POST` y `GET /api/productos/mios/{id}/…` | `PRODUCTOS_PROPIOS` | Lo mismo para el colaborador, solo lo suyo y sin volver a revisión |
+
+- **Editar un producto no toca su stock.** El formulario llevaba el número de cuando se abrió, y guardar
+  borraba las ventas hechas mientras tanto. Por eso el ajuste manda cuánto entra o sale, no cuánto queda.
+- **Cancelar un pedido devuelve sus unidades**, también si ya iba en camino. Si vuelven dañadas, se
+  retiran con un ajuste.
+- **Un producto con ventas no se borra**: se deja su stock en 0.
+- **Orden de bloqueo:** primero la reserva y luego los productos, de menor a mayor id. Con el orden del
+  carrito, dos compradores con los mismos productos al revés se bloqueaban el uno al otro.
+
+`InventarioIT` y `GestionInventarioIT` prueban todo esto con RLS activo, incluidas las carreras: veinte
+compradores por diez unidades, o confirmar y caducar a la vez.
 
 ### Las 5 FK que cruzaban módulos
 
@@ -791,7 +833,8 @@ Cuatro cambios, del más al menos importante:
    portada, listados y facetas de búsqueda/categoría, ficha de producto, reseñas aprobadas y el
    parecido por contenido de «relacionados». Solo lo que es igual para todo el mundo; nada que
    dependa de quién pregunta. Las escrituras vacían lo que tocan (`@CacheEvict`) y, por si alguna
-   se escapa —un cambio de stock desde `compras`—, todo caduca solo al minuto. Las pruebas de
+   se escapa, todo caduca solo al minuto. Los cambios de stock las vacían al confirmarse
+   (`CacheDeStock`), para no seguir ofreciendo lo que se acaba de agotar. Las pruebas de
    integración corren con `spring.cache.type=none`.
 3. **Dos viajes menos por transacción anónima.** `DataSourceRls` ponía el contexto RLS al coger
    cada conexión y lo borraba al devolverla: dos viajes por transacción, aunque el visitante fuera

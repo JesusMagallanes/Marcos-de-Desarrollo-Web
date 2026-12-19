@@ -6,6 +6,7 @@ import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular
 import { toSignal } from '@angular/core/rxjs-interop';
 import { CurrencyPipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import {
   Categoria,
@@ -23,7 +24,7 @@ import {
 
 @Component({
   selector: 'app-admin-productos',
-  imports: [ReactiveFormsModule, CurrencyPipe, Cargando, ImagenCaida, SubirImagen, RevisionFoto],
+  imports: [ReactiveFormsModule, RouterLink, CurrencyPipe, Cargando, ImagenCaida, SubirImagen, RevisionFoto],
   templateUrl: './admin-productos.html',
   styleUrl: '../admin-tabla.css',
 })
@@ -269,7 +270,8 @@ export class AdminProductos implements OnInit, OnDestroy {
       specifications: valores.specifications,
       precio: valores.precio,
       imagenes: valores.imagenes.map((u: string | null) => (u ?? '').trim()).filter(Boolean),
-      stock: valores.stock,
+      // Al editar no viaja: pisaría las ventas hechas con el formulario abierto.
+      ...(id ? {} : { stock: valores.stock }),
       categoriaId: valores.categoriaId,
       marcaId: valores.marcaId,
     };

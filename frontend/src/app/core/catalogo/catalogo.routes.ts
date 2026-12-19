@@ -43,6 +43,17 @@ export const RUTAS_CATALOGO = {
     valoracionesMia: (productoId: number) => `${API}/productos/${productoId}/valoraciones/mia`,
   },
 
+  /** El stock visto por una persona. Las compras lo mueven por dentro, sin ruta. */
+  inventario: {
+    base: `${API}/productos/inventario`,
+    resumen: `${API}/productos/inventario/resumen`,
+    minimo: (id: number) => `${API}/productos/${id}/stock-minimo`,
+    ajustes: (id: number, propio: boolean) =>
+      `${API}/productos/${propio ? 'mios/' : ''}${id}/ajustes`,
+    movimientos: (id: number, propio: boolean) =>
+      `${API}/productos/${propio ? 'mios/' : ''}${id}/movimientos`,
+  },
+
   valoracionesAdmin: {
     base: `${API}/valoraciones/admin`,
     cambiarEstado: (id: number) => `${API}/valoraciones/admin/${id}/estado`,

@@ -7,6 +7,8 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import com.backend.catalogo.producto.dto.ProductoDtos.AjusteStock;
 import com.backend.compras.CatalogoInterno;
@@ -109,9 +111,8 @@ public class CheckoutOrquestador {
              * POR QUÉ VA POR EL PROXY, que es el segundo fallo y el peor:
              * `conciliar` cierra la compra anterior, y aquí se lanza acto seguido
              * una excepción. Llamándolo directo, todo ese cierre ocurría DENTRO de
-             * esta transacción y la excepción lo deshacía entero —pedido otra vez
-             * PENDIENTE, saga otra vez ESPERANDO_PAGO— mientras la confirmación
-             * del stock, que va en su propia transacción, sí quedaba hecha. El comprador
+             * esta transacción y la excepción lo deshacía entero: pedido otra vez
+             * PENDIENTE y saga otra vez ESPERANDO_PAGO. El comprador
              * leía «míralo en Mis compras» y allí no había nada, y el siguiente
              * intento repetía lo mismo: encerrado hasta que pasara el barrendero.
              * Con REQUIRES_NEW el cierre se confirma por su cuenta y sobrevive.
@@ -238,7 +239,7 @@ public class CheckoutOrquestador {
         } catch (RuntimeException ex) {
             log.error("Fallo iniciando la saga {}: {}", saga.getReferencia(), ex.getMessage());
             saga.marcarError(ex.getMessage());
-            proxia.getObject().compensar(saga, ex.getMessage());
+            compensarAlDeshacer(saga, ex.getMessage());
             throw ex;
         }
     }
@@ -408,7 +409,7 @@ public class CheckoutOrquestador {
         } catch (RuntimeException ex) {
             log.error("Fallo confirmando la saga {}: {}", saga.getReferencia(), ex.getMessage());
             saga.marcarError(ex.getMessage());
-            proxia.getObject().compensar(saga, ex.getMessage());
+            compensarAlDeshacer(saga, ex.getMessage());
             throw ex;
         }
     }
@@ -486,8 +487,7 @@ public class CheckoutOrquestador {
      *
      * <p><b>REQUIRES_NEW no es decorativo.</b> Quien llama desde el checkout
      * lanza una excepción justo después de esto, y sin transacción propia el
-     * cierre de la compra se deshacía con ella: quedaba el stock confirmado en
-     * catálogo —va en su propia transacción— pero el pedido volvía a PENDIENTE y
+     * cierre de la compra se deshacía con ella: el pedido volvía a PENDIENTE y
      * la saga a ESPERANDO_PAGO, así que el comprador no veía su compra por
      * ninguna parte y el siguiente intento tropezaba con lo mismo. Es la misma
      * razón por la que {@link #compensar} lleva la anotación, y por la que las
@@ -522,6 +522,27 @@ public class CheckoutOrquestador {
     }
 
     /* ══════════════ Compensación ══════════════ */
+
+    /**
+     * Compensa cuando la transacción que falló ya se haya deshecho, no antes.
+     *
+     * <p>Hasta entonces esa transacción tiene bloqueadas la reserva y la saga, y
+     * compensar desde otra se quedaría esperándola para siempre.
+     */
+    private void compensarAlDeshacer(SagaCheckout saga, String motivo) {
+        Runnable compensacion = () -> proxia.getObject().compensar(saga, motivo);
+
+        if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+            compensacion.run();
+            return;
+        }
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCompletion(int estado) {
+                compensacion.run();
+            }
+        });
+    }
 
     /**
      * Deshace los pasos dados, en orden inverso.

@@ -25,6 +25,8 @@ import com.backend.catalogo.producto.dto.ProductoDtos.ConteosDescuento;
 import com.backend.catalogo.producto.dto.ProductoDtos.PaginaDescuentos;
 import com.backend.catalogo.producto.dto.ProductoDtos.PortadaResponse;
 import com.backend.catalogo.producto.dto.ProductoDtos.LineaPrecio;
+import com.backend.catalogo.inventario.RegistroStock;
+import com.backend.catalogo.inventario.ReservaStockRepository;
 import com.backend.catalogo.producto.dto.ProductoDtos.PaginaResponse;
 import com.backend.catalogo.producto.dto.ProductoDtos.ProductoRequest;
 import com.backend.catalogo.producto.dto.ProductoDtos.ProductoResponse;
@@ -55,6 +57,8 @@ public class ProductoService {
     private final MarcaService marcaService;
     private final ValoracionService valoracionService;
     private final MetricasSeguridad metricas;
+    private final RegistroStock registroStock;
+    private final ReservaStockRepository reservas;
 
     /** Cuántas ofertas caben en el carrusel de la portada. */
     private static final int MAX_OFERTAS_PORTADA = 24;
@@ -423,19 +427,19 @@ public class ProductoService {
      */
     @Transactional
     @CacheEvict(cacheNames = {CacheConfig.PORTADA, CacheConfig.LISTADOS}, allEntries = true)
-    public ProductoResponse crear(ProductoRequest dto) {
+    public ProductoResponse crear(ProductoRequest dto, Long usuarioId) {
         Producto producto = Producto.builder()
                 .name(dto.name())
                 .description(dto.description())
                 .specifications(dto.specifications())
                 .precio(dto.precio())
-                .stock(dto.stock())
+                .stock(dto.stock() == null ? 0 : dto.stock())
                 .categoria(categoriaService.buscar(dto.categoriaId()))
                 .marca(dto.marcaId() != null ? marcaService.buscar(dto.marcaId()) : null)
                 .build();
         aplicarImagenes(producto, dto.imagenes());
 
-        return ProductoResponse.desde(repositorio.save(producto));
+        return ProductoResponse.desde(guardarNuevo(producto, usuarioId));
     }
 
     @Transactional
@@ -448,7 +452,6 @@ public class ProductoService {
         producto.setDescription(dto.description());
         producto.setSpecifications(dto.specifications());
         producto.setPrecio(dto.precio());
-        producto.setStock(dto.stock());
         producto.setCategoria(categoriaService.buscar(dto.categoriaId()));
         producto.setMarca(dto.marcaId() != null ? marcaService.buscar(dto.marcaId()) : null);
         aplicarImagenes(producto, dto.imagenes());
@@ -498,7 +501,7 @@ public class ProductoService {
                 .description(dto.description())
                 .specifications(dto.specifications())
                 .precio(dto.precio())
-                .stock(dto.stock())
+                .stock(dto.stock() == null ? 0 : dto.stock())
                 .categoria(categoriaService.buscar(dto.categoriaId()))
                 .marca(dto.marcaId() != null ? marcaService.buscar(dto.marcaId()) : null)
                 .propietarioId(propietarioId)
@@ -507,7 +510,13 @@ public class ProductoService {
         aplicarImagenes(producto, dto.imagenes());
 
         log.info("Producto de colaborador {} enviado a moderación", propietarioId);
-        return ProductoResponse.desde(repositorio.save(producto));
+        return ProductoResponse.desde(guardarNuevo(producto, propietarioId));
+    }
+
+    private Producto guardarNuevo(Producto producto, Long usuarioId) {
+        Producto guardado = repositorio.save(producto);
+        registroStock.alta(guardado, usuarioId);
+        return guardado;
     }
 
     /**
@@ -526,7 +535,6 @@ public class ProductoService {
         producto.setDescription(dto.description());
         producto.setSpecifications(dto.specifications());
         producto.setPrecio(dto.precio());
-        producto.setStock(dto.stock());
         producto.setCategoria(categoriaService.buscar(dto.categoriaId()));
         producto.setMarca(dto.marcaId() != null ? marcaService.buscar(dto.marcaId()) : null);
         aplicarImagenes(producto, dto.imagenes());
@@ -538,7 +546,9 @@ public class ProductoService {
     @Transactional
     @CacheEvict(cacheNames = {CacheConfig.PORTADA, CacheConfig.LISTADOS}, allEntries = true)
     public void eliminarComoColaborador(Long id, Long propietarioId) {
-        repositorio.delete(exigirPropio(id, propietarioId));
+        Producto producto = exigirPropio(id, propietarioId);
+        exigirSinVentas(id);
+        repositorio.delete(producto);
     }
 
     @Transactional
@@ -634,12 +644,14 @@ public class ProductoService {
         if (!repositorio.existsById(id)) {
             throw new RecursoNoEncontradoException("Producto " + id + " no encontrado");
         }
+        exigirSinVentas(id);
         repositorio.deleteById(id);
     }
 
-    /*
-     * El ajuste de stock vive ahora en InventarioService, que lo gestiona
-     * mediante reservas con caducidad: descontar directamente no permitía
-     * compensar si el pago fallaba a mitad de la saga.
-     */
+    private void exigirSinVentas(Long id) {
+        if (reservas.existsByProductoId(id)) {
+            throw new ConflictoException("Este producto ya tiene ventas y no se puede borrar. "
+                    + "Para retirarlo, deja su stock en 0.");
+        }
+    }
 }

@@ -20,6 +20,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import com.backend.catalogo.producto.Producto;
@@ -55,12 +56,17 @@ class InventarioServiceTest {
     private ReservaStockRepository reservas;
     @Mock
     private ProductoRepository productos;
+    @Mock
+    private MovimientoStockRepository movimientos;
+    @Mock
+    private ApplicationEventPublisher eventos;
 
     private InventarioService servicio;
 
     @BeforeEach
     void preparar() {
-        servicio = new InventarioService(reservas, productos);
+        servicio = new InventarioService(reservas, productos,
+                new RegistroStock(movimientos, eventos));
         ReflectionTestUtils.setField(servicio, "minutosReserva", 20);
     }
 
@@ -81,7 +87,6 @@ class InventarioServiceTest {
     @DisplayName("reservar descuenta del stock disponible en el acto")
     void reservarDescuenta() {
         Producto monitor = producto(7L, 10);
-        when(reservas.existsByReferencia(REFERENCIA)).thenReturn(false);
         when(productos.buscarParaActualizarStock(7L)).thenReturn(Optional.of(monitor));
 
         servicio.reservar(REFERENCIA, List.of(new AjusteStock(7L, 3)));
@@ -103,7 +108,6 @@ class InventarioServiceTest {
     @DisplayName("sin stock suficiente no se aparta nada")
     void sinStock() {
         Producto casiAgotado = producto(7L, 2);
-        when(reservas.existsByReferencia(REFERENCIA)).thenReturn(false);
         when(productos.buscarParaActualizarStock(7L)).thenReturn(Optional.of(casiAgotado));
 
         assertThatThrownBy(() -> servicio.reservar(REFERENCIA, List.of(new AjusteStock(7L, 3))))
@@ -119,11 +123,10 @@ class InventarioServiceTest {
     @DisplayName("la misma referencia dos veces descuenta UNA vez")
     void reservaIdempotente() {
         /*
-         * `compras` reintenta con espera exponencial cuando una llamada da
-         * timeout, y el timeout puede ocurrir con el descuento ya hecho. Sin
-         * esta comprobación, un reintento se llevaría el stock por segunda vez.
+         * Sin esta comprobación, un reintento se llevaría el stock por segunda vez.
          */
-        when(reservas.existsByReferencia(REFERENCIA)).thenReturn(true);
+        when(reservas.bloquearPorReferencia(REFERENCIA)).thenReturn(List.of(
+                reserva(ReservaStock.Estado.ACTIVA, Instant.now().plus(10, ChronoUnit.MINUTES))));
 
         servicio.reservar(REFERENCIA, List.of(new AjusteStock(7L, 3)));
 
@@ -134,7 +137,6 @@ class InventarioServiceTest {
     @Test
     @DisplayName("un producto que ya no existe corta la reserva")
     void productoInexistente() {
-        when(reservas.existsByReferencia(REFERENCIA)).thenReturn(false);
         when(productos.buscarParaActualizarStock(7L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> servicio.reservar(REFERENCIA, List.of(new AjusteStock(7L, 3))))
@@ -147,7 +149,7 @@ class InventarioServiceTest {
     @DisplayName("confirmar deja la reserva definitiva y NO vuelve a tocar el stock")
     void confirmar() {
         ReservaStock activa = reserva(ReservaStock.Estado.ACTIVA, Instant.now().plus(10, ChronoUnit.MINUTES));
-        when(reservas.findByReferencia(REFERENCIA)).thenReturn(List.of(activa));
+        when(reservas.bloquearPorReferencia(REFERENCIA)).thenReturn(List.of(activa));
 
         servicio.confirmar(REFERENCIA);
 
@@ -164,12 +166,11 @@ class InventarioServiceTest {
          * devolvió el stock al almacén; darla por buena ahora significaría
          * entregar unas unidades que ya se pusieron otra vez a la venta.
          *
-         * Rechazarlo es correcto aunque el cobro haya entrado: `compras`
-         * compensa el pedido y queda un caso para mirar a mano, que es mucho
-         * mejor que un descuadre silencioso de inventario.
+         * Quien tiene un pago que llegó tarde llama antes a `renovar`, que
+         * vuelve a apartar las unidades si todavía quedan.
          */
         ReservaStock expirada = reserva(ReservaStock.Estado.EXPIRADA, Instant.now().minus(1, ChronoUnit.MINUTES));
-        when(reservas.findByReferencia(REFERENCIA)).thenReturn(List.of(expirada));
+        when(reservas.bloquearPorReferencia(REFERENCIA)).thenReturn(List.of(expirada));
 
         assertThatThrownBy(() -> servicio.confirmar(REFERENCIA))
                 .isInstanceOf(ConflictoException.class)
@@ -182,7 +183,7 @@ class InventarioServiceTest {
         // El webhook de la pasarela reintenta, y el comprador puede volver a la
         // tienda a la vez que llega ese aviso.
         ReservaStock yaConfirmada = reserva(ReservaStock.Estado.CONFIRMADA, Instant.now().plus(10, ChronoUnit.MINUTES));
-        when(reservas.findByReferencia(REFERENCIA)).thenReturn(List.of(yaConfirmada));
+        when(reservas.bloquearPorReferencia(REFERENCIA)).thenReturn(List.of(yaConfirmada));
 
         servicio.confirmar(REFERENCIA);
 
@@ -193,7 +194,7 @@ class InventarioServiceTest {
     @Test
     @DisplayName("confirmar una referencia que no existe da 404, no un silencio")
     void confirmarSinReserva() {
-        when(reservas.findByReferencia(anyString())).thenReturn(List.of());
+        when(reservas.bloquearPorReferencia(anyString())).thenReturn(List.of());
 
         assertThatThrownBy(() -> servicio.confirmar(REFERENCIA))
                 .isInstanceOf(RecursoNoEncontradoException.class);
@@ -206,7 +207,7 @@ class InventarioServiceTest {
     void liberar() {
         ReservaStock activa = reserva(ReservaStock.Estado.ACTIVA, Instant.now().plus(10, ChronoUnit.MINUTES));
         Producto monitor = producto(7L, 7);
-        when(reservas.findByReferencia(REFERENCIA)).thenReturn(List.of(activa));
+        when(reservas.bloquearPorReferencia(REFERENCIA)).thenReturn(List.of(activa));
         when(productos.buscarParaActualizarStock(7L)).thenReturn(Optional.of(monitor));
 
         servicio.liberar(REFERENCIA);
@@ -223,7 +224,7 @@ class InventarioServiceTest {
          * el stock entonces regalaría unidades que salieron por la puerta.
          */
         ReservaStock confirmada = reserva(ReservaStock.Estado.CONFIRMADA, Instant.now().plus(10, ChronoUnit.MINUTES));
-        when(reservas.findByReferencia(REFERENCIA)).thenReturn(List.of(confirmada));
+        when(reservas.bloquearPorReferencia(REFERENCIA)).thenReturn(List.of(confirmada));
 
         servicio.liberar(REFERENCIA);
 
@@ -235,7 +236,7 @@ class InventarioServiceTest {
     @DisplayName("liberar dos veces devuelve el stock una sola vez")
     void liberarEsIdempotente() {
         ReservaStock yaLiberada = reserva(ReservaStock.Estado.LIBERADA, Instant.now().plus(10, ChronoUnit.MINUTES));
-        when(reservas.findByReferencia(REFERENCIA)).thenReturn(List.of(yaLiberada));
+        when(reservas.bloquearPorReferencia(REFERENCIA)).thenReturn(List.of(yaLiberada));
 
         servicio.liberar(REFERENCIA);
 
@@ -245,7 +246,7 @@ class InventarioServiceTest {
     @Test
     @DisplayName("liberar algo que no existe no es un error: no hay nada que deshacer")
     void liberarSinReserva() {
-        when(reservas.findByReferencia(anyString())).thenReturn(List.of());
+        when(reservas.bloquearPorReferencia(anyString())).thenReturn(List.of());
 
         servicio.liberar(REFERENCIA);
 
@@ -259,10 +260,10 @@ class InventarioServiceTest {
     void expirarReservas() {
         ReservaStock vencida = reserva(ReservaStock.Estado.ACTIVA, Instant.now().minus(5, ChronoUnit.MINUTES));
         Producto monitor = producto(7L, 7);
-        when(reservas.buscarCaducadas(any())).thenReturn(List.of(vencida));
+        when(reservas.bloquearPorReferencia(REFERENCIA)).thenReturn(List.of(vencida));
         when(productos.buscarParaActualizarStock(7L)).thenReturn(Optional.of(monitor));
 
-        servicio.expirarReservas();
+        servicio.expirar(REFERENCIA);
 
         assertThat(monitor.getStock()).isEqualTo(10);
         assertThat(vencida.getEstado()).isEqualTo(ReservaStock.Estado.EXPIRADA);
@@ -276,21 +277,23 @@ class InventarioServiceTest {
          * recogería en cada pasada, cada minuto, hasta el fin de los tiempos.
          */
         ReservaStock vencida = reserva(ReservaStock.Estado.ACTIVA, Instant.now().minus(5, ChronoUnit.MINUTES));
-        when(reservas.buscarCaducadas(any())).thenReturn(List.of(vencida));
+        when(reservas.bloquearPorReferencia(REFERENCIA)).thenReturn(List.of(vencida));
         when(productos.buscarParaActualizarStock(7L)).thenReturn(Optional.empty());
 
-        servicio.expirarReservas();
+        servicio.expirar(REFERENCIA);
 
         assertThat(vencida.getEstado()).isEqualTo(ReservaStock.Estado.EXPIRADA);
     }
 
     @Test
-    @DisplayName("sin reservas caducadas el barrido no toca nada")
-    void nadaQueExpirar() {
-        when(reservas.buscarCaducadas(any())).thenReturn(List.of());
+    @DisplayName("si se renovó mientras tanto, el barrido la respeta")
+    void renovadaMientrasTanto() {
+        ReservaStock viva = reserva(ReservaStock.Estado.ACTIVA, Instant.now().plus(5, ChronoUnit.MINUTES));
+        when(reservas.bloquearPorReferencia(REFERENCIA)).thenReturn(List.of(viva));
 
-        servicio.expirarReservas();
+        servicio.expirar(REFERENCIA);
 
-        verify(reservas, never()).save(any());
+        assertThat(viva.getEstado()).isEqualTo(ReservaStock.Estado.ACTIVA);
+        verify(productos, never()).buscarParaActualizarStock(any());
     }
 }

@@ -167,13 +167,18 @@
           />
         </div>
         <div class="col-6 mb-2">
-          <label for="prod-stock" class="form-label small fw-semibold">Stock</label>
-          <input
-            type="number"
-            class="form-control form-control-sm"
-            id="prod-stock" formControlName="stock"
-            [class.is-invalid]="invalido('stock')"
-          />
+          @if (editandoId()) {
+            <span class="form-label small fw-semibold d-block">Stock</span>
+            <a routerLink="/admin/inventario" class="small text-success text-decoration-underline">Se ajusta en Inventario</a>
+          } @else {
+            <label for="prod-stock" class="form-label small fw-semibold">Stock inicial</label>
+            <input
+              type="number"
+              class="form-control form-control-sm"
+              id="prod-stock" formControlName="stock"
+              [class.is-invalid]="invalido('stock')"
+            />
+          }
         </div>
       </div>
 

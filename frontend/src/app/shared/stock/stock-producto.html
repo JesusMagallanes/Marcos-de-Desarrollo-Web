@@ -1,0 +1,91 @@
+<div class="fondo-modal" (click)="cerrado.emit()" aria-hidden="true"></div>
+<div
+  class="panel-modal shadow"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="stock-titulo"
+  tabindex="-1"
+  (keydown.escape)="cerrado.emit()"
+>
+  <div class="cabecera-modal">
+    <h6 class="mb-0" id="stock-titulo">{{ nombre() }}</h6>
+    <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrado.emit()"></button>
+  </div>
+
+  <div class="cuerpo-modal">
+    <p class="mb-3">
+      <strong class="fs-5">{{ actual() }}</strong> en venta
+    </p>
+
+    @if (error()) {
+      <div class="alert alert-danger py-2 small" role="alert">{{ error() }}</div>
+    }
+
+    <form (submit)="guardar($event)">
+      <div class="btn-group btn-group-sm mb-2" role="group" aria-label="Tipo de ajuste">
+        <input type="radio" class="btn-check" name="ajuste" id="ajuste-entrada"
+          [checked]="entrada()" (change)="entrada.set(true)" />
+        <label class="btn btn-outline-primary" for="ajuste-entrada">Entran</label>
+        <input type="radio" class="btn-check" name="ajuste" id="ajuste-salida"
+          [checked]="!entrada()" (change)="entrada.set(false)" />
+        <label class="btn btn-outline-primary" for="ajuste-salida">Salen</label>
+      </div>
+
+      <div class="row g-2">
+        <div class="col-4">
+          <label for="ajuste-cantidad" class="form-label small fw-semibold">Unidades</label>
+          <input type="number" min="1" step="1" class="form-control form-control-sm" id="ajuste-cantidad"
+            [class.is-invalid]="resultado() < 0"
+            [value]="cantidad()" (input)="cantidad.set($any($event.target).value)" />
+        </div>
+        <div class="col-8">
+          <label for="ajuste-motivo" class="form-label small fw-semibold">Motivo</label>
+          <input class="form-control form-control-sm" id="ajuste-motivo" maxlength="200"
+            placeholder="Llegó mercadería, producto roto…"
+            [value]="motivo()" (input)="motivo.set($any($event.target).value)" />
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center mt-2 mb-3">
+        <span class="form-text mb-0">
+          @if (resultado() < 0) {
+            Solo hay {{ actual() }}.
+          } @else if (ajuste() !== 0) {
+            Quedarán {{ resultado() }}.
+          }
+        </span>
+        <button type="submit" class="btn btn-sm btn-success" [disabled]="!puedeGuardar()">
+          Ajustar stock
+        </button>
+      </div>
+    </form>
+
+    <h6 class="small fw-bold">Historial</h6>
+    <ul class="historial list-unstyled mb-0">
+      @for (m of movimientos(); track m.id) {
+        <li>
+          <span class="historial__cantidad" [class.historial__cantidad--entra]="m.cantidad > 0">
+            {{ m.cantidad > 0 ? '+' : '−' }}{{ m.cantidad > 0 ? m.cantidad : -m.cantidad }}
+          </span>
+          <span class="historial__motivo">
+            {{ m.motivo }}
+            <span class="d-block small text-body-secondary">
+              {{ etiqueta(m.tipo) }} · {{ m.creadoEn | date: 'dd/MM/yyyy HH:mm' }}
+              @if (m.usuarioId && !propio()) {
+                · usuario {{ m.usuarioId }}
+              }
+            </span>
+          </span>
+          <span class="small text-body-secondary text-nowrap">quedan {{ m.stockResultante }}</span>
+        </li>
+      } @empty {
+        <li class="text-body-secondary">Todavía no hay movimientos.</li>
+      }
+    </ul>
+    @if (hayMas()) {
+      <button type="button" class="btn btn-sm btn-outline-secondary mt-2" (click)="cargar(pagina() + 1)">
+        Ver anteriores
+      </button>
+    }
+  </div>
+</div>

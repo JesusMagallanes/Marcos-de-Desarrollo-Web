@@ -154,7 +154,10 @@ public final class ProductoDtos {
             BigDecimal precio,
             @Size(max = 20, message = "Como máximo 20 imágenes")
             List<@Size(max = 1000) @UrlSegura String> imagenes,
-            @NotNull @Min(value = 0, message = "El stock no puede ser negativo")
+            // Solo cuenta al crear. Al editar se ignora: el formulario llevaría un
+            // número ya viejo y pisaría las ventas hechas mientras tanto. Para
+            // cambiarlo están los ajustes de inventario.
+            @Min(value = 0, message = "El stock no puede ser negativo")
             @Max(value = 1_000_000, message = "El stock es demasiado alto") Integer stock,
             @NotNull @Positive Long categoriaId,
             @Positive Long marcaId) {

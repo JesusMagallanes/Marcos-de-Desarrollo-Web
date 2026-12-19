@@ -28,8 +28,8 @@ import com.github.benmanes.caffeine.cache.Caffeine;
  * usuario (carrito, pedidos, «mis productos», recomendaciones personales) no
  * pasa por aquí, porque una caché por respuesta le enseñaría a uno lo del otro.
  * Y solo lecturas: las escrituras vacían la entrada que tocan
- * ({@code @CacheEvict} en cada servicio), y por si alguna se escapa —un cambio
- * de stock desde {@code compras}, por ejemplo— las entradas caducan solas a los
+ * ({@code @CacheEvict} en cada servicio; los cambios de stock, en
+ * {@code CacheDeStock}), y por si alguna se escapa las entradas caducan solas a los
  * sesenta segundos. Un minuto de portada vieja es aceptable; un minuto de
  * espera, no.
  *

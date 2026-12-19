@@ -117,7 +117,7 @@ export class AdminEnvios implements OnInit {
   protected cancelar(pedido: Pedido): void {
     this.pedidoService.cambiarEstado(pedido.id, 'CANCELADO').subscribe({
       next: () => {
-        this.avisar(`Pedido ${pedido.numero} cancelado.`);
+        this.avisar(`Pedido ${pedido.numero} cancelado. Sus unidades vuelven a la venta.`);
         this.cargar();
       },
       error: (e: ErrorApi) => this.error.set(e.mensaje),

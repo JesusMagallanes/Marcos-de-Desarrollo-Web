@@ -88,7 +88,8 @@ export interface ProductoRequest {
   specifications: string | null;
   precio: number;
   imagenes: string[];
-  stock: number;
+  /** Solo al crear. Después se cambia con un ajuste; ver `InventarioService`. */
+  stock?: number;
   categoriaId: number;
   marcaId: number | null;
 }

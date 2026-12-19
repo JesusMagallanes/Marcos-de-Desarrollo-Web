@@ -1,10 +1,14 @@
 package com.backend.compras.pedido;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
+import com.backend.compras.CatalogoInterno;
 import com.backend.compras.carrito.dto.CarritoDtos.CarritoResponse;
 import com.backend.compras.carrito.dto.CarritoDtos.ItemResponse;
 import com.backend.compras.envio.EnvioRepository;
@@ -14,6 +18,7 @@ import com.backend.compras.pedido.dto.PedidoDtos.PedidoResponse;
 import com.backend.shared.error.ConflictoException;
 import com.backend.shared.error.RecursoNoEncontradoException;
 import com.backend.shared.security.UsuarioAutenticado;
+import com.backend.shared.seguridad.ContextoRls;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -27,6 +32,8 @@ public class PedidoService {
     private final PedidoRepository pedidoRepositorio;
     private final MetodoPagoRepository metodoPagoRepositorio;
     private final EnvioRepository envioRepositorio;
+    private final CatalogoInterno catalogo;
+    private final TransactionTemplate transaccion;
 
     /**
      * «Mis compras»: lo que este usuario compró, no todo lo que empezó.
@@ -114,29 +121,58 @@ public class PedidoService {
         return guardado;
     }
 
-    /** Cambio de estado manual desde el panel de envíos. */
-    @Transactional
+    /**
+     * Cambio de estado manual desde el panel. Cancelar devuelve las unidades a la
+     * venta, en la misma transacción: o las dos cosas o ninguna.
+     */
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public PedidoResponse cambiarEstado(Long id, EstadoPedido nuevoEstado) {
-        Pedido pedido = pedidoRepositorio.buscarConDetalles(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Pedido " + id + " no encontrado"));
+        return comoSistema(() -> {
+            Pedido pedido = pedidoRepositorio.buscarConDetalles(id)
+                    .orElseThrow(() -> new RecursoNoEncontradoException("Pedido " + id + " no encontrado"));
 
-        pedido.cambiarEstado(nuevoEstado);
-        return PedidoResponse.desde(pedidoRepositorio.save(pedido));
+            pedido.cambiarEstado(nuevoEstado);
+            if (nuevoEstado == EstadoPedido.CANCELADO) {
+                devolverStock(pedido);
+            }
+            return PedidoResponse.desde(pedidoRepositorio.save(pedido));
+        });
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public void eliminar(Long id) {
-        Pedido pedido = pedidoRepositorio.findById(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Pedido " + id + " no encontrado"));
+        comoSistema(() -> {
+            Pedido pedido = pedidoRepositorio.findById(id)
+                    .orElseThrow(() -> new RecursoNoEncontradoException("Pedido " + id + " no encontrado"));
 
-        // No permitir borrar si tiene envío asociado: ON DELETE CASCADE lo
-        // borraría silenciosamente y se perdería el seguimiento del reparto.
-        if (envioRepositorio.findByPedidoId(id).isPresent()) {
-            throw new ConflictoException(
-                    "No se puede eliminar el pedido porque tiene un envío asociado");
+            // No permitir borrar si tiene envío asociado: ON DELETE CASCADE lo
+            // borraría silenciosamente y se perdería el seguimiento del reparto.
+            if (envioRepositorio.findByPedidoId(id).isPresent()) {
+                throw new ConflictoException(
+                        "No se puede eliminar el pedido porque tiene un envío asociado");
+            }
+
+            if (pedido.getEstado() != EstadoPedido.ENTREGADO) {
+                devolverStock(pedido);
+            }
+            pedidoRepositorio.delete(pedido);
+            return null;
+        });
+    }
+
+    /**
+     * Abre la transacción ya como sistema, que es lo que deja mover el stock. Quién
+     * puede hacerlo lo decide el permiso del controlador.
+     */
+    private <T> T comoSistema(Supplier<T> accion) {
+        return ContextoRls.comoSistema(() -> transaccion.execute(estado -> accion.get()));
+    }
+
+    private void devolverStock(Pedido pedido) {
+        // Los pedidos anteriores a la saga no apuntan a ninguna reserva.
+        if (pedido.getReferenciaSaga() != null) {
+            catalogo.anularReserva(pedido.getReferenciaSaga());
         }
-
-        pedidoRepositorio.delete(pedido);
     }
 
     /** ¿Este usuario compró este producto? Ver PedidoRepository.comproElProducto. */

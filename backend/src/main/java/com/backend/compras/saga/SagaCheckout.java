@@ -185,10 +185,14 @@ public class SagaCheckout {
         this.intentos = this.intentos + 1;
     }
 
-    /** ¿Se llegó a reservar stock? Determina si hay que liberarlo al compensar. */
+    /**
+     * ¿Se llegó a reservar stock? Determina si hay que liberarlo al compensar.
+     *
+     * <p>Incluye los pasos posteriores a confirmar: si la compra se deshace, la
+     * confirmación se deshace con ella y la reserva vuelve a estar apartada.
+     */
     public boolean tieneStockReservado() {
-        return paso.ordinal() >= Paso.STOCK_RESERVADO.ordinal()
-                && paso.ordinal() < Paso.STOCK_CONFIRMADO.ordinal();
+        return paso.ordinal() >= Paso.STOCK_RESERVADO.ordinal();
     }
 
     public boolean tienePedido() {

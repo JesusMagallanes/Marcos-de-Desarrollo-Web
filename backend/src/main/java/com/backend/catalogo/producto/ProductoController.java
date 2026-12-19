@@ -5,6 +5,8 @@ import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,6 +26,7 @@ import com.backend.catalogo.producto.dto.ProductoDtos.ProductoRequest;
 import com.backend.catalogo.producto.dto.ProductoDtos.ProductoResponse;
 import com.backend.catalogo.producto.dto.ProductoDtos.Facetas;
 import com.backend.catalogo.producto.dto.ProductoDtos.QuitarDescuentoRequest;
+import com.backend.shared.seguridad.JwtUtils;
 import com.backend.shared.validacion.Limites;
 
 import jakarta.validation.Valid;
@@ -182,8 +185,9 @@ public class ProductoController {
 
     @PostMapping
     @PreAuthorize("hasAuthority('PERMISO_PRODUCTOS_GESTIONAR')")
-    public ResponseEntity<ProductoResponse> crear(@Valid @RequestBody ProductoRequest dto) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(servicio.crear(dto));
+    public ResponseEntity<ProductoResponse> crear(@Valid @RequestBody ProductoRequest dto,
+            @AuthenticationPrincipal Jwt jwt) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(servicio.crear(dto, JwtUtils.uidDe(jwt)));
     }
 
     @PutMapping("/{id}")

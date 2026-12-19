@@ -1,0 +1,133 @@
+<div class="cabecera-seccion">
+  <h5 class="mb-0">Inventario</h5>
+  <input
+    class="form-control form-control-sm campo-filtro"
+    placeholder="Buscar producto…"
+    aria-label="Buscar producto"
+    [value]="filtro()"
+    (input)="filtrar($any($event.target).value)"
+  />
+</div>
+
+@if (estado.aviso()) {
+  <div class="alert alert-success py-2 small" role="status">{{ estado.aviso() }}</div>
+}
+@if (estado.hayError()) {
+  <div class="alert alert-danger py-2 small" role="alert">{{ estado.mensajeError() }}</div>
+}
+
+<ul class="nav nav-tabs mb-3">
+  <li class="nav-item">
+    <button type="button" class="nav-link" [class.active]="situacion() === null" (click)="ver(null)">
+      Todo
+      @if (resumen(); as r) {
+        <span class="badge bg-secondary ms-1">{{ r.productos }}</span>
+      }
+    </button>
+  </li>
+  <li class="nav-item">
+    <button type="button" class="nav-link" [class.active]="situacion() === 'AGOTADO'" (click)="ver('AGOTADO')">
+      Agotados
+      @if (resumen(); as r) {
+        <span class="badge bg-secondary ms-1">{{ r.agotados }}</span>
+      }
+    </button>
+  </li>
+  <li class="nav-item">
+    <button type="button" class="nav-link" [class.active]="situacion() === 'BAJO'" (click)="ver('BAJO')">
+      Por reponer
+      @if (resumen(); as r) {
+        <span class="badge bg-secondary ms-1">{{ r.bajos }}</span>
+      }
+    </button>
+  </li>
+</ul>
+
+@if (estado.cargando() && !items().length) {
+  <app-cargando />
+} @else {
+  <div class="tarjeta-tabla">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th style="width: 60px">Img</th>
+          <th>Producto</th>
+          <th class="text-center">Estado</th>
+          <th class="text-end">En venta</th>
+          <th class="text-end" title="Compras que se están pagando">Apartado</th>
+          <th style="width: 110px">Avisar con</th>
+          <th class="text-end"></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (i of items(); track i.productoId) {
+          <tr>
+            <td><img [src]="i.imageUrl || '/Img/img.png'" [alt]="i.nombre" class="miniatura" /></td>
+            <td class="fw-semibold">{{ i.nombre }}</td>
+            <td class="text-center">
+              <span
+                class="badge"
+                [class.text-bg-danger]="i.situacion === 'AGOTADO'"
+                [class.text-bg-warning]="i.situacion === 'BAJO'"
+                [class.text-bg-success]="i.situacion === 'NORMAL'"
+                >{{ etiqueta(i.situacion) }}</span
+              >
+            </td>
+            <td class="text-end fw-semibold">{{ i.stock }}</td>
+            <td class="text-end text-muted">{{ i.reservado || '—' }}</td>
+            <td>
+              <input
+                #minimo
+                type="number"
+                min="0"
+                class="form-control form-control-sm"
+                [value]="i.stockMinimo"
+                [attr.aria-label]="'Avisar cuando queden, de ' + i.nombre"
+                (change)="cambiarMinimo(i, minimo)"
+              />
+            </td>
+            <td class="text-end">
+              <button type="button" class="btn btn-sm btn-outline-primary text-nowrap" (click)="abierto.set(i)">
+                Ajustar
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7" class="text-center text-muted py-4">
+              {{ situacion() ? 'No hay productos en esta situación.' : 'No hay productos.' }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (totalPaginas() > 1) {
+    <nav class="d-flex justify-content-between align-items-center mt-3" aria-label="Páginas">
+      <span class="small text-muted">
+        {{ total() }} productos · página {{ pagina() + 1 }} de {{ totalPaginas() }}
+      </span>
+      <div class="btn-group">
+        <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="pagina() === 0"
+          (click)="irA(pagina() - 1)">
+          <i class="fa-solid fa-chevron-left me-1"></i>Anterior
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-secondary"
+          [disabled]="pagina() + 1 >= totalPaginas()" (click)="irA(pagina() + 1)">
+          Siguiente<i class="fa-solid fa-chevron-right ms-1"></i>
+        </button>
+      </div>
+    </nav>
+  }
+}
+
+@if (abierto(); as i) {
+  <app-stock-producto
+    [productoId]="i.productoId"
+    [nombre]="i.nombre"
+    [stock]="i.stock"
+    (ajustado)="cargar()"
+    (cerrado)="abierto.set(null)"
+  />
+}

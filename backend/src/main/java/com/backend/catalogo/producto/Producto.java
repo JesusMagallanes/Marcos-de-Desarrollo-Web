@@ -82,8 +82,14 @@ public class Producto {
     @Column(name = "image_url", length = 1000)
     private String imageUrl;
 
+    /** Solo lo cambia {@code RegistroStock}, que además lo deja anotado. */
     @Column(nullable = false)
     private Integer stock;
+
+    /** Con estas unidades o menos, el panel avisa de que hay que reponer. */
+    @Column(name = "stock_minimo", nullable = false)
+    @Builder.Default
+    private Integer stockMinimo = 5;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "categoria_id", nullable = false)
