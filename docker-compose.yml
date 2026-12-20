@@ -1,14 +1,17 @@
 # SmartZone — pila completa en un comando.
 #
-#   docker compose --profile default up --build
+#   docker compose up --build
 #
 # Las credenciales salen del .env de la raíz, que Compose lee solo. JWT_SECRET
-# es obligatorio para firmar tokens; ADMIN_PASSWORD y los secretos de Neon y
+# es obligatorio para firmar tokens; ADMIN_PASSWORD y los secretos de
 # MercadoPago tienen alternativa local.
 #
-# Perfiles:
-#   --profile default  → Postgres local + backend + frontend
-#   --profile neon     → omite Postgres y usa la base en la nube del .env
+# La base es SIEMPRE el Postgres de este archivo: el DB_URL del .env es para el
+# backend que corre fuera de Docker y aquí se ignora a propósito, para que
+# levantar la pila nunca migre ni toque una base remota. Para apuntar a otra
+# hay que decirlo con DB_URL_DOCKER.
+#
+#   docker compose up -d postgres   → solo la base
 
 name: smartzone
 
@@ -22,7 +25,7 @@ services:
       - ./docker/verificar-entorno.sh:/verificar.sh:ro
     command: ['sh', '/verificar.sh']
     environment:
-      DB_URL: ${DB_URL:-}
+      DB_URL: ${DB_URL_DOCKER:-jdbc:postgresql://postgres:5432/smartzone}
       DB_USER: ${DB_USER:-}
       DB_PASSWORD: ${DB_PASSWORD:-}
       # Sin estas dos el preflight no puede revisar la parte de seguridad y
@@ -37,19 +40,27 @@ services:
       MP_WEBHOOK_SECRET: ${MP_WEBHOOK_SECRET:-}
     networks: [smartzone]
 
-  # ── Base de datos local (se omite con --profile neon) ──────────────
+  # ── Base de datos local ────────────────────────────────────────────
+  #
+  # Dos roles: el dueño, que crea la imagen y usa Flyway, y el de la aplicación,
+  # que no es superusuario para que Row Level Security se aplique de verdad.
   postgres:
     image: postgres:17-alpine
-    profiles: [default]
     environment:
       POSTGRES_DB: smartzone
-      POSTGRES_USER: ${DB_USER:-smartzone}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-smartzone_local}
-    ports: ['${PUERTO_POSTGRES:-5432}:5432']
-    volumes: [datos-postgres:/var/lib/postgresql/data]
+      POSTGRES_USER: ${DB_MIGRACION_USER:-smartzone}
+      POSTGRES_PASSWORD: ${DB_MIGRACION_PASSWORD:-smartzone_local}
+      APP_USER: ${DB_USER:-smartzone_app}
+      APP_PASSWORD: ${DB_PASSWORD:-smartzone_app_local}
+    # Solo accesible desde esta máquina. El 5433 deja libre el 5432, que es el
+    # que ocupa un Postgres instalado en el sistema.
+    ports: ['127.0.0.1:${PUERTO_POSTGRES:-5433}:5432']
+    volumes:
+      - datos-postgres:/var/lib/postgresql/data
+      - ./docker/crear-rol-aplicacion.sh:/docker-entrypoint-initdb.d/crear-rol-aplicacion.sh:ro
     networks: [smartzone]
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U ${DB_USER:-smartzone} -d smartzone']
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U ${DB_MIGRACION_USER:-smartzone} -d smartzone']
       interval: 5s
       timeout: 3s
       retries: 10
@@ -71,17 +82,16 @@ services:
     mem_limit: 1g
     mem_reservation: 512m
     environment:
-      DB_URL: ${DB_URL:-jdbc:postgresql://postgres:5432/smartzone}
+      DB_URL: ${DB_URL_DOCKER:-jdbc:postgresql://postgres:5432/smartzone}
       # Rol con el que corre la APLICACION: no debe ser superusuario ni tener
       # BYPASSRLS, o Postgres ignoraria las politicas de Row Level Security.
-      DB_USER: ${DB_USER:-smartzone}
-      DB_PASSWORD: ${DB_PASSWORD:-smartzone_local}
+      DB_USER: ${DB_USER:-smartzone_app}
+      DB_PASSWORD: ${DB_PASSWORD:-smartzone_app_local}
       DB_POOL_MAXIMO: ${DB_POOL_MAXIMO:-20}
       # Rol con el que Flyway aplica las migraciones: necesita ser el DUENO de las
-      # tablas para poder hacer DDL. Si no se define, se reutiliza el de la
-      # aplicacion (valido solo en local, donde ambos coinciden).
-      DB_MIGRACION_USER: ${DB_MIGRACION_USER:-${DB_USER:-smartzone}}
-      DB_MIGRACION_PASSWORD: ${DB_MIGRACION_PASSWORD:-${DB_PASSWORD:-smartzone_local}}
+      # tablas para poder hacer DDL.
+      DB_MIGRACION_USER: ${DB_MIGRACION_USER:-smartzone}
+      DB_MIGRACION_PASSWORD: ${DB_MIGRACION_PASSWORD:-smartzone_local}
       CORS_ORIGENES: ${CORS_ORIGENES:-http://localhost:4200,http://localhost:8080}
       PROXIES_DE_CONFIANZA: ${PROXIES_DE_CONFIANZA:-127.0.0.1,::1,10.,172.,192.168.}
       JWT_SECRET: ${JWT_SECRET:?define JWT_SECRET en el .env}
@@ -129,7 +139,7 @@ services:
       - imagenes-productos:/datos/imagenes
     depends_on:
       verificador: {condition: service_completed_successfully}
-      postgres: {condition: service_healthy, required: false}
+      postgres: {condition: service_healthy}
     healthcheck:
       test: ['CMD', 'wget', '-qO-', 'http://localhost:8080/actuator/health']
       interval: 3s
@@ -155,7 +165,7 @@ services:
   # arrancarlo siempre serian 200 MB de RAM que nadie mira. Se levanta cuando
   # se quiere ver de verdad el gasto de la IA, la latencia o los errores:
   #
-  #     docker compose --profile default --profile observabilidad up -d
+  #     docker compose --profile observabilidad up -d
   prometheus:
     image: prom/prometheus:v3.1.0
     profiles: [observabilidad]

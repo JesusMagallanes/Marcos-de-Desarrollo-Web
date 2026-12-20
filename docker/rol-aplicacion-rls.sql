@@ -2,9 +2,8 @@
 --  Rol de aplicación para que Row Level Security surta efecto
 -- ============================================================================
 --
---  ESTADO: este rol YA ESTÁ CREADO en la base de datos de desarrollo y el .env
---  local ya apunta a él. Este script queda como referencia reproducible para
---  levantar otro entorno (producción, otra rama, un compañero nuevo).
+--  PARA UNA BASE REMOTA. En local no hace falta: el Postgres de Docker crea el
+--  rol solo, con docker/crear-rol-aplicacion.sh.
 --
 --  POR QUÉ HACE FALTA
 --
@@ -34,7 +33,7 @@
 --
 --  4. Arranca. El log debe decir:
 --
---         Row Level Security activo en las 16 tablas protegidas
+--         Row Level Security activo en las 17 tablas protegidas
 --
 --     Si dice "RLS INACTIVO", el rol tiene BYPASSRLS y las políticas no se
 --     están aplicando.

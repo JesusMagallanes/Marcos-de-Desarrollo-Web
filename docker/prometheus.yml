@@ -4,7 +4,7 @@
 #
 #  Se levanta con el perfil `observabilidad`:
 #
-#      docker compose --profile default --profile observabilidad up -d
+#      docker compose --profile observabilidad up -d
 #
 #  y se mira en http://localhost:9090 (consola de Prometheus).
 #
