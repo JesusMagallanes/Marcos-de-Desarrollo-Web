@@ -1,0 +1,1145 @@
+{
+  "marcas": {
+    "Framework": "Portátiles que se abren, se reparan y se amplían pieza a pieza.",
+    "Gigabyte": "Tarjetas gráficas, placas y la línea gamer AORUS.",
+    "Bose": "Audífonos con cancelación de ruido.",
+    "JBL": "Parlantes portátiles.",
+    "Blue": "Micrófonos USB para voz y streaming.",
+    "Keychron": "Teclados mecánicos inalámbricos.",
+    "Google": "Los teléfonos Pixel.",
+    "Valve": "La consola portátil Steam Deck.",
+    "Herman Miller": "Sillas ergonómicas.",
+    "Steelcase": "Sillas de trabajo regulables."
+  },
+  "productos": [
+    {
+      "categoria": "laptops",
+      "marca": "Apple",
+      "name": "Apple MacBook Air 13 M2",
+      "description": "Portátil sin ventilador, de poco más de un centímetro de grosor, con pantalla Liquid Retina y carga MagSafe.",
+      "especificaciones": {
+        "Procesador": "Apple M2",
+        "Memoria RAM": "8 GB",
+        "Almacenamiento": "256 GB",
+        "Tipo de unidad": "SSD",
+        "Tamaño de pantalla": "13.6 pulgadas",
+        "Resolución": "2560x1664",
+        "Sistema operativo": "macOS",
+        "Peso": "1.24 kg",
+        "Garantía": "12 meses"
+      },
+      "precio": 4699,
+      "stock": 9,
+      "fotos": [
+        "macbook-air-m2-1",
+        "macbook-air-m2-2"
+      ],
+      "descuento": 10
+    },
+    {
+      "categoria": "laptops",
+      "marca": "Apple",
+      "name": "Apple MacBook Pro 14 M3",
+      "description": "Pantalla de 120 Hz con mucho brillo y tres puertos útiles: HDMI, lector SD y MagSafe.",
+      "especificaciones": {
+        "Procesador": "Apple M3",
+        "Memoria RAM": "8 GB",
+        "Almacenamiento": "512 GB",
+        "Tipo de unidad": "SSD",
+        "Tamaño de pantalla": "14.2 pulgadas",
+        "Resolución": "3024x1964",
+        "Tasa de refresco": "120 Hz",
+        "Sistema operativo": "macOS",
+        "Color": "Gris",
+        "Peso": "1.55 kg",
+        "Garantía": "12 meses"
+      },
+      "precio": 7499,
+      "stock": 5,
+      "fotos": [
+        "macbook-pro-14-m3"
+      ]
+    },
+    {
+      "categoria": "laptops",
+      "marca": "Lenovo",
+      "name": "Lenovo ThinkPad E14 Gen 7",
+      "description": "Portátil de trabajo con el teclado clásico de ThinkPad, TrackPoint y memoria ampliable.",
+      "especificaciones": {
+        "Procesador": "Intel Core Ultra 5 225U",
+        "Memoria RAM": "16 GB",
+        "Almacenamiento": "512 GB",
+        "Tipo de unidad": "SSD NVMe",
+        "Tamaño de pantalla": "14 pulgadas",
+        "Resolución": "1920x1200",
+        "Sistema operativo": "Windows 11 Pro",
+        "Color": "Negro",
+        "Peso": "1.44 kg",
+        "Garantía": "12 meses"
+      },
+      "precio": 4299,
+      "stock": 11,
+      "fotos": [
+        "thinkpad-e14-g7"
+      ]
+    },
+    {
+      "categoria": "laptops",
+      "marca": "ASUS",
+      "name": "ASUS TUF Gaming A15",
+      "description": "Portátil de juego con chasis reforzado: mueve títulos actuales en Full HD sin disparar el precio.",
+      "especificaciones": {
+        "Procesador": "AMD Ryzen 7 7435HS",
+        "Tarjeta gráfica": "NVIDIA RTX 4050",
+        "Memoria RAM": "16 GB",
+        "Almacenamiento": "512 GB",
+        "Tipo de unidad": "SSD NVMe",
+        "Tamaño de pantalla": "15.6 pulgadas",
+        "Resolución": "1920x1080",
+        "Tasa de refresco": "144 Hz",
+        "Sistema operativo": "Windows 11",
+        "Color": "Negro",
+        "Peso": "2.2 kg",
+        "Garantía": "12 meses"
+      },
+      "precio": 3899,
+      "stock": 14,
+      "fotos": [
+        "tuf-a15-1",
+        "tuf-a15-2"
+      ],
+      "descuento": 15
+    },
+    {
+      "categoria": "laptops",
+      "marca": "ASUS",
+      "name": "ASUS ROG Zephyrus G14",
+      "description": "Juego serio en 14 pulgadas: pantalla OLED y gráfica dedicada en kilo y medio.",
+      "especificaciones": {
+        "Procesador": "AMD Ryzen 9 8945HS",
+        "Tarjeta gráfica": "NVIDIA RTX 4060",
+        "Memoria RAM": "16 GB",
+        "Almacenamiento": "1 TB",
+        "Tipo de unidad": "SSD NVMe",
+        "Tamaño de pantalla": "14 pulgadas",
+        "Resolución": "2880x1800",
+        "Tasa de refresco": "120 Hz",
+        "Tipo de panel": "OLED",
+        "Sistema operativo": "Windows 11",
+        "Peso": "1.5 kg",
+        "Garantía": "12 meses"
+      },
+      "precio": 7999,
+      "stock": 4,
+      "fotos": [
+        "rog-zephyrus-g14"
+      ]
+    },
+    {
+      "categoria": "laptops",
+      "marca": "Framework",
+      "name": "Framework Laptop 13 AMD",
+      "description": "Todo se cambia con un destornillador: batería, pantalla, teclado, puertos e incluso la placa.",
+      "especificaciones": {
+        "Procesador": "AMD Ryzen 5 7640U",
+        "Memoria RAM": "16 GB",
+        "Almacenamiento": "512 GB",
+        "Tipo de unidad": "SSD NVMe",
+        "Tamaño de pantalla": "13.5 pulgadas",
+        "Resolución": "2256x1504",
+        "Tasa de refresco": "60 Hz",
+        "Color": "Plata",
+        "Peso": "1.3 kg",
+        "Garantía": "12 meses"
+      },
+      "precio": 5199,
+      "stock": 3,
+      "fotos": [
+        "framework-13"
+      ]
+    },
+    {
+      "categoria": "monitores",
+      "marca": "Apple",
+      "name": "Apple Studio Display",
+      "description": "Monitor 5K de 27 pulgadas con cámara, seis parlantes y un solo cable Thunderbolt para todo.",
+      "especificaciones": {
+        "Tamaño de pantalla": "27 pulgadas",
+        "Resolución": "5120x2880",
+        "Tasa de refresco": "60 Hz",
+        "Tipo de panel": "IPS",
+        "Conectividad": "Thunderbolt 3, USB-C",
+        "Peso": "6.3 kg",
+        "Garantía": "12 meses"
+      },
+      "precio": 7299,
+      "stock": 4,
+      "fotos": [
+        "studio-display-1",
+        "studio-display-2"
+      ]
+    },
+    {
+      "categoria": "monitores",
+      "marca": "LG",
+      "name": "LG UltraFine 5K 27MD5KL",
+      "description": "Panel 5K con color calibrado de fábrica, pensado para foto, video y diseño.",
+      "especificaciones": {
+        "Tamaño de pantalla": "27 pulgadas",
+        "Resolución": "5120x2880",
+        "Tasa de refresco": "60 Hz",
+        "Tipo de panel": "IPS",
+        "Conectividad": "Thunderbolt 3, USB-C",
+        "Color": "Negro",
+        "Garantía": "12 meses"
+      },
+      "precio": 5499,
+      "stock": 5,
+      "fotos": [
+        "lg-ultrafine-5k"
+      ],
+      "descuento": 12
+    },
+    {
+      "categoria": "monitores",
+      "marca": "Lenovo",
+      "name": "Lenovo ThinkVision X24q-10",
+      "description": "Veinticuatro pulgadas en QHD: más espacio de trabajo en el mismo hueco del escritorio.",
+      "especificaciones": {
+        "Tamaño de pantalla": "23.8 pulgadas",
+        "Resolución": "2560x1440",
+        "Tasa de refresco": "60 Hz",
+        "Tipo de panel": "IPS",
+        "Conectividad": "HDMI, DisplayPort",
+        "Color": "Negro",
+        "Garantía": "36 meses"
+      },
+      "precio": 899,
+      "stock": 12,
+      "fotos": [
+        "thinkvision-x24q"
+      ]
+    },
+    {
+      "categoria": "monitores",
+      "marca": "Apple",
+      "name": "Apple Pro Display XDR",
+      "description": "Referencia para edición profesional: 6K en 32 pulgadas y 1000 nits sostenidos.",
+      "especificaciones": {
+        "Tamaño de pantalla": "32 pulgadas",
+        "Resolución": "6016x3384",
+        "Tasa de refresco": "60 Hz",
+        "Tipo de panel": "IPS",
+        "Conectividad": "Thunderbolt 3, USB-C",
+        "Color": "Plata",
+        "Garantía": "12 meses"
+      },
+      "precio": 21999,
+      "stock": 1,
+      "fotos": [
+        "pro-display-xdr-1",
+        "pro-display-xdr-2"
+      ]
+    },
+    {
+      "categoria": "componentes",
+      "marca": "AMD",
+      "name": "AMD Ryzen 5 5600X",
+      "description": "Seis núcleos y doce hilos para placas AM4. Una mejora directa para equipos con Ryzen anteriores.",
+      "especificaciones": {
+        "Procesador": "AMD Ryzen 5 5600X",
+        "Conectividad": "Socket AM4",
+        "Garantía": "36 meses"
+      },
+      "precio": 599,
+      "stock": 18,
+      "fotos": [
+        "ryzen-5-5600x"
+      ],
+      "descuento": 18
+    },
+    {
+      "categoria": "componentes",
+      "marca": "AMD",
+      "name": "AMD Ryzen 5 7600",
+      "description": "Seis núcleos Zen 4 con gráficos integrados y 65 W de consumo.",
+      "especificaciones": {
+        "Procesador": "AMD Ryzen 5 7600",
+        "Conectividad": "Socket AM5",
+        "Garantía": "36 meses"
+      },
+      "precio": 899,
+      "stock": 15,
+      "fotos": [
+        "ryzen-5-7600"
+      ]
+    },
+    {
+      "categoria": "componentes",
+      "marca": "Intel",
+      "name": "Intel Core i5-13600K",
+      "description": "Catorce núcleos híbridos con multiplicador desbloqueado.",
+      "especificaciones": {
+        "Procesador": "Intel Core i5-13600K",
+        "Conectividad": "Socket LGA1700",
+        "Garantía": "36 meses"
+      },
+      "precio": 1349,
+      "stock": 10,
+      "fotos": [
+        "core-i5-13600k"
+      ]
+    },
+    {
+      "categoria": "componentes",
+      "marca": "Gigabyte",
+      "name": "Gigabyte GeForce RTX 4070 Aero OC 12G",
+      "description": "Gráfica blanca de tres ventiladores para jugar en 1440p con trazado de rayos.",
+      "especificaciones": {
+        "Tarjeta gráfica": "GeForce RTX 4070",
+        "Conectividad": "PCIe 4.0, HDMI 2.1, DisplayPort 1.4a",
+        "Color": "Blanco",
+        "Garantía": "36 meses"
+      },
+      "precio": 3199,
+      "stock": 6,
+      "fotos": [
+        "rtx-4070-aero-1",
+        "rtx-4070-aero-2"
+      ]
+    },
+    {
+      "categoria": "componentes",
+      "marca": "Corsair",
+      "name": "Corsair Vengeance RGB DDR5",
+      "description": "Juego de dos módulos de memoria con disipador de aluminio e iluminación configurable.",
+      "especificaciones": {
+        "Memoria RAM": "32 GB",
+        "Conectividad": "DDR5 DIMM",
+        "Color": "Blanco",
+        "Garantía": "60 meses"
+      },
+      "precio": 699,
+      "stock": 20,
+      "fotos": [
+        "vengeance-rgb"
+      ]
+    },
+    {
+      "categoria": "almacenamiento",
+      "marca": "Samsung",
+      "name": "Samsung 990 PRO 4TB NVMe",
+      "description": "SSD PCIe 4.0 de hasta 7450 MB/s de lectura, compatible con PlayStation 5.",
+      "especificaciones": {
+        "Almacenamiento": "4 TB",
+        "Tipo de unidad": "SSD NVMe",
+        "Conectividad": "M.2 2280, PCIe 4.0",
+        "Garantía": "60 meses"
+      },
+      "precio": 1599,
+      "stock": 8,
+      "fotos": [
+        "990-pro-1",
+        "990-pro-2"
+      ]
+    },
+    {
+      "categoria": "almacenamiento",
+      "marca": "Samsung",
+      "name": "Samsung 980 PRO 1TB NVMe",
+      "description": "SSD PCIe 4.0 para el disco principal del equipo: arranque y programas al instante.",
+      "especificaciones": {
+        "Almacenamiento": "1 TB",
+        "Tipo de unidad": "SSD NVMe",
+        "Conectividad": "M.2 2280, PCIe 4.0",
+        "Garantía": "60 meses"
+      },
+      "precio": 459,
+      "stock": 22,
+      "fotos": [
+        "980-pro-1"
+      ],
+      "descuento": 20
+    },
+    {
+      "categoria": "almacenamiento",
+      "marca": "Samsung",
+      "name": "Samsung T7 Shield 4TB",
+      "description": "SSD externo con funda de goma que aguanta polvo, salpicaduras y caídas.",
+      "especificaciones": {
+        "Almacenamiento": "4 TB",
+        "Tipo de unidad": "SSD externo",
+        "Conectividad": "USB-C 3.2 Gen 2",
+        "Color": "Negro",
+        "Peso": "98 g",
+        "Garantía": "36 meses"
+      },
+      "precio": 1399,
+      "stock": 9,
+      "fotos": [
+        "t7-shield-1",
+        "t7-shield-2"
+      ]
+    },
+    {
+      "categoria": "almacenamiento",
+      "marca": "Seagate",
+      "name": "Seagate Expansion Portable 4TB",
+      "description": "Disco externo para copias de seguridad. Se conecta y funciona, sin instalar nada.",
+      "especificaciones": {
+        "Almacenamiento": "4 TB",
+        "Tipo de unidad": "HDD externo",
+        "Conectividad": "USB 3.0",
+        "Color": "Negro",
+        "Garantía": "12 meses"
+      },
+      "precio": 479,
+      "stock": 17,
+      "fotos": [
+        "seagate-expansion-1",
+        "seagate-expansion-2"
+      ]
+    },
+    {
+      "categoria": "almacenamiento",
+      "marca": "Kingston",
+      "name": "Kingston NV2 2TB NVMe",
+      "description": "Dos terabytes en formato M.2 a buen precio, para juegos y archivos grandes.",
+      "especificaciones": {
+        "Almacenamiento": "2 TB",
+        "Tipo de unidad": "SSD NVMe",
+        "Conectividad": "M.2 2280, PCIe 4.0",
+        "Garantía": "36 meses"
+      },
+      "precio": 549,
+      "stock": 19,
+      "fotos": [
+        "kingston-nv2"
+      ]
+    },
+    {
+      "categoria": "mouse",
+      "marca": "Logitech",
+      "name": "Logitech MX Master 3S",
+      "description": "Mouse de trabajo con rueda magnética, clic silencioso y cambio entre tres equipos.",
+      "especificaciones": {
+        "Sensor": "8000 DPI",
+        "Inalámbrico": "Sí",
+        "Conectividad": "Bluetooth, receptor Logi Bolt",
+        "Color": "Grafito",
+        "Peso": "141 g",
+        "Garantía": "12 meses"
+      },
+      "precio": 449,
+      "stock": 16,
+      "fotos": [
+        "mx-master-3s-1",
+        "mx-master-3s-2",
+        "mx-master-3s-3"
+      ],
+      "descuento": 10
+    },
+    {
+      "categoria": "mouse",
+      "marca": "Logitech",
+      "name": "Logitech G502 HERO",
+      "description": "Once botones programables y pesas para ajustarlo a tu mano.",
+      "especificaciones": {
+        "Sensor": "25600 DPI",
+        "Inalámbrico": "No",
+        "Conectividad": "USB",
+        "Color": "Negro",
+        "Peso": "121 g",
+        "Garantía": "24 meses"
+      },
+      "precio": 229,
+      "stock": 24,
+      "fotos": [
+        "g502-hero-1"
+      ]
+    },
+    {
+      "categoria": "mouse",
+      "marca": "Razer",
+      "name": "Razer DeathAdder Elite",
+      "description": "Forma ergonómica para diestros y botones mecánicos de 50 millones de clics.",
+      "especificaciones": {
+        "Sensor": "16000 DPI",
+        "Inalámbrico": "No",
+        "Conectividad": "USB",
+        "Color": "Negro",
+        "Peso": "105 g",
+        "Garantía": "24 meses"
+      },
+      "precio": 199,
+      "stock": 13,
+      "fotos": [
+        "deathadder-elite-1",
+        "deathadder-elite-2"
+      ]
+    },
+    {
+      "categoria": "mouse",
+      "marca": "Corsair",
+      "name": "Corsair Katar Pro Wireless",
+      "description": "Ligero y compacto, con 135 horas de uso por pila.",
+      "especificaciones": {
+        "Sensor": "10000 DPI",
+        "Inalámbrico": "Sí",
+        "Conectividad": "2.4 GHz, Bluetooth",
+        "Color": "Negro",
+        "Peso": "96 g",
+        "Garantía": "24 meses"
+      },
+      "precio": 159,
+      "stock": 21,
+      "fotos": [
+        "katar-pro"
+      ]
+    },
+    {
+      "categoria": "mouse",
+      "marca": "Apple",
+      "name": "Apple Magic Mouse",
+      "description": "Toda la superficie es táctil: se desliza con un dedo y se cambia de escritorio con dos.",
+      "especificaciones": {
+        "Inalámbrico": "Sí",
+        "Conectividad": "Bluetooth",
+        "Color": "Blanco",
+        "Peso": "99 g",
+        "Garantía": "12 meses"
+      },
+      "precio": 349,
+      "stock": 10,
+      "fotos": [
+        "magic-mouse"
+      ]
+    },
+    {
+      "categoria": "teclados",
+      "marca": "Keychron",
+      "name": "Keychron K8",
+      "description": "Teclado mecánico sin bloque numérico que se empareja con tres equipos, en Mac o Windows.",
+      "especificaciones": {
+        "Tipo de switch": "Gateron mecánico",
+        "Inalámbrico": "Sí",
+        "Conectividad": "Bluetooth 5.1, USB-C",
+        "Color": "Gris",
+        "Garantía": "12 meses"
+      },
+      "precio": 399,
+      "stock": 12,
+      "fotos": [
+        "keychron-k8"
+      ]
+    },
+    {
+      "categoria": "teclados",
+      "marca": "Keychron",
+      "name": "Keychron K4",
+      "description": "Formato 96 %: conserva el bloque numérico en casi el tamaño de un teclado compacto.",
+      "especificaciones": {
+        "Tipo de switch": "Gateron mecánico",
+        "Inalámbrico": "Sí",
+        "Conectividad": "Bluetooth 5.1, USB-C",
+        "Color": "Gris",
+        "Garantía": "12 meses"
+      },
+      "precio": 429,
+      "stock": 8,
+      "fotos": [
+        "keychron-k4"
+      ]
+    },
+    {
+      "categoria": "teclados",
+      "marca": "Corsair",
+      "name": "Corsair K60 RGB PRO",
+      "description": "Teclado mecánico completo con marco de aluminio e iluminación por tecla.",
+      "especificaciones": {
+        "Tipo de switch": "Cherry mecánico",
+        "Inalámbrico": "No",
+        "Conectividad": "USB",
+        "Color": "Negro",
+        "Garantía": "24 meses"
+      },
+      "precio": 449,
+      "stock": 9,
+      "fotos": [
+        "corsair-k60"
+      ],
+      "descuento": 15
+    },
+    {
+      "categoria": "teclados",
+      "marca": "Logitech",
+      "name": "Logitech MX Keys",
+      "description": "Teclas cóncavas y silenciosas, con luz que se enciende al acercar las manos.",
+      "especificaciones": {
+        "Tipo de switch": "Membrana de perfil bajo",
+        "Inalámbrico": "Sí",
+        "Conectividad": "Bluetooth, USB-C",
+        "Color": "Grafito",
+        "Peso": "810 g",
+        "Garantía": "12 meses"
+      },
+      "precio": 479,
+      "stock": 18,
+      "fotos": [
+        "mx-keys"
+      ]
+    },
+    {
+      "categoria": "teclados",
+      "marca": "Apple",
+      "name": "Apple Magic Keyboard",
+      "description": "Teclado compacto y plano, con batería que dura cerca de un mes.",
+      "especificaciones": {
+        "Tipo de switch": "Tijera",
+        "Inalámbrico": "Sí",
+        "Conectividad": "Bluetooth",
+        "Color": "Blanco",
+        "Garantía": "12 meses"
+      },
+      "precio": 449,
+      "stock": 11,
+      "fotos": [
+        "magic-keyboard-1"
+      ]
+    },
+    {
+      "categoria": "audio",
+      "marca": "Apple",
+      "name": "Apple AirPods Pro 2",
+      "description": "Audífonos dentro del oído con cancelación de ruido y modo de sonido ambiente.",
+      "especificaciones": {
+        "Inalámbrico": "Sí",
+        "Cancelación de ruido": "Sí",
+        "Conectividad": "Bluetooth 5.3",
+        "Color": "Blanco",
+        "Garantía": "12 meses"
+      },
+      "precio": 999,
+      "stock": 15,
+      "fotos": [
+        "airpods-pro-2"
+      ],
+      "descuento": 12
+    },
+    {
+      "categoria": "audio",
+      "marca": "Apple",
+      "name": "Apple AirPods Max",
+      "description": "Diadema de aluminio y malla con almohadillas magnéticas que se cambian sin herramientas.",
+      "especificaciones": {
+        "Inalámbrico": "Sí",
+        "Cancelación de ruido": "Sí",
+        "Conectividad": "Bluetooth 5.0",
+        "Material": "Aluminio y malla",
+        "Peso": "385 g",
+        "Garantía": "12 meses"
+      },
+      "precio": 2199,
+      "stock": 5,
+      "fotos": [
+        "airpods-max-1",
+        "airpods-max-2"
+      ]
+    },
+    {
+      "categoria": "audio",
+      "marca": "Bose",
+      "name": "Bose QuietComfort 35 II",
+      "description": "Veinte horas de batería y una de las cancelaciones de ruido más cómodas para viajar.",
+      "especificaciones": {
+        "Inalámbrico": "Sí",
+        "Cancelación de ruido": "Sí",
+        "Conectividad": "Bluetooth 4.1, jack 2.5 mm",
+        "Color": "Negro",
+        "Peso": "235 g",
+        "Garantía": "12 meses"
+      },
+      "precio": 1099,
+      "stock": 7,
+      "fotos": [
+        "bose-qc35"
+      ]
+    },
+    {
+      "categoria": "audio",
+      "marca": "JBL",
+      "name": "JBL Flip 4",
+      "description": "Parlante portátil que aguanta el agua, con doce horas de batería.",
+      "especificaciones": {
+        "Inalámbrico": "Sí",
+        "Conectividad": "Bluetooth 4.2, jack 3.5 mm",
+        "Peso": "515 g",
+        "Garantía": "12 meses"
+      },
+      "precio": 349,
+      "stock": 20,
+      "fotos": [
+        "jbl-flip-4"
+      ]
+    },
+    {
+      "categoria": "audio",
+      "marca": "Blue",
+      "name": "Blue Yeti Blackout",
+      "description": "Micrófono USB con cuatro patrones de captación para voz, clases y streaming.",
+      "especificaciones": {
+        "Inalámbrico": "No",
+        "Conectividad": "USB, jack 3.5 mm",
+        "Color": "Negro",
+        "Garantía": "24 meses"
+      },
+      "precio": 549,
+      "stock": 9,
+      "fotos": [
+        "blue-yeti"
+      ]
+    },
+    {
+      "categoria": "smartphones",
+      "marca": "Samsung",
+      "name": "Samsung Galaxy S24",
+      "description": "Gama alta compacta, con siete años de actualizaciones prometidas.",
+      "especificaciones": {
+        "Tamaño de pantalla": "6.2 pulgadas",
+        "Resolución": "2340x1080",
+        "Tasa de refresco": "120 Hz",
+        "Memoria RAM": "8 GB",
+        "Almacenamiento": "256 GB",
+        "Cámara principal": "50 MP",
+        "Batería": "4000 mAh",
+        "Sistema operativo": "Android 14",
+        "Peso": "167 g",
+        "Garantía": "12 meses"
+      },
+      "precio": 3299,
+      "stock": 15,
+      "fotos": [
+        "galaxy-s24-1"
+      ],
+      "descuento": 15
+    },
+    {
+      "categoria": "smartphones",
+      "marca": "Apple",
+      "name": "Apple iPhone 15",
+      "description": "Primer iPhone con USB-C, cámara de 48 megapíxeles y la Dynamic Island.",
+      "especificaciones": {
+        "Tamaño de pantalla": "6.1 pulgadas",
+        "Resolución": "2556x1179",
+        "Tasa de refresco": "60 Hz",
+        "Memoria RAM": "6 GB",
+        "Almacenamiento": "128 GB",
+        "Cámara principal": "48 MP",
+        "Sistema operativo": "iOS 17",
+        "Color": "Rosa",
+        "Peso": "171 g",
+        "Garantía": "12 meses"
+      },
+      "precio": 3499,
+      "stock": 13,
+      "fotos": [
+        "iphone-15-1",
+        "iphone-15-2"
+      ]
+    },
+    {
+      "categoria": "smartphones",
+      "marca": "Google",
+      "name": "Google Pixel 8",
+      "description": "Android limpio y una cámara que acierta sin tocar nada.",
+      "especificaciones": {
+        "Tamaño de pantalla": "6.2 pulgadas",
+        "Resolución": "2400x1080",
+        "Tasa de refresco": "120 Hz",
+        "Memoria RAM": "8 GB",
+        "Almacenamiento": "128 GB",
+        "Cámara principal": "50 MP",
+        "Batería": "4575 mAh",
+        "Sistema operativo": "Android 14",
+        "Color": "Rosa",
+        "Peso": "187 g",
+        "Garantía": "12 meses"
+      },
+      "precio": 2499,
+      "stock": 8,
+      "fotos": [
+        "pixel-8-1",
+        "pixel-8-2",
+        "pixel-8-3"
+      ]
+    },
+    {
+      "categoria": "smartphones",
+      "marca": "Google",
+      "name": "Google Pixel 8 Pro",
+      "description": "Pantalla de 6.7 pulgadas y teleobjetivo de cinco aumentos.",
+      "especificaciones": {
+        "Tamaño de pantalla": "6.7 pulgadas",
+        "Resolución": "2992x1344",
+        "Tasa de refresco": "120 Hz",
+        "Memoria RAM": "12 GB",
+        "Almacenamiento": "128 GB",
+        "Cámara principal": "50 MP",
+        "Batería": "5050 mAh",
+        "Sistema operativo": "Android 14",
+        "Color": "Celeste",
+        "Peso": "213 g",
+        "Garantía": "12 meses"
+      },
+      "precio": 3399,
+      "stock": 6,
+      "fotos": [
+        "pixel-8-pro"
+      ]
+    },
+    {
+      "categoria": "smartphones",
+      "marca": "Xiaomi",
+      "name": "Xiaomi 14",
+      "description": "Teléfono compacto con ópticas Leica y carga rápida de 90 W.",
+      "especificaciones": {
+        "Tamaño de pantalla": "6.36 pulgadas",
+        "Resolución": "2670x1200",
+        "Tasa de refresco": "120 Hz",
+        "Memoria RAM": "12 GB",
+        "Almacenamiento": "256 GB",
+        "Cámara principal": "50 MP",
+        "Batería": "4610 mAh",
+        "Sistema operativo": "Android 14",
+        "Color": "Negro",
+        "Peso": "193 g",
+        "Garantía": "12 meses"
+      },
+      "precio": 2899,
+      "stock": 10,
+      "fotos": [
+        "xiaomi-14-1",
+        "xiaomi-14-2"
+      ]
+    },
+    {
+      "categoria": "tablets",
+      "marca": "Apple",
+      "name": "Apple iPad 10.ª generación",
+      "description": "La tableta de todos los días: apuntes, series y videollamadas con la cámara en horizontal.",
+      "especificaciones": {
+        "Tamaño de pantalla": "10.9 pulgadas",
+        "Resolución": "2360x1640",
+        "Tasa de refresco": "60 Hz",
+        "Almacenamiento": "64 GB",
+        "Sistema operativo": "iPadOS",
+        "Color": "Rosa",
+        "Peso": "477 g",
+        "Garantía": "12 meses"
+      },
+      "precio": 1699,
+      "stock": 12,
+      "fotos": [
+        "ipad-10-1",
+        "ipad-10-2"
+      ],
+      "descuento": 10
+    },
+    {
+      "categoria": "tablets",
+      "marca": "Apple",
+      "name": "Apple iPad Pro 11 M5",
+      "description": "Pantalla OLED de 120 Hz en una tableta de cinco milímetros de grosor.",
+      "especificaciones": {
+        "Procesador": "Apple M5",
+        "Tamaño de pantalla": "11 pulgadas",
+        "Resolución": "2420x1668",
+        "Tasa de refresco": "120 Hz",
+        "Tipo de panel": "OLED",
+        "Memoria RAM": "12 GB",
+        "Almacenamiento": "256 GB",
+        "Sistema operativo": "iPadOS",
+        "Color": "Plata",
+        "Peso": "444 g",
+        "Garantía": "12 meses"
+      },
+      "precio": 4999,
+      "stock": 4,
+      "fotos": [
+        "ipad-pro-11-m5"
+      ]
+    },
+    {
+      "categoria": "tablets",
+      "marca": "Samsung",
+      "name": "Samsung Galaxy Tab S9",
+      "description": "Incluye el lápiz S Pen y resiste el agua. Buena para dibujar y tomar notas.",
+      "especificaciones": {
+        "Tamaño de pantalla": "11 pulgadas",
+        "Resolución": "2560x1600",
+        "Tasa de refresco": "120 Hz",
+        "Tipo de panel": "AMOLED",
+        "Memoria RAM": "8 GB",
+        "Almacenamiento": "128 GB",
+        "Batería": "8400 mAh",
+        "Sistema operativo": "Android 13",
+        "Peso": "498 g",
+        "Garantía": "12 meses"
+      },
+      "precio": 2999,
+      "stock": 7,
+      "fotos": [
+        "galaxy-tab-s9"
+      ]
+    },
+    {
+      "categoria": "tablets",
+      "marca": "Microsoft",
+      "name": "Microsoft Surface Pro 11",
+      "description": "Windows completo en formato tableta, con soporte incorporado. El teclado se vende aparte.",
+      "especificaciones": {
+        "Procesador": "Snapdragon X Plus",
+        "Tamaño de pantalla": "13 pulgadas",
+        "Resolución": "2880x1920",
+        "Tasa de refresco": "120 Hz",
+        "Memoria RAM": "16 GB",
+        "Almacenamiento": "256 GB",
+        "Sistema operativo": "Windows 11",
+        "Peso": "895 g",
+        "Garantía": "12 meses"
+      },
+      "precio": 4799,
+      "stock": 5,
+      "fotos": [
+        "surface-pro-11"
+      ]
+    },
+    {
+      "categoria": "tablets",
+      "marca": "Xiaomi",
+      "name": "Xiaomi Pad 6",
+      "description": "Pantalla de 144 Hz y cuerpo de aluminio por el precio de una gama media.",
+      "especificaciones": {
+        "Tamaño de pantalla": "11 pulgadas",
+        "Resolución": "2880x1800",
+        "Tasa de refresco": "144 Hz",
+        "Memoria RAM": "8 GB",
+        "Almacenamiento": "256 GB",
+        "Batería": "8840 mAh",
+        "Sistema operativo": "Android 13",
+        "Peso": "490 g",
+        "Garantía": "12 meses"
+      },
+      "precio": 1499,
+      "stock": 14,
+      "fotos": [
+        "xiaomi-pad-6"
+      ]
+    },
+    {
+      "categoria": "consolas",
+      "marca": "Sony",
+      "name": "Sony PlayStation 5",
+      "description": "Consola con lector de discos y un mando DualSense en la caja.",
+      "especificaciones": {
+        "Almacenamiento": "825 GB",
+        "Tipo de unidad": "SSD",
+        "Conectividad": "HDMI 2.1, Wi-Fi 6",
+        "Color": "Blanco",
+        "Peso": "4.5 kg",
+        "Garantía": "12 meses"
+      },
+      "precio": 2399,
+      "stock": 9,
+      "fotos": [
+        "ps5"
+      ],
+      "descuento": 8
+    },
+    {
+      "categoria": "consolas",
+      "marca": "Microsoft",
+      "name": "Xbox Series S",
+      "description": "La consola pequeña de la generación: solo juegos digitales, hasta 1440p.",
+      "especificaciones": {
+        "Almacenamiento": "512 GB",
+        "Tipo de unidad": "SSD",
+        "Conectividad": "HDMI 2.1, Wi-Fi 5",
+        "Color": "Blanco",
+        "Peso": "1.93 kg",
+        "Garantía": "12 meses"
+      },
+      "precio": 1399,
+      "stock": 14,
+      "fotos": [
+        "xbox-series-s-1",
+        "xbox-series-s-2"
+      ]
+    },
+    {
+      "categoria": "consolas",
+      "marca": "Microsoft",
+      "name": "Xbox Series X",
+      "description": "Juego en 4K con lector de discos y compatibilidad con cuatro generaciones de Xbox.",
+      "especificaciones": {
+        "Almacenamiento": "1 TB",
+        "Tipo de unidad": "SSD",
+        "Conectividad": "HDMI 2.1, Wi-Fi 5",
+        "Color": "Negro",
+        "Peso": "4.45 kg",
+        "Garantía": "12 meses"
+      },
+      "precio": 2499,
+      "stock": 7,
+      "fotos": [
+        "xbox-series-x"
+      ]
+    },
+    {
+      "categoria": "consolas",
+      "marca": "Nintendo",
+      "name": "Nintendo Switch OLED",
+      "description": "En la tele o en la mano, con pantalla OLED de siete pulgadas y soporte ancho.",
+      "especificaciones": {
+        "Tamaño de pantalla": "7 pulgadas",
+        "Tipo de panel": "OLED",
+        "Almacenamiento": "64 GB",
+        "Conectividad": "HDMI, Wi-Fi 5",
+        "Color": "Blanco",
+        "Peso": "420 g",
+        "Garantía": "12 meses"
+      },
+      "precio": 1499,
+      "stock": 16,
+      "fotos": [
+        "switch-oled-1",
+        "switch-oled-2"
+      ]
+    },
+    {
+      "categoria": "consolas",
+      "marca": "Nintendo",
+      "name": "Nintendo Switch Lite",
+      "description": "Solo portátil, más ligera y con cruceta de verdad.",
+      "especificaciones": {
+        "Tamaño de pantalla": "5.5 pulgadas",
+        "Almacenamiento": "32 GB",
+        "Conectividad": "Wi-Fi 5, Bluetooth 4.1",
+        "Color": "Gris",
+        "Peso": "275 g",
+        "Garantía": "12 meses"
+      },
+      "precio": 899,
+      "stock": 0,
+      "fotos": [
+        "switch-lite"
+      ]
+    },
+    {
+      "categoria": "consolas",
+      "marca": "Valve",
+      "name": "Valve Steam Deck",
+      "description": "Tu biblioteca de Steam en una consola portátil, con la potencia de un PC.",
+      "especificaciones": {
+        "Tamaño de pantalla": "7 pulgadas",
+        "Resolución": "1280x800",
+        "Tasa de refresco": "60 Hz",
+        "Memoria RAM": "16 GB",
+        "Almacenamiento": "256 GB",
+        "Tipo de unidad": "SSD NVMe",
+        "Sistema operativo": "SteamOS",
+        "Color": "Negro",
+        "Peso": "669 g",
+        "Garantía": "12 meses"
+      },
+      "precio": 2299,
+      "stock": 5,
+      "fotos": [
+        "steam-deck"
+      ]
+    },
+    {
+      "categoria": "consolas",
+      "marca": "Sony",
+      "name": "Sony DualSense",
+      "description": "Mando de PS5 con gatillos que ofrecen resistencia y vibración localizada.",
+      "especificaciones": {
+        "Inalámbrico": "Sí",
+        "Conectividad": "Bluetooth 5.1, USB-C",
+        "Color": "Blanco",
+        "Peso": "280 g",
+        "Garantía": "12 meses"
+      },
+      "precio": 299,
+      "stock": 25,
+      "fotos": [
+        "dualsense-1"
+      ]
+    },
+    {
+      "categoria": "sillas-gamer",
+      "marca": "Gigabyte",
+      "name": "Silla gamer AORUS",
+      "description": "Respaldo alto reclinable con cojín cervical y base de cinco puntas.",
+      "especificaciones": {
+        "Material": "Cuero sintético",
+        "Color": "Negro y naranja",
+        "Garantía": "12 meses"
+      },
+      "precio": 1099,
+      "stock": 6,
+      "fotos": [
+        "aorus-silla"
+      ],
+      "descuento": 15
+    },
+    {
+      "categoria": "sillas-gamer",
+      "marca": null,
+      "name": "Silla gamer reclinable negra y roja",
+      "description": "Asiento tipo butaca de carreras, con apoyabrazos regulables y ruedas de goma.",
+      "especificaciones": {
+        "Material": "Cuero sintético",
+        "Color": "Negro y rojo",
+        "Garantía": "12 meses"
+      },
+      "precio": 649,
+      "stock": 13,
+      "fotos": [
+        "silla-roja"
+      ]
+    },
+    {
+      "categoria": "sillas-gamer",
+      "marca": "Herman Miller",
+      "name": "Herman Miller Aeron",
+      "description": "Malla que no da calor y un mecanismo que acompaña la espalda en jornadas largas.",
+      "especificaciones": {
+        "Material": "Malla",
+        "Color": "Grafito",
+        "Garantía": "144 meses"
+      },
+      "precio": 6499,
+      "stock": 2,
+      "fotos": [
+        "aeron"
+      ]
+    },
+    {
+      "categoria": "sillas-gamer",
+      "marca": "Steelcase",
+      "name": "Steelcase Leap V2 con apoyacabezas",
+      "description": "El respaldo se curva con la espalda. Brazos regulables en cuatro direcciones.",
+      "especificaciones": {
+        "Material": "Tela",
+        "Color": "Negro",
+        "Garantía": "144 meses"
+      },
+      "precio": 4999,
+      "stock": 3,
+      "fotos": [
+        "leap-v2"
+      ]
+    }
+  ]
+}

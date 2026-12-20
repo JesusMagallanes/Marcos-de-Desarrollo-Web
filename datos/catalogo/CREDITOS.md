@@ -1,0 +1,83 @@
+# Fotos del catálogo
+
+Todas salen de Wikimedia Commons con licencia libre. Se recortaron o ampliaron a un cuadrado de 1000 px y se pasaron a WebP; ese es el único cambio.
+
+Las licencias CC BY y CC BY-SA obligan a citar al autor si la tienda se publica, y CC BY-SA, además, a compartir la foto modificada con la misma licencia. FAL es la Free Art License.
+
+| Producto | Archivo | Autor | Licencia | Original |
+|---|---|---|---|---|
+| Apple MacBook Air 13 M2 | macbook-air-m2-1.webp | KKPCW（Kyu3） | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:M2_Macbook_Air_Starlight_model.jpg) |
+| Apple MacBook Air 13 M2 | macbook-air-m2-2.webp | KKPCW（Kyu3） | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:M2_Macbook_Air_Midnight_model_-_1.jpg) |
+| Apple MacBook Pro 14 M3 | macbook-pro-14-m3.webp | Kyu3a | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:M3_Macbook_Pro_14_inch_Space_Grey_model.jpg) |
+| Lenovo ThinkPad E14 Gen 7 | thinkpad-e14-g7.webp | Rakoon | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | [Commons](https://commons.wikimedia.org/wiki/File:Lenovo_ThinkPad_E14_G7_14_WUXGA.jpg) |
+| ASUS TUF Gaming A15 | tuf-a15-1.webp | P1898 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Acer_Nitro_V_15_2026-08-15_gaming_laptop_01.jpg) |
+| ASUS TUF Gaming A15 | tuf-a15-2.webp | P1898 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Acer_Nitro_V_15_2026-08-15_gaming_laptop_02.jpg) |
+| ASUS ROG Zephyrus G14 | rog-zephyrus-g14.webp | P1898 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:ASUS_ROG_Zephyrus_2026-08-15_G14.jpg) |
+| Framework Laptop 13 AMD | framework-13.webp | Thcipriani | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Framework_laptop_AMD_13.jpg) |
+| Apple Studio Display | studio-display-1.webp | Seasider53 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Apple_Studio_Display_2024.jpg) |
+| Apple Studio Display | studio-display-2.webp | AzureSaturn | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | [Commons](https://commons.wikimedia.org/wiki/File:Apple_Studio_Display_and_Mac_Studio_with_Peripherals.jpg) |
+| LG UltraFine 5K 27MD5KL | lg-ultrafine-5k.webp | LG Electronics | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | [Commons](https://commons.wikimedia.org/wiki/File:LG_UltraFine_5K_Display.jpg) |
+| Lenovo ThinkVision X24q-10 | thinkvision-x24q.webp | TAKA@P.P.R.S | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) | [Commons](https://commons.wikimedia.org/wiki/File:ThinkVision_X24q-10.jpg) |
+| Apple Pro Display XDR | pro-display-xdr-1.webp | KKPCW | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Apple_Pro_Display_XDR_and_Mac_Pro_(2019_model)_-_1.jpg) |
+| Apple Pro Display XDR | pro-display-xdr-2.webp | KKPCW | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Back_of_Apple_Pro_Display_XDR.jpg) |
+| AMD Ryzen 5 5600X | ryzen-5-5600x.webp | Phiarc | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:AMD_Ryzen_5_5600X.jpg) |
+| AMD Ryzen 5 7600 | ryzen-5-7600.webp | Smial (talk) | [FAL](http://artlibre.org/licence/lal/en) | [Commons](https://commons.wikimedia.org/wiki/File:AMD_Ryzen_5_7600_top_IMGP6773_smial_wp.jpg) |
+| Intel Core i5-13600K | core-i5-13600k.webp | 4300streetcar | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Intel_Core_i5_13600K.jpg) |
+| Gigabyte GeForce RTX 4070 Aero OC 12G | rtx-4070-aero-1.webp | Jacek Halicki | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:2023_Gigabyte_GeForce_RTX_4070_Aero_OC_12GB_(6).jpg) |
+| Gigabyte GeForce RTX 4070 Aero OC 12G | rtx-4070-aero-2.webp | Jacek Halicki | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:2023_Gigabyte_GeForce_RTX_4070_Aero_OC_12GB_(3).jpg) |
+| Corsair Vengeance RGB DDR5 | vengeance-rgb.webp | Jacek Halicki | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:2023_Pami%C4%99ci_Corsair_Vengeance_RGB.jpg) |
+| Samsung 990 PRO 4TB NVMe | 990-pro-1.webp | Dinkun Chen | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:SAMSUNG_M.2_NVMe_SSD_990_PRO_4TB.jpg) |
+| Samsung 990 PRO 4TB NVMe | 990-pro-2.webp | PantheraLeo1359531 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Samsung_MZ-V9P4T0_(Samsung_990_PRO_4TB)_20250226_002.png) |
+| Samsung 980 PRO 1TB NVMe | 980-pro-1.webp | D-Kuru | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Samsung_980_PRO_PCIe_4.0_NVMe_SSD_1TB-top_PNr%C2%B00915.jpg) |
+| Samsung T7 Shield 4TB | t7-shield-1.webp | Dinkun Chen | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:SAMSUNG_PROTABLE_SSD_T7_SHIELD_4TB_FRONT_SIDE.jpg) |
+| Samsung T7 Shield 4TB | t7-shield-2.webp | Dinkun Chen | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:SAMSUNG_PROTABLE_SSD_T7_SHIELD_4TB_REAR_SIDE.jpg) |
+| Seagate Expansion Portable 4TB | seagate-expansion-1.webp | Hayden Schiff | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Seagate_SRD0NF1_portable_hard_drive_HS3.jpg) |
+| Seagate Expansion Portable 4TB | seagate-expansion-2.webp | Hayden Schiff | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Seagate_SRD0NF1_portable_hard_drive_HS2.jpg) |
+| Kingston NV2 2TB NVMe | kingston-nv2.webp | Jacek Halicki | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:2023_Dysk_SSD_Kingston_NV2_2TB.jpg) |
+| Logitech MX Master 3S | mx-master-3s-1.webp | Hayden Schiff | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Logitech_MX_Master_3S_HS09.jpg) |
+| Logitech MX Master 3S | mx-master-3s-2.webp | Hayden Schiff | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Logitech_MX_Master_3S_HS04.jpg) |
+| Logitech MX Master 3S | mx-master-3s-3.webp | Hayden Schiff | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Logitech_MX_Master_3S_HS07.jpg) |
+| Logitech G502 HERO | g502-hero-1.webp | Panthermail | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Logitech_G502_Hero.jpg) |
+| Razer DeathAdder Elite | deathadder-elite-1.webp | D-Kuru | [CC BY-SA 3.0 at](https://creativecommons.org/licenses/by-sa/3.0/at/deed.en) | [Commons](https://commons.wikimedia.org/wiki/File:Razer_DeathAdder_Elite-front_oblique-ar_16to10-fs_PNr%C2%B00465.jpg) |
+| Razer DeathAdder Elite | deathadder-elite-2.webp | D-Kuru | [CC BY-SA 3.0 at](https://creativecommons.org/licenses/by-sa/3.0/at/deed.en) | [Commons](https://commons.wikimedia.org/wiki/File:Razer_DeathAdder_Elite-top_PNr%C2%B00466.jpg) |
+| Corsair Katar Pro Wireless | katar-pro.webp | Ryse93 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Corsair_Katar_Pro_Wireless.jpg) |
+| Apple Magic Mouse | magic-mouse.webp | Yutaka Tsutano from Lincoln, United States | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | [Commons](https://commons.wikimedia.org/wiki/File:Magic_Mouse.jpg) |
+| Keychron K8 | keychron-k8.webp | Triple-green | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | [Commons](https://commons.wikimedia.org/wiki/File:Keychron_K8_Non-Backlight_Wireless_Mechanical_Keyboard.jpg) |
+| Keychron K4 | keychron-k4.webp | iMoD Official YouTube channel | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Keychron_K4_mechanical_keyboard.jpg) |
+| Corsair K60 RGB PRO | corsair-k60.webp | JIP | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Corsair_K60.jpg) |
+| Logitech MX Keys | mx-keys.webp | TaurusEmerald | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Logitech_MX_Keys_YR0073_Wireless_Keyboard.jpg) |
+| Apple Magic Keyboard | magic-keyboard-1.webp | GilesMunn | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Apple_Magic_Keyboard_Profile.jpg) |
+| Apple AirPods Pro 2 | airpods-pro-2.webp | Hajoon0102 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:AirPods_Pro_(2nd_generation).jpg) |
+| Apple AirPods Max | airpods-max-1.webp | Arne Müseler | [CC BY-SA 3.0 de](https://creativecommons.org/licenses/by-sa/3.0/de/deed.en) | [Commons](https://commons.wikimedia.org/wiki/File:Apple_airpods_max_1.jpg) |
+| Apple AirPods Max | airpods-max-2.webp | Arne Müseler | [CC BY-SA 3.0 de](https://creativecommons.org/licenses/by-sa/3.0/de/deed.en) | [Commons](https://commons.wikimedia.org/wiki/File:Apple_airpods_max_3.jpg) |
+| Bose QuietComfort 35 II | bose-qc35.webp | Carsonjp21 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Bose_QuietComfort_35_II_Wireless_Headphones.jpg) |
+| JBL Flip 4 | jbl-flip-4.webp | Freekhou5 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:JBL_Flip_4.jpg) |
+| Blue Yeti Blackout | blue-yeti.webp | Guillaume Pasquier from Geneva | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | [Commons](https://commons.wikimedia.org/wiki/File:Blue_Yeti_Blackout_USB_microphone_(51844234538).jpg) |
+| Samsung Galaxy S24 | galaxy-s24-1.webp | C.Stadler/Bwag | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_S24,_Sperrbildschirm.JPG) |
+| Apple iPhone 15 | iphone-15-1.webp | IPHONE 15 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:IPhone_15.JPG) |
+| Apple iPhone 15 | iphone-15-2.webp | Kyu3 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:IPhone_15.jpg) |
+| Google Pixel 8 | pixel-8-1.webp | IXTA9839 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Google_Pixel_8_Rose_rear_bottom-left.jpg) |
+| Google Pixel 8 | pixel-8-2.webp | IXTA9839 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Google_Pixel_8_Rose_front_bottom-left.jpg) |
+| Google Pixel 8 | pixel-8-3.webp | IXTA9839 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Google_Pixel_8_Rose_rear.jpg) |
+| Google Pixel 8 Pro | pixel-8-pro.webp | SimonWaldherr | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Google_Pixel_8_Pro.jpg) |
+| Xiaomi 14 | xiaomi-14-1.webp | 茅野ふたば | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Xiaomi_14_rear_(July_10,_2026).jpg) |
+| Xiaomi 14 | xiaomi-14-2.webp | 茅野ふたば | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Xiaomi_14_(July_10,_2026).jpg) |
+| Apple iPad 10.ª generación | ipad-10-1.webp | Wiikiipediia | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Ipadtenthgen.jpg) |
+| Apple iPad 10.ª generación | ipad-10-2.webp | Captainmorlypogi1959 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:IPad_10th_Generation_2024.jpg) |
+| Apple iPad Pro 11 M5 | ipad-pro-11-m5.webp | AzureSaturn | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | [Commons](https://commons.wikimedia.org/wiki/File:IPad_Pro_(11-inch,_M5,_Silver)_-_Backside.jpg) |
+| Samsung Galaxy Tab S9 | galaxy-tab-s9.webp | Striker9498 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:20230729_%EC%82%BC%EC%84%B1_%EA%B0%A4%EB%9F%AD%EC%8B%9C_%ED%83%AD_S9.jpg) |
+| Microsoft Surface Pro 11 | surface-pro-11.webp | Kyu3a | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Surface_Pro_11_-_1.jpg) |
+| Xiaomi Pad 6 | xiaomi-pad-6.webp | Myrat | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | [Commons](https://commons.wikimedia.org/wiki/File:Xiaomi_Pad_6_display.jpg) |
+| Sony PlayStation 5 | ps5.webp | Soberian (this retouched file)Osh33m (original photograph) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:PlayStation_5_and_DualSense_with_transparent_background.png) |
+| Xbox Series S | xbox-series-s-1.webp | AsmodeanUnderscore | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Xbox_Series_S_with_controller.jpg) |
+| Xbox Series S | xbox-series-s-2.webp | AsmodeanUnderscore | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Xbox_Series_S_with_controller_and_box.jpg) |
+| Xbox Series X | xbox-series-x.webp | Der. Bellemer | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Xbox_Series_X_mit_Controller.jpg) |
+| Nintendo Switch OLED | switch-oled-1.webp | PantheraLeo1359531 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Nintendo_Switch_%E2%80%93_OLED-Modell-Konsole_20230506_HOF01643_RAW-Export.png) |
+| Nintendo Switch OLED | switch-oled-2.webp | PantheraLeo1359531 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Nintendo_Switch_%E2%80%93_OLED-Modell_mit_gedockter_Konsole_20230506_HOF01624_RAW-Export.png) |
+| Nintendo Switch Lite | switch-lite.webp | DYVER | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Nintendo_Switch_Lite_Grey_-_01.jpg) |
+| Valve Steam Deck | steam-deck.webp | Liam Dawe/GamingOnLinux, PNG version by VulcanSphere | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Steam_Deck_(front).png) |
+| Sony DualSense | dualsense-1.webp | Alex Cochrane | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Playstation_DualSense_Controller.png) |
+| Silla gamer AORUS | aorus-silla.webp | Solomon203 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Aorus_gaming_chair_on_the_stage_20230205.jpg) |
+| Silla gamer reclinable negra y roja | silla-roja.webp | Ndurliat | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Gaming_chair.jpg) |
+| Herman Miller Aeron | aeron.webp | Brooklyn Museum | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Aeron_chair_Brooklyn_Museum.jpg) |
+| Steelcase Leap V2 con apoyacabezas | leap-v2.webp | ScriptDoggie | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Steelcase_Leap_V2_office_chair_with_headrest.jpg) |
