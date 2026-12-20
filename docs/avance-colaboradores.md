@@ -1,5 +1,8 @@
 # Avance · Rol colaborador (frente 1)
 
+> **Documento histórico.** Describe el proyecto cuando eran cuatro servicios (`usuarios`, `catalogo`,
+> `compras` y `web-gateway`). Hoy es un monolito modular: ver el [README](../README.md#de-microservicios-a-monolito).
+
 > Estado del trabajo del **líder de backend**. Sin commitear: todo está en el árbol para que
 > lo revises y lo subas tú.
 >
@@ -481,7 +484,7 @@ devolverán 403. Está avisado en el contrato con una tabla, porque es el error 
 ## Cómo volver a probarlo
 
 ```bash
-docker compose --profile neon up -d
+docker compose up -d
 bash docs/pruebas/colaboradores.sh
 ```
 
@@ -491,7 +494,7 @@ preparación falla, el script se para y lo dice — casi siempre es el limitador
 ## El recorrido, paso a paso
 
 ```bash
-docker compose --profile neon up -d
+docker compose up -d
 
 # 1 · entrar como un cliente cualquiera
 TOKEN=$(curl -s -X POST http://localhost:8080/api/auth/login \

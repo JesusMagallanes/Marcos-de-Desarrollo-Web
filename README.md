@@ -60,7 +60,8 @@ del código.
 
 | Variable | Obligatoria | Nota |
 |---|---|---|
-| `DB_URL` · `DB_USER` · `DB_PASSWORD` | **Sí** | Neon o Postgres local. Cada módulo crea su propio esquema |
+| `DB_URL` · `DB_USER` · `DB_PASSWORD` | **Sí** | Postgres local; la plantilla ya trae los valores de Docker. Cada módulo crea su propio esquema |
+| `DB_MIGRACION_USER` · `DB_MIGRACION_PASSWORD` | **Sí** | El rol dueño, solo para Flyway. La aplicación entra con `DB_USER`, que no es superusuario, para que RLS se aplique |
 | `JWT_SECRET` | **Sí** | Genera uno con `openssl rand -base64 48`; mínimo 32 bytes |
 | `ADMIN_PASSWORD` | No | Vacío = no se crea administrador inicial |
 | `GOOGLE_CLIENT_ID` · `GOOGLE_CLIENT_SECRET` | No | Vacío = sin botón de Google |
@@ -154,23 +155,48 @@ vuelve a ser stateless.
 ### Con Docker (recomendado)
 
 ```bash
-docker compose --profile default up --build
+docker compose up --build
 ```
 
 Levanta Postgres, el backend y el frontend en nginx, respetando el orden de arranque
-mediante *healthchecks*. Con `--profile neon` omite el Postgres local y usa la base del `.env`.
+mediante *healthchecks*.
+
+**La base es siempre la de tu máquina.** Dentro de Compose se ignora el `DB_URL` del `.env`, así
+que levantar la pila no puede migrar ni tocar una base remota por descuido; para apuntar a otra hay
+que pedirlo con `DB_URL_DOCKER`. Los datos viven en el volumen `smartzone_datos-postgres` y
+sobreviven a `docker compose down` (no a `down -v`).
+
+Las contraseñas del `.env` solo se aplican al crear el volumen. Si las cambias después, hay que
+cambiarlas también en Postgres.
 
 ### Sin Docker (para desarrollar)
 
-Dos terminales; no hace falta exportar nada, el backend lee el `.env`:
+La base en Docker y dos terminales; no hace falta exportar nada, el backend lee el `.env`:
 
 ```bash
+docker compose up -d postgres   # localhost:5433
 cd backend   && ./mvnw spring-boot:run     # 8080
 cd frontend  && pnpm start                  # 4200
 ```
 
 Abre `http://localhost:4200`. El proxy de Angular manda `/api/**` al backend. Flyway crea los tres
 esquemas en el primer arranque.
+
+### El catálogo de demostración
+
+Las migraciones siembran productos sin foto. Para tener la tienda con fotos reales en todas las
+categorías, con el backend en marcha (Node 22 o superior):
+
+```bash
+node datos/catalogo/cargar.mjs --limpiar
+```
+
+Entra por la API con `ADMIN_EMAIL` y `ADMIN_PASSWORD` del `.env`, borra los productos sin foto y crea
+los 56 de `datos/catalogo/productos.json`. Se puede repetir: los que ya existen no se tocan. Tarda
+unos veinte minutos porque respeta el cupo de subida de fotos (30 cada 10 minutos).
+
+Las fotos son de Wikimedia Commons con licencia libre. Autores y licencias están en
+`datos/catalogo/CREDITOS.md`; si la tienda se publica, hay que mostrar esos créditos.
 
 ## 3. Despliegue: web y API juntas
 
@@ -466,9 +492,7 @@ crearlos y asignarles permisos desde el panel. El claim `rol` del JWT sigue sien
 que los demás módulos no cambian de contrato.
 
 > COLABORADOR lleva **`PRODUCTOS_PROPIOS`**, no `PRODUCTOS_GESTIONAR`: aquel da el catálogo
-> **entero, incluidos los productos ajenos**. Pero `catalogo` todavía no comprueba el permiso ni
-> sabe de quién es cada producto, así que hoy no concede nada — está para que el frente que
-> implemente la publicación con moderación tenga contra qué programar.
+> **entero, incluidos los productos ajenos**.
 >
 > Y un detalle de la siembra: `crearSiFalta` respeta los roles existentes, así que **un permiso
 > nuevo nunca llega a un rol ya creado**. En una base con datos hay que asignarlo desde el panel.
@@ -495,7 +519,7 @@ Dos tipos de solicitante, y de eso cuelga todo lo demás:
 | Archivos | anverso + reverso | anverso + reverso + ficha RUC |
 
 Contrato completo en [docs/contrato-colaboradores.md](docs/contrato-colaboradores.md). Las
-pantallas están en `/vender` (solicitar), `/vender/mis-productos` (publicar),
+pantallas están en `/vender` (solicitar), `/vender/mi-tienda` (su página), `/vender/mis-productos` (publicar),
 `/admin/solicitudes` (revisar identidad) y `/admin/moderacion-productos` (revisar productos).
 
 ### Y una vez aprobado: publicar con moderación
@@ -524,6 +548,54 @@ Van en controladores propios (`ProductoColaboradorController`, `ProductoModeraci
 dentro del CRUD del catálogo, por el mismo motivo que la moderación de valoraciones: son tareas
 distintas con permisos distintos, y mezclarlas obligaría a preguntar «¿quién eres?» en cada
 método.
+
+### Cada vendedor, su tienda; la madre las supervisa
+
+SmartZone es la tienda madre. Cada vendedor aprobado tiene la suya, con página propia en
+`/tienda/<slug>`, y todas salen en `/tiendas`. El código está en `catalogo/afiliada`; no confundir
+con `catalogo/tienda`, que son los datos de la madre.
+
+| Ruta | Quién | Qué hace |
+|---|---|---|
+| `GET /api/tiendas` | público | Directorio: las activas con algo a la venta |
+| `GET /api/tiendas/{slug}` y `/productos` | público | La página de una tienda, por páginas y con orden |
+| `GET /api/productos/{id}/tienda` | público | «Vendido por». 204 si es de la madre |
+| `GET`, `PUT /api/tiendas/mia` | `PRODUCTOS_PROPIOS` | Su dueño la crea y la edita. El dueño sale del token |
+| `GET /api/tiendas/admin` | `USUARIOS_GESTIONAR` o `PRODUCTOS_GESTIONAR` | Todas, con lo que venden y lo que falta revisar |
+| `POST /api/tiendas/admin/{id}/suspender` y `/reactivar` | `USUARIOS_GESTIONAR` | Retirar una tienda, con motivo, o devolverla |
+
+- **Se abre sola** al aprobar la solicitud, con el nombre comercial que puso el vendedor. Si ese
+  nombre ya está cogido, no se frena la aprobación: lo elige al entrar.
+- **Sin tienda activa no se publica** ni se edita. El stock sí se puede ajustar.
+- **Suspender** pasa sus productos de `APROBADO` a `SUSPENDIDO`: salen del catálogo, de la búsqueda y
+  de los carritos a la vez, porque todo, RLS incluido, enseña solo lo aprobado. Reactivar devuelve
+  justo esos; lo pendiente y lo rechazado no se toca.
+- El nombre es único y no puede ser el de la madre. El enlace no cambia aunque cambie el nombre.
+
+### Un pedido, varias tiendas
+
+El cliente paga una vez. Por dentro, el pedido se divide en **partes** (`compras.pedido_tienda`), una
+por tienda, y de cada parte cuelgan sus productos y su envío. La parte guarda el nombre y el costo del
+envío de ese momento: si la tienda los cambia después, el pedido no.
+
+| Ruta | Quién | Qué hace |
+|---|---|---|
+| `GET /api/envios/ventas` | `PRODUCTOS_PROPIOS` | Lo que el vendedor del token tiene que enviar |
+| `PATCH /api/envios/ventas/{id}/estado` | `PRODUCTOS_PROPIOS` | En camino o entregado, solo lo suyo |
+| `PATCH /api/envios/{id}/estado` | `ENVIOS_GESTIONAR` o `PEDIDOS_GESTIONAR` | Lo mismo para cualquier tienda, y cancelar |
+
+- **Cada tienda cobra su envío**, según lo que se le compra a ella. El vendedor pone el costo y desde
+  cuánto es gratis en `/vender/mi-tienda`; si no lo pone, vale la tarifa de SmartZone.
+- **El pedido sigue a sus envíos**: en camino cuando sale el primero, entregado cuando llega el último.
+  Lo cancelado no cuenta, salvo que se cancele todo. Cambiar el pedido entero mueve todos sus envíos.
+- **Solo la madre cancela**, porque es quien devuelve el dinero. Cancelar un envío devuelve su stock y
+  no toca el resto. Con una parte entregada ya no se cancela el pedido entero. El reembolso se hace a
+  mano en MercadoPago.
+- **Un vendedor no ve el pedido**, ni lo que se compró en otras tiendas: RLS le enseña solo su parte,
+  sus productos y su envío, y solo para leer. Los cambios pasan por `SeguimientoEnvios`, que comprueba
+  que el envío es suyo y bloquea el pedido para que dos entregas a la vez no se pisen.
+
+**Lo que falta**: la comisión por venta y el pago a cada tienda.
 
 ### Los archivos de identidad
 
@@ -733,7 +805,7 @@ especificaciones en el formato del formulario.
 tener uno: los JWT de la tienda caducan en minutos. Por eso el backend acepta también el
 secreto `METRICAS_TOKEN` en la cabecera `X-Metricas-Token` (`AccesoMetricas`, idéntica en los
 cuatro, comparación en tiempo constante). Sin ese secreto definido, todo sigue como antes: solo JWT
-de administrador. Con él, `docker compose --profile default --profile observabilidad up -d` levanta
+de administrador. Con él, `docker compose --profile observabilidad up -d` levanta
 un Prometheus en el 9090 que ya trae estas alertas cargadas (`docker/alertas.yml`):
 
 | Alerta | Cuándo salta | Qué hacer |
@@ -807,7 +879,10 @@ en `/api/ia/**`), `catalogo/chatbot/AsistenteChat` y `usuarios/colaborador/Revis
 
 ## Tiempo de carga: la base está lejos
 
-La base (Neon) está en São Paulo y desde Lima **cada ida y vuelta cuesta ~130 ms**. Medido con
+> Medido cuando la base era la compartida de Neon. Con Postgres en local la latencia desaparece,
+> pero lo que se hizo para reducir viajes sigue sirviendo en cualquier despliegue.
+
+La base (Neon) estaba en São Paulo y desde Lima **cada ida y vuelta cuesta ~130 ms**. Medido con
 `psql`: `SELECT 1` 100–150 ms, y una transacción de una sola consulta —BEGIN, el contexto RLS, la
 consulta, COMMIT— unos 700 ms. Ninguna consulta es lenta; lo lento es cuántas veces se va y se
 vuelve. Todo lo de esta sección va de eso.
@@ -867,8 +942,8 @@ Activo en los tres esquemas:
 
 | Servicio | Tablas | Regla |
 |---|---|---|
-| `catalogo` | valoración, producto, imágenes | lo aprobado lo ve cualquiera; lo pendiente, solo su dueño y el personal |
-| `compras` | carrito, pedido, envíos, saga… (7) | estricta: ni el admin ve un carrito ajeno |
+| `catalogo` | valoración, producto, imágenes, historial de stock | lo aprobado lo ve cualquiera; lo pendiente, solo su dueño y el personal |
+| `compras` | carrito, pedido y sus partes, envíos, saga… (8) | estricta: ni el admin ve un carrito ajeno |
 | `usuarios` | usuario, empleado, solicitud, documento, tokens (5) | propio + admin; los documentos, **solo** dueño y admin |
 
 La aplicación fija tres variables de sesión al coger la conexión del pool (`DataSourceRls`):
@@ -1040,8 +1115,9 @@ Ahora es un interceptor con la política en una tabla (`politica-cache.ts`):
 | Recurso | Plazo | Por qué |
 |---|---|---|
 | `/ubigeo/**` | 24 h | Lo cambia una migración |
-| `/categorias`, `/marcas`, `/metodos-pago` | 10 min | Los toca un administrador de vez en cuando |
-| `/guias`, `/valoraciones/top` | 5 min | Contenido editorial |
+| `/metodos-pago`, `/envios/tarifa` | 10 min | Los toca un administrador de vez en cuando |
+| `/categorias`, `/marcas` | 5 min | Llevan cuántos productos hay; se invalidan al escribir un producto |
+| `/guias`, `/preguntas`, `/valoraciones/top` | 5 min | Contenido editorial |
 | `/productos`, `/productos/{id}`, `/productos/categoria/{slug}` | 1 min | Aquí viven precio, stock y descuentos |
 
 Tres reglas lo sostienen:
@@ -1250,8 +1326,26 @@ documentos de identidad de 5 MB.
 
 En el panel (`/admin/productos`) y en `/vender/mis-productos` hay un botón **Subir** junto a cada
 foto, con miniatura de lo que hay en la casilla antes de guardar. Los 68 productos de la semilla
-siguen con el marcador: V20 los sembró así a propósito para no atar el catálogo a fotos ajenas,
-y ahora sí hay una forma de ponerles la suya.
+nacen con el marcador; `datos/catalogo/cargar.mjs` los cambia por un catálogo con fotos.
+
+### Nada fijo en la web: lo que se enseña sale de la API
+
+El pie anunciaba marcas y categorías sin productos, y el teléfono, el correo y las condiciones de
+envío estaban escritos en tres sitios que no coincidían. Ahora:
+
+| Recurso | Qué alimenta |
+|---|---|
+| `GET /api/tienda` | Nombre, titular, foto de portada, contacto, horario y redes. Pie, portada, «¿Quiénes somos?», «Canales de atención» y el chat |
+| `GET /api/preguntas` | Preguntas frecuentes |
+| `GET /api/categorias`, `GET /api/marcas` | Traen `totalProductos`: la web solo enlaza lo que tiene algo detrás |
+| `GET /api/envios/tarifa` | Desde cuánto es gratis el envío y cuánto cuesta |
+| `GET /api/metodos-pago` | Los medios de pago del pie, de la ficha y de su página |
+
+Se editan en el panel, en **Datos de la tienda** (permiso `TIENDA_GESTIONAR`). Un dato vacío deja de
+mostrarse. La foto de cada categoría se cambia en **Categorías**.
+
+Entrar en una categoría madre enseña también lo de sus hijas, y lo que se escribe en
+«Especificaciones» de un producto pasa a filtros y comparador al guardar (`FichaTecnica`).
 
 ### Accesibilidad
 
@@ -1478,7 +1572,7 @@ API real de MercadoPago:
 El último bloque está **automatizado** y se puede repetir:
 
 ```bash
-docker compose --profile neon up -d
+docker compose up -d
 bash docs/pruebas/colaboradores.sh
 bash docs/pruebas/ubicacion.sh
 python docs/pruebas/descubrimiento/ejecutar.py   # cuatro visitantes, pila aislada

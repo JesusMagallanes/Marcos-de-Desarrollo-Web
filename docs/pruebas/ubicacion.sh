@@ -2,7 +2,7 @@
 # El punto del mapa, de punta a punta: se manda al enviar la solicitud, se guarda
 # y vuelve en la respuesta y en la bandeja del administrador.
 #
-#   docker compose --profile neon up -d
+#   docker compose up -d
 #   bash docs/pruebas/ubicacion.sh
 #
 # Se prueba contra la pila levantada y no solo con unitarias porque lo que puede

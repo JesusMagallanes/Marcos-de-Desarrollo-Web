@@ -1,5 +1,8 @@
 # DIAGNOSTICO GENERAL - SmartZone
 
+> **Documento histórico.** Describe el proyecto cuando eran cuatro servicios (`usuarios`, `catalogo`,
+> `compras` y `web-gateway`). Hoy es un monolito modular: ver el [README](../README.md#de-microservicios-a-monolito).
+
 > Auditoria completa del proyecto realizada el 2026-08-27
 > Cubre: microservicios, frontend, movil, Docker, tests, seguridad, dependencias, documentacion
 

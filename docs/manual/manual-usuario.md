@@ -450,20 +450,21 @@ En la app puedes comprar **contra entrega**. El pago con tarjeta, Yape o Plin (M
 | App móvil | Flutter | — |
 | Web | Angular | 4200 (desarrollo) |
 | Backend (usuarios, catálogo con inventario y compras) | Spring Boot | 8080 |
-| Base de datos | PostgreSQL | 5432 |
+| Base de datos | PostgreSQL (Docker) | 5433 |
 
 ### 14.2 Levantar el backend
 
-1. Copia `.env.example` a `.env` y completa al menos `DB_URL`, `DB_USER`, `DB_PASSWORD` y `JWT_SECRET`.
+1. Copia `.env.example` a `.env` y completa al menos `JWT_SECRET`; los datos de la base ya vienen listos para el Postgres de Docker.
 2. Con Docker, desde la raíz del repositorio:
 
    ```bash
-   docker compose --profile neon up -d
+   docker compose up -d
    ```
 
 3. Sin Docker:
 
    ```bash
+   docker compose up -d postgres
    cd backend && ./mvnw spring-boot:run
    ```
 

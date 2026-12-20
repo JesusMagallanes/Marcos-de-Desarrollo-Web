@@ -8,7 +8,7 @@
 
 ## 1. Resumen ejecutivo
 
-`movil/` es una aplicación **Flutter** multiplataforma (Android, iOS y web) que consume la misma API que la web. **No tiene backend propio**: todas las peticiones van al gateway en el puerto `8080`, que las enruta a `catalogo` (8081), `usuarios` (8082) y `compras` (8083) (`movil/lib/nucleo/config/entorno.dart:20-32`, `README.md:5-11`).
+`movil/` es una aplicación **Flutter** multiplataforma (Android, iOS y web) que consume la misma API que la web. **No tiene backend propio**: todas las peticiones van al backend en el puerto `8080`, un solo proceso con los módulos `catalogo`, `usuarios` y `compras` (`movil/lib/nucleo/config/entorno.dart:20-32`, `README.md:5-11`).
 
 La app cubre los recorridos principales de una tienda: bienvenida, login/registro/recuperación, catálogo, búsqueda, categorías, detalle de producto, carrito en servidor, checkout contra entrega, pedidos, dirección, favoritos locales y chat con recomendaciones. Queda pendiente la integración completa de la pasarela de pago (`movil/README.md:123-132`).
 
@@ -176,17 +176,17 @@ Componentes compartidos en `lib/widgets/`: `tarjeta_producto.dart`, `agregar_al_
 
 Los nombres de campo se mantienen en inglés para seguir el contrato del backend, decisión documentada en `movil/README.md:115-117`.
 
-### 5.2 Mapa de endpoints y microservicios
+### 5.2 Mapa de endpoints y módulos
 
-Todas las rutas se construyen sobre `${apiUrl}/api` y pasan por el gateway.
+Todas las rutas se construyen sobre `${apiUrl}/api` y las atiende el backend.
 
-| Servicio de la app | Endpoints | Microservicio real |
+| Servicio de la app | Endpoints | Módulo del backend |
 |---|---|---|
 | `Sesion` (`nucleo/servicios/sesion.dart`) | `POST /auth/login`, `POST /auth/registrar`, `GET /auth/yo`, `POST /auth/logout`, `POST /auth/recuperar`, `POST /auth/restablecer` | `usuarios` |
 | `CatalogoServicio` | `GET /productos`, `GET /productos/{id}`, `GET /productos/categoria/{slug}`, `GET /categorias` | `catalogo` |
 | `CarritoServicio` | `GET /carrito`, `POST /carrito/items`, `PUT /carrito/items/{itemId}`, `DELETE /carrito/items/{itemId}`, `DELETE /carrito` | `compras` |
 | `ComprasServicio` | `GET /pedidos/mios`, `GET /pedidos/{id}`, `GET /envios/mios`, `GET /metodos-pago`, `POST /pagos/preferencia`, `PUT /usuarios/{id}/direccion` | `compras` / `usuarios` (dirección) |
-| `ChatServicio` | `POST /api/chatbot/mensaje` | gateway → `catalogo` (`web-gateway/.../RutasConfig.java:42-49`) |
+| `ChatServicio` | `POST /api/chatbot/mensaje` | `catalogo` |
 | `FavoritosServicio` | Sin backend: `SharedPreferences`, clave `favoritos_usuario_{id}` | — |
 
 `ChatServicio` usa `http.post` directo en lugar del `ClienteApi` compartido, con timeout propio de 30 s y saneamiento de HTML en la respuesta (`nucleo/servicios/chat_servicio.dart:5,16-21,77-85`).

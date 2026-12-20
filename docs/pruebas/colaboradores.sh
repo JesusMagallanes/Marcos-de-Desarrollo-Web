@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Recorrido completo del rol colaborador, contra la pila levantada.
 #
-#   docker compose --profile neon up -d
+#   docker compose up -d
 #   bash docs/pruebas/colaboradores.sh
 #
 # Cubre el alta con verificación de identidad, los adjuntos, los permisos de
@@ -58,9 +58,8 @@ printf 'MZ\x90\x00 esto no es una imagen' > "$TMP/trampa.jpg"
 printf '<svg xmlns="http://www.w3.org/2000/svg"><script/></svg>' > "$TMP/vector.svg"
 # Un PDF de 3 MB, del tamanio de un escaneo real.
 #
-# Los de arriba son de unos pocos bytes y por eso no detectaron que el GATEWAY
-# tenia su propio limite de 2 MB: las subidas se rechazaban ahi, antes de llegar
-# al servicio, y el usuario solo veia que su documento no se guardaba. Este
+# Los de arriba son de unos pocos bytes y por eso no detectaron un limite de
+# 2 MB por peticion: las subidas se rechazaban antes de llegar al controlador, y el usuario solo veia que su documento no se guardaba. Este
 # archivo existe para que eso no vuelva a pasar sin que nadie se entere.
 { printf '%%PDF-1.4
 '; head -c 3000000 /dev/urandom; } > "$TMP/grande.pdf"

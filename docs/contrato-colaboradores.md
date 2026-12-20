@@ -4,7 +4,7 @@
 > Todo lo de aquí está implementado y probado contra la pila: 45 comprobaciones
 > de extremo a extremo en verde.
 >
-> Servicio: `usuarios` (:8082) · Se llega por el gateway (:8080) · Prefijo `/api`
+> Módulo: `usuarios`, dentro del backend (:8080) · Prefijo `/api`
 
 ## Qué resuelve
 
