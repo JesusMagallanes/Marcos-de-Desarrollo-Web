@@ -7,8 +7,28 @@
       </p>
     </div>
     <a routerLink="/vender" class="btn btn-sm btn-outline-secondary">Mi solicitud</a>
-    <button type="button" class="btn btn-sm btn-primary" (click)="nuevo()">Publicar producto</button>
+    @if (tienda(); as t) {
+      <a routerLink="/vender/mi-tienda" class="btn btn-sm btn-outline-secondary">Mi tienda</a>
+      @if (t.estado === 'ACTIVA') {
+        <a [routerLink]="['/tienda', t.slug]" class="btn btn-sm btn-outline-secondary">Ver mi página</a>
+        <button type="button" class="btn btn-sm btn-primary" (click)="nuevo()">Publicar producto</button>
+      }
+    }
   </div>
+
+  @if (tienda() === null) {
+    <div class="alert alert-warning d-flex flex-wrap align-items-center gap-2">
+      <span class="me-auto">Antes de publicar, crea tu tienda: es la página donde verán lo que vendes.</span>
+      <a routerLink="/vender/mi-tienda" class="btn btn-sm btn-success">Crear mi tienda</a>
+    </div>
+  }
+  @if (tienda()?.motivoSuspension; as motivo) {
+    <div class="alert alert-danger">
+      <strong class="d-block">Tu tienda está suspendida</strong>
+      {{ motivo }}
+      <span class="d-block mt-1">Tus productos no se ven y no puedes publicar ni editar hasta que se reactive.</span>
+    </div>
+  }
 
   @if (error()) {
     <div class="alert alert-danger">{{ error() }}</div>
@@ -134,14 +154,14 @@
   @if (cargando()) {
     <app-cargando />
   } @else if (!lista().length) {
-    <div class="text-center py-5">
+    <div class="vidrio text-center py-5">
       <p class="text-body-secondary">Todavía no has publicado nada.</p>
       <button type="button" class="btn btn-primary rounded-pill px-4" (click)="nuevo()">
         Publicar mi primer producto
       </button>
     </div>
   } @else {
-    <div class="table-responsive">
+    <div class="table-responsive vidrio p-3">
       <table class="table align-middle">
         <thead>
           <tr>
@@ -168,9 +188,11 @@
                 <span class="badge"
                   [class.text-bg-warning]="p.estadoModeracion === 'PENDIENTE'"
                   [class.text-bg-success]="p.estadoModeracion === 'APROBADO'"
+                  [class.text-bg-secondary]="p.estadoModeracion === 'SUSPENDIDO'"
                   [class.text-bg-danger]="p.estadoModeracion === 'RECHAZADO'">
                   {{ p.estadoModeracion === 'APROBADO' ? 'En la tienda' :
-                     p.estadoModeracion === 'PENDIENTE' ? 'En revisión' : 'Rechazado' }}
+                     p.estadoModeracion === 'PENDIENTE' ? 'En revisión' :
+                     p.estadoModeracion === 'SUSPENDIDO' ? 'Retirado' : 'Rechazado' }}
                 </span>
               </td>
               <td class="text-end text-nowrap">

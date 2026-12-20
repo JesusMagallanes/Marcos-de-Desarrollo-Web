@@ -1,0 +1,414 @@
+/*
+ * ══════════════════════════════════════════════════════════════════════════
+ *  Profundidad: los materiales de tema.css aplicados a lo que es común
+ * ══════════════════════════════════════════════════════════════════════════
+ *
+ * Aquí van las piezas de Bootstrap y las clases globales. Lo propio de cada
+ * vista está en su componente, que lee los mismos tokens.
+ *
+ * OJO con `backdrop-filter`: el elemento que lo lleva pasa a ser el marco de
+ * referencia de sus hijos `position: fixed`. Puesto en un contenedor con un
+ * modal o un offcanvas dentro, el modal se abriría encajado en él. Por eso
+ * `.card` es translúcida sin desenfoque, y la cabecera lo lleva en un ::before.
+ */
+
+/* ── Vidrio y relieve como clases, para usarlas en las plantillas ── */
+.vidrio {
+  background: var(--sz-vidrio);
+  border: 1px solid var(--sz-vidrio-borde);
+  border-radius: var(--sz-radio-bloque);
+  box-shadow: var(--sz-vidrio-sombra);
+  -webkit-backdrop-filter: var(--sz-vidrio-filtro);
+  backdrop-filter: var(--sz-vidrio-filtro);
+}
+
+.relieve {
+  background: var(--sz-relieve-fondo);
+  border: 1px solid rgb(255 255 255 / 0.85);
+  border-radius: var(--sz-radio-bloque);
+  box-shadow: var(--sz-relieve);
+}
+
+/* ── Superficies ── */
+.card {
+  --bs-card-bg: var(--sz-panel);
+  --bs-card-cap-bg: transparent;
+  border: 1px solid var(--sz-vidrio-borde) !important;
+  border-radius: var(--sz-radio-bloque);
+  box-shadow: var(--sz-vidrio-sombra) !important;
+}
+
+.dropdown-menu {
+  background: rgb(255 255 255 / 0.94);
+  border-color: var(--sz-vidrio-borde);
+  border-radius: 10px;
+}
+
+.modal-content {
+  background: rgb(255 255 255 / 0.86);
+  border: 1px solid var(--sz-vidrio-borde) !important;
+  border-radius: var(--sz-radio-bloque) !important;
+  -webkit-backdrop-filter: var(--sz-vidrio-filtro);
+  backdrop-filter: var(--sz-vidrio-filtro);
+}
+
+.modal-backdrop {
+  --bs-backdrop-bg: #141a17;
+}
+
+.offcanvas-backdrop {
+  background-color: #141a17;
+}
+
+.alert {
+  border: 1px solid var(--sz-vidrio-borde);
+  border-radius: 10px;
+  box-shadow: var(--sz-relieve-corto);
+}
+
+.alert-info {
+  --bs-alert-bg: #e6ebee;
+  --bs-alert-color: #2f434e;
+}
+
+.alert-warning {
+  --bs-alert-bg: #f3ead3;
+  --bs-alert-color: #5c4818;
+}
+
+.entrega-resumen {
+  border: none;
+  border-radius: 8px;
+  background: rgb(232 233 231 / 0.8);
+  box-shadow: var(--sz-hundido);
+}
+
+.estado-vacio__icono {
+  width: 84px;
+  height: 84px;
+  background: var(--sz-relieve-fondo);
+  box-shadow: var(--sz-relieve);
+  color: var(--sz-verde);
+  font-size: 1.9rem;
+}
+
+/* ── Tablas: sin fondo propio, se ve el panel que las contiene ── */
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-hover-bg: rgb(31 107 71 / 0.06);
+  --bs-table-border-color: rgb(24 27 25 / 0.2);
+}
+
+/* ── Botones en relieve: salen, y al pulsarlos se hunden ── */
+.btn {
+  border-radius: 8px;
+}
+
+.btn-sm {
+  border-radius: 7px;
+}
+
+.btn-lg {
+  border-radius: 10px;
+}
+
+.btn-success,
+.btn-primary {
+  border: none;
+  background: var(--sz-verde);
+  box-shadow: 2px 3px 7px rgb(24 27 25 / 0.18);
+}
+
+.btn-success:hover,
+.btn-primary:hover {
+  background: var(--sz-verde-oscuro);
+  box-shadow: 3px 4px 10px rgb(24 27 25 / 0.22);
+}
+
+.btn-success:active,
+.btn-primary:active {
+  background: var(--sz-verde-oscuro) !important;
+  box-shadow: inset 3px 3px 8px rgb(10 25 17 / 0.5) !important;
+  transform: none;
+}
+
+/* Apagado tiene que leerse como apagado: plano y gris verdoso, no verde claro. */
+.btn-success:disabled,
+.btn-primary:disabled {
+  background: #cfded7;
+  color: #55685f;
+  box-shadow: none;
+  opacity: 1;
+}
+
+.btn-outline-success,
+.btn-outline-secondary,
+.btn-outline-primary,
+.btn-outline-danger {
+  border-color: transparent;
+  background: var(--sz-relieve-fondo);
+  box-shadow: var(--sz-relieve-corto);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--sz-verde-texto);
+  --bs-btn-hover-bg: var(--sz-verde);
+  --bs-btn-active-bg: var(--sz-verde-oscuro);
+}
+
+.btn-outline-success:hover,
+.btn-outline-primary:hover {
+  background: var(--sz-verde-oscuro);
+}
+
+.btn-outline-danger:hover {
+  background: var(--sz-oferta);
+}
+
+.btn-outline-secondary:hover {
+  background: #f8f8f7;
+}
+
+.btn-outline-success:active,
+.btn-outline-secondary:active,
+.btn-outline-primary:active,
+.btn-outline-danger:active {
+  box-shadow: var(--sz-hundido);
+}
+
+.btn:focus-visible {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 5px var(--sz-verde);
+}
+
+.btn-outline-success {
+  color: var(--sz-verde-texto);
+}
+
+.btn-outline-success:hover {
+  color: #fff;
+}
+
+/* La opción elegida de un grupo (`btn-check`): verde y hundida. */
+.btn-check:checked + .btn,
+.btn-check:checked + .btn:hover {
+  background: var(--sz-verde-oscuro);
+  box-shadow: inset 3px 3px 8px rgb(10 25 17 / 0.45);
+  color: #fff;
+}
+
+.btn-check:focus-visible + .btn {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 5px var(--sz-verde);
+}
+
+[class*='btn-outline-']:disabled {
+  border-color: transparent;
+}
+
+/* ── Campos: hundidos. El borde se queda; sin él no se sabría dónde escribir ── */
+.form-control,
+.form-select {
+  border: 1px solid #bfc4c0;
+  border-radius: 8px;
+  background-color: rgb(248 248 247 / 0.9);
+  box-shadow: var(--sz-hundido);
+}
+
+.form-control:focus,
+.form-select:focus {
+  background-color: #fff;
+  border-color: var(--sz-verde);
+  box-shadow: var(--sz-anillo);
+}
+
+.form-check-input:not(:checked) {
+  border-color: #969d98;
+  background-color: #f8f8f7;
+}
+
+.input-group-text {
+  border-color: #bfc4c0;
+  background: rgb(232 233 231 / 0.9);
+}
+
+/* ── Paginación ── */
+.pagination {
+  --bs-pagination-bg: transparent;
+  --bs-pagination-border-width: 0;
+  --bs-pagination-color: var(--sz-verde-texto);
+  --bs-pagination-hover-bg: rgb(255 255 255 / 0.9);
+  --bs-pagination-hover-color: var(--sz-verde-texto);
+  --bs-pagination-disabled-bg: transparent;
+  --bs-pagination-active-bg: var(--sz-verde-oscuro);
+  padding: 0.35rem;
+  gap: 0.2rem;
+  border-radius: 999px;
+  background: var(--sz-vidrio);
+  box-shadow: var(--sz-vidrio-sombra);
+}
+
+.pagination .page-link {
+  border-radius: 999px !important;
+  padding-inline: 0.8rem;
+}
+
+/* ── Filtros de categoría y búsqueda ── */
+.filtros-sidebar {
+  top: 5.5rem;
+  max-height: calc(100vh - 6.5rem);
+}
+
+.filtros-container {
+  background: var(--sz-vidrio);
+  border: 1px solid var(--sz-vidrio-borde);
+  border-radius: var(--sz-radio-bloque);
+  box-shadow: var(--sz-vidrio-sombra);
+  -webkit-backdrop-filter: var(--sz-vidrio-filtro);
+  backdrop-filter: var(--sz-vidrio-filtro);
+}
+
+.filtro-content {
+  border: none;
+  border-radius: 10px;
+  background: rgb(232 233 231 / 0.75);
+  box-shadow: var(--sz-hundido);
+}
+
+.offcanvas-filtros {
+  --bs-offcanvas-bg: rgb(244 244 242 / 0.96);
+}
+
+.offcanvas-filtros .filtros-container {
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.resultados-header {
+  border: 1px solid var(--sz-vidrio-borde);
+  border-radius: 10px;
+  background: var(--sz-vidrio);
+  box-shadow: var(--sz-vidrio-sombra);
+}
+
+/* Encima del botón del chat, no debajo. */
+.btn-filtros-mobile {
+  bottom: 92px !important;
+}
+
+/* ── Informativas: los 50 px de margen son para escritorio ── */
+@media (max-width: 991.98px) {
+  .canales-de-atencion {
+    padding-inline: 0;
+  }
+}
+
+/* ── Preguntas frecuentes ── */
+.faq .accordion {
+  --bs-accordion-bg: transparent;
+  --bs-accordion-border-width: 0;
+  display: grid;
+  gap: 0.9rem;
+}
+
+.faq .accordion-item {
+  overflow: hidden;
+  border-radius: var(--sz-radio-bloque);
+  background: var(--sz-relieve-fondo);
+  box-shadow: var(--sz-relieve);
+}
+
+.faq .accordion-button,
+.faq .accordion-button:not(.collapsed) {
+  background: transparent;
+  color: var(--sz-tinta);
+  font-weight: 600;
+}
+
+.faq .accordion-button::after,
+.faq .accordion-button:not(.collapsed)::after {
+  filter: brightness(0) opacity(0.6);
+}
+
+.faq .accordion-button:focus-visible {
+  box-shadow: inset 0 0 0 3px var(--sz-verde);
+}
+
+.faq .accordion-body {
+  background: transparent;
+  padding-top: 0;
+}
+
+/* ── Asistente ── */
+#chatbot-container {
+  background: rgb(248 248 247 / 0.92);
+  border: 1px solid var(--sz-vidrio-borde);
+  border-radius: var(--sz-radio-bloque);
+  -webkit-backdrop-filter: var(--sz-vidrio-filtro);
+  backdrop-filter: var(--sz-vidrio-filtro);
+}
+
+#chat-header {
+  background: var(--sz-malla-oscura);
+}
+
+/* Cargaba una foto de otro sitio web; el fondo de la tienda ya se transparenta. */
+#chat-body {
+  background: none;
+}
+
+#chat-body::after {
+  content: none;
+}
+
+.message.user {
+  background: var(--sz-verde);
+}
+
+.message.bot {
+  background: #fff;
+}
+
+#chat-footer {
+  background: rgb(255 255 255 / 0.6);
+}
+
+#chat-footer input {
+  border-color: #bfc4c0;
+  box-shadow: var(--sz-hundido);
+}
+
+#chat-toggle,
+#chat-footer button {
+  background: var(--sz-verde);
+}
+
+#chat-toggle {
+  /* Sin la luz blanca del relieve: pasa por encima del pie oscuro y ahí sería un halo. */
+  box-shadow: 4px 8px 20px rgb(24 27 25 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.35);
+}
+
+.list-group {
+  --bs-list-group-bg: var(--sz-panel);
+  --bs-list-group-border-color: rgb(24 27 25 / 0.2);
+  --bs-list-group-border-radius: var(--sz-radio-bloque);
+  border-radius: var(--sz-radio-bloque);
+  box-shadow: var(--sz-vidrio-sombra);
+}
+
+/* ── Sin desenfoque (navegador viejo o ajuste del sistema): paneles opacos ── */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --sz-vidrio: rgb(255 255 255 / 0.92);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --sz-vidrio: #fff;
+    --sz-panel: #fff;
+    --sz-vidrio-filtro: none;
+  }
+}

@@ -6,7 +6,7 @@
   margin-top: 0.5rem;
   padding: 0.6rem 0.75rem;
   border: 1px solid #e3e8e5;
-  border-left: 3px solid #06b56c;
+  border-left: 3px solid var(--sz-verde);
   border-radius: 0.5rem;
   background: #f8faf9;
   font-size: 0.8rem;
@@ -24,7 +24,7 @@
 }
 
 .analisis-ia__sugerencia {
-  color: #16251c;
+  color: var(--sz-tinta);
 }
 
 .analisis-ia__boton {

@@ -8,6 +8,7 @@ import { catchError, map } from 'rxjs/operators';
 import {
   CLASE_ESTADO_ENVIO,
   CLASE_ESTADO_PEDIDO,
+  DetallePedido,
   Envio,
   EnvioService,
   ErrorApi,
@@ -15,17 +16,46 @@ import {
   ETIQUETA_ESTADO_PEDIDO,
   EstadoEnvio,
   EstadoPedido,
+  ParteDelPedido,
   Pedido,
   PedidoService,
   destinoCompleto,
   pagaAlRecibir,
 } from '../../../core';
 
-/** Un pedido con su envío, que es como el comprador lo entiende: una compra. */
-interface CompraConEnvio {
-  pedido: Pedido;
+/** Lo que llega junto: los productos de una tienda y cómo va su envío. */
+interface Paquete {
+  parte: ParteDelPedido;
+  articulos: DetallePedido[];
   /** `null` mientras el envío no exista todavía o no se haya podido cargar. */
   envio: Envio | null;
+}
+
+/** Un pedido con sus envíos, que es como el comprador lo entiende: una compra. */
+interface Compra {
+  pedido: Pedido;
+  paquetes: Paquete[];
+  /** Todos los paquetes van al mismo sitio: la dirección se enseña una vez. */
+  destino: Envio | null;
+  /** Lo que falta pagar en la puerta, paquete a paquete. */
+  porPagar: { tienda: string; importe: number }[];
+}
+
+function componer(pedido: Pedido, envios: Envio[]): Compra {
+  const suyos = envios.filter((e) => e.pedidoId === pedido.id);
+  return {
+    pedido,
+    paquetes: pedido.partes.map((parte) => ({
+      parte,
+      articulos: pedido.detalles.filter((d) => d.parteId === parte.id),
+      envio: suyos.find((e) => e.parteId === parte.id) ?? null,
+    })),
+    destino: suyos[0] ?? null,
+    porPagar:
+      !suyos.length && pagaAlRecibir(pedido)
+        ? [{ tienda: '', importe: pedido.total }]
+        : suyos.filter((e) => e.aCobrar > 0).map((e) => ({ tienda: e.tienda, importe: e.aCobrar })),
+  };
 }
 
 @Component({
@@ -41,7 +71,7 @@ export class MisCompras implements OnInit {
 
   protected cargando = signal(true);
   protected error = signal('');
-  protected compras = signal<CompraConEnvio[]>([]);
+  protected compras = signal<Compra[]>([]);
   protected expandido = signal<number | null>(null);
   protected recienCreado = signal<number | null>(null);
 
@@ -74,13 +104,7 @@ export class MisCompras implements OnInit {
       envios: this.envioService.mios().pipe(catchError(() => of([] as Envio[]))),
     })
       .pipe(
-        map(({ pedidos, envios }) => {
-          const porPedido = new Map(envios.map((e) => [e.pedidoId, e]));
-          return pedidos.map((pedido) => ({
-            pedido,
-            envio: porPedido.get(pedido.id) ?? null,
-          }));
-        }),
+        map(({ pedidos, envios }) => pedidos.map((p) => componer(p, envios))),
       )
       .subscribe({
         next: (compras) => {
@@ -117,9 +141,5 @@ export class MisCompras implements OnInit {
 
   protected destino(envio: Envio): string {
     return destinoCompleto(envio);
-  }
-
-  protected pagaAlRecibir(pedido: Pedido): boolean {
-    return pagaAlRecibir(pedido);
   }
 }

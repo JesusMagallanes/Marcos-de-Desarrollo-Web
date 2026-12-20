@@ -3,8 +3,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { DescubrimientoService } from '../../descubrimiento';
 import { RUTAS_COMPRAS } from '../compras.routes';
-import { ENVIO } from '../../shared/config/constantes';
-import { AgregarItemRequest, CambiarCantidadRequest, Carrito, CarritoItem } from '../models';
+import { AgregarItemRequest, CambiarCantidadRequest, Carrito, CarritoItem, GrupoDelCarrito, TiendaDelCarrito } from '../models';
 // Dependencia cruzada legítima: el carrito solo se pide si hay sesión.
 import { AuthService } from '../../usuarios/services/auth.service';
 
@@ -19,6 +18,8 @@ export class CarritoService {
   private readonly subtotalSig = signal(0);
   private readonly costoEnvioSig = signal(0);
   private readonly totalSig = signal(0);
+  private readonly envioGratisDesdeSig = signal(0);
+  private readonly tiendasSig = signal<TiendaDelCarrito[]>([]);
 
   readonly items = this.itemsSig.asReadonly();
   readonly subtotal = this.subtotalSig.asReadonly();
@@ -40,13 +41,25 @@ export class CarritoService {
   );
   readonly vacio = computed(() => this.itemsSig().length === 0);
 
+  /** Los productos por tienda: cada una envía lo suyo y lo cobra aparte. */
+  readonly grupos = computed<GrupoDelCarrito[]>(() =>
+    this.tiendasSig().map((t) => ({
+      ...t,
+      items: this.itemsSig().filter((i) => i.propietarioId === t.propietarioId),
+      faltaParaEnvioGratis: Math.max(0, (t.envioGratisDesde ?? 0) - t.subtotal),
+    })),
+  );
+
   /*
-   * Cuánto falta para el envío gratis. Este sí se calcula aquí: es un mensaje
-   * para animar a llenar el carrito, no un importe que se vaya a cobrar, y no
-   * tiene sentido pedirle al servidor un número que no cambia nada.
+   * Cuánto falta para el envío gratis. La resta se hace aquí porque es un mensaje
+   * para animar a llenar el carrito; el umbral viene con el carrito.
    */
   readonly faltaParaEnvioGratis = computed(() =>
-    Math.max(0, ENVIO.umbralGratis - this.subtotalSig()),
+    Math.max(0, this.envioGratisDesdeSig() - this.subtotalSig()),
+  );
+  /** Lo mismo en porcentaje, para la barra. */
+  readonly avanceEnvioGratis = computed(() =>
+    this.envioGratisDesdeSig() ? Math.min(100, (this.subtotalSig() * 100) / this.envioGratisDesdeSig()) : 100,
   );
 
   /** Sincroniza el estado local. No llama al backend si no hay sesión. */
@@ -113,6 +126,8 @@ export class CarritoService {
     this.subtotalSig.set(c.subtotal ?? 0);
     this.costoEnvioSig.set(c.costoEnvio ?? 0);
     this.totalSig.set(c.total ?? c.subtotal ?? 0);
+    this.envioGratisDesdeSig.set(c.envioGratisDesde ?? 0);
+    this.tiendasSig.set(c.tiendas ?? []);
   }
 
   private vaciarLocal(): void {
@@ -120,5 +135,6 @@ export class CarritoService {
     this.subtotalSig.set(0);
     this.costoEnvioSig.set(0);
     this.totalSig.set(0);
+    this.tiendasSig.set([]);
   }
 }

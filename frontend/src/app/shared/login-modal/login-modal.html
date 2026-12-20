@@ -7,7 +7,7 @@
   #modalAcceso
 >
   <div class="modal-dialog" [class.modal-lg]="modo() === 'login'">
-    <div class="modal-content" style="border: 3px solid #e3e3e3; overflow: hidden;">
+    <div class="modal-content" style="overflow: hidden;">
       @if (modo() === 'login') {
         <div class="modal-body p-0">
           <div class="row g-0">
@@ -16,7 +16,7 @@
               <img
                 src="/Img/img-login.png"
                 class="img-fluid h-100 w-100"
-                style="object-fit: cover; border-radius: 5px 0 0 5px;"
+                style="object-fit: cover;"
                 alt="SmartZone"
               />
             </div>

@@ -9,7 +9,7 @@ import { MetodoPago, MetodoPagoRequest } from '../models';
 export class MetodoPagoService {
   private readonly http = inject(HttpClient);
 
-  /** GET /api/metodos-pago — requiere sesión. Lo usa el checkout. */
+  /** GET /api/metodos-pago — público. Lo usan el checkout, el pie y la ficha de producto. */
   listar(): Observable<MetodoPago[]> {
     return this.http.get<MetodoPago[]>(RUTAS_COMPRAS.metodosPago.base);
   }

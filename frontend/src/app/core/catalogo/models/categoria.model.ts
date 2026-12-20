@@ -14,6 +14,10 @@ export interface Categoria {
    * «Tecnología › Computación › Laptops». Ver `docs/modelo-datos.md`.
    */
   padreId?: number | null;
+  /** Foto de su tarjeta y de su página; sin ella se usa el ícono. */
+  imagenUrl: string | null;
+  /** Productos publicados en ella y en lo que cuelga de ella. */
+  totalProductos: number;
 }
 
 export interface CategoriaRequest {
@@ -21,6 +25,7 @@ export interface CategoriaRequest {
   slug: string;
   description: string;
   icono: string | null;
+  imagenUrl?: string | null;
   /** Dónde colgarla. Omitirlo o mandar null la deja como raíz. */
   padreId?: number | null;
 }

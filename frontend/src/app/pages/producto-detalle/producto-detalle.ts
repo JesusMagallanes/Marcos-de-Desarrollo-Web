@@ -6,7 +6,8 @@ import { CarruselDescubrimiento } from '../../shared/descubrimiento';
 import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DatePipe, formatCurrency } from '@angular/common';
-import { forkJoin, of } from 'rxjs';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { catchError, forkJoin, of } from 'rxjs';
 import {
   AuthService,
   Carrusel,
@@ -14,11 +15,17 @@ import {
   CarritoService,
   ComparacionService,
   ErrorApi,
+  IMAGEN_POR_DEFECTO,
   IaService,
+  MetodoPagoService,
+  iconoMetodoPago,
   nombreCompleto,
   Producto,
   ProductoService,
   ResumenResenas,
+  TiendaAfiliada,
+  TiendaAfiliadaService,
+  TiendaService,
   Valoracion,
   ValoracionService,
 } from '../../core';
@@ -75,6 +82,8 @@ export class ProductoDetalle implements OnDestroy {
   private auth = inject(AuthService);
   private descubrimiento = inject(DescubrimientoService);
   private ia = inject(IaService);
+  private tiendas = inject(TiendaAfiliadaService);
+  protected tiendaMadre = inject(TiendaService).datos;
   protected comparacion = inject(ComparacionService);
   protected avisoComparar = signal('');
 
@@ -94,6 +103,9 @@ export class ProductoDetalle implements OnDestroy {
   protected noEncontrado = signal(false);
   protected producto = signal<Producto | null>(null);
 
+  /** Quién lo vende: `null` es la tienda madre; `undefined`, que aún no se sabe. */
+  protected vendedor = signal<TiendaAfiliada | null | undefined>(undefined);
+
   /** Relacionados por contenido; null mientras no lleguen o si fallaron. */
   protected relacionados = signal<Carrusel | null>(null);
 
@@ -105,6 +117,7 @@ export class ProductoDetalle implements OnDestroy {
   protected imagenActiva = signal(0);
 
   protected readonly estrellas = ESTRELLAS;
+  protected readonly sinFoto = IMAGEN_POR_DEFECTO;
   protected autenticado = computed(() => this.auth.autenticado());
 
   /* ── valoraciones ── */
@@ -141,19 +154,14 @@ export class ProductoDetalle implements OnDestroy {
     formatCurrency(this.producto()?.precio ?? 0, 'en-US', 'S/ ', 'PEN', '1.2-2'),
   );
 
-  /*
-   * Iconos alojados en la tienda. Estaban enlazados a seeklogo, icons8,
-   * wikipedia y una miniatura de Google Imágenes: cuando uno de esos sitios no
-   * responde —o bloquea el hotlink—, la directiva de imagen caída los sustituye
-   * por el marcador y la fila de pagos acaba enseñando cuadros grises.
-   */
-  protected readonly metodosPagoIconos = [
-    { nombre: 'Yape', icono: '/Img/yape-icon.svg' },
-    { nombre: 'Plin', icono: '/Img/plin-icon.svg' },
-    { nombre: 'Visa', icono: '/Img/visa-icon.svg' },
-    { nombre: 'Mastercard', icono: '/Img/mastercard-icon.svg' },
-    { nombre: 'PayPal', icono: '/Img/paypal-icon.svg' },
-  ];
+  /** Los que de verdad ofrece el checkout. */
+  protected readonly metodosPago = toSignal(
+    inject(MetodoPagoService)
+      .listar()
+      .pipe(catchError(() => of([]))),
+    { initialValue: [] },
+  );
+  protected readonly iconoMetodoPago = iconoMetodoPago;
   protected etiquetaDescuento = computed(() => {
     const p = this.producto();
     if (!p?.enOferta || p.descuentoValor == null) return '';
@@ -255,6 +263,7 @@ export class ProductoDetalle implements OnDestroy {
     this.cantidad.set(1);
     this.imagenActiva.set(0);
     this.valoraciones.set([]);
+    this.vendedor.set(undefined);
     this.resumenResenas.set(null);
     this.miValoracion.set(null);
     this.valoracionesCargadas.set(false);
@@ -265,6 +274,7 @@ export class ProductoDetalle implements OnDestroy {
         this.cargando.set(false);
         window.scrollTo({ top: 0 });
         this.cargarValoraciones(id);
+        this.cargarVendedor(p);
 
         /*
          * ITEM_VIEW se registra AQUI y no cuando una tarjeta aparece en un
@@ -282,6 +292,20 @@ export class ProductoDetalle implements OnDestroy {
         this.noEncontrado.set(true);
         this.cargando.set(false);
       },
+    });
+  }
+
+  private cargarVendedor(p: Producto): void {
+    if (p.propietarioId == null) {
+      this.vendedor.set(null);
+      return;
+    }
+    this.tiendas.delProducto(p.id).subscribe({
+      next: (t) => {
+        // Si ya se pasó a otro producto, esta respuesta no es de lo que hay en pantalla.
+        if (t && this.producto()?.id === p.id) this.vendedor.set(t);
+      },
+      error: () => undefined,
     });
   }
 

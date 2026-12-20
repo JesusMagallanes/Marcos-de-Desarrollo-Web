@@ -1,97 +1,28 @@
-<div class="container-fluid p-0">
-  <section class="canales-de-atencion">
-    <div class="row">
-      <div class="col text-start">
-        <h3>Metodos de pago</h3>
-        <p>Te ofrecemos diversos medios de pago, para que compres con total comodidad y con más opciones.</p>
-      </div>
-    </div>
-    <div class="canales">
-      <div class="row row-cols-1 row-cols-lg-4 g-4">
-        <div class="col">
-          <div class="card h-100 d-flex flex-column justify-content-between">
-            <div class="card-body" style="color: #505050">
-              <i class="fa-solid fa-credit-card pt-3" style="font-size: 2.5rem"></i>
-              <h5 class="card-title">Tarjetas de Crédito</h5>
-              <hr />
-              <p class="card-text">
-                Realiza pagos cómodos y seguros con tu tarjeta de crédito en cualquier momento.
-              </p>
-            </div>
-            <div class="p-3">
-              <hr />
-              <div class="d-flex flex-row gap-2">
-                <img src="/Img/visa-icon.svg" alt="visa" width="45px" style="color: #505050" />
-                <img src="/Img/mastercard-icon.svg" alt="mastercard" width="45px" />
-              </div>
-            </div>
-          </div>
-        </div>
+<div class="container pagina">
+  <app-portada-vista titulo="Métodos de pago" foto="/Img/fotos/pago.webp"
+    texto="Los mismos que podrás elegir al terminar tu compra." />
 
-        <div class="col">
-          <div class="card h-100 d-flex flex-column justify-content-between">
-            <div class="card-body" style="color: #505050">
-              <i class="fa-solid fa-credit-card pt-3" style="font-size: 2.5rem"></i>
-              <h5 class="card-title">Tarjetas de debito</h5>
-              <hr />
-              <p class="card-text">
-                Paga directamente desde tu cuenta bancaria de manera rápida y segura.
-              </p>
-            </div>
-            <div class="p-3">
-              <hr />
-              <div class="d-flex flex-row gap-2">
-                <img src="/Img/visa-icon.svg" alt="visa" width="45px" />
-                <img src="/Img/mastercard-icon.svg" alt="mastercard" width="45px" />
-              </div>
-            </div>
-          </div>
-        </div>
+  @if (metodos() === null) {
+    <p class="nota">No pudimos cargar los métodos de pago. Recarga la página para intentarlo otra vez.</p>
+  } @else if (metodos()?.length === 0) {
+    <p class="nota">Ahora mismo no hay métodos de pago activos.</p>
+  }
 
-        <div class="col">
-          <div class="card h-100 d-flex flex-column justify-content-between">
-            <div class="card-body" style="color: #505050">
-              <i class="fa-solid fa-money-bills pt-3" style="font-size: 2.5rem"></i>
-              <h5 class="card-title">Pago efectivo</h5>
-              <hr />
-              <p class="card-text">
-                Realiza el pago mediante alguna de estas modalidades: <br />
-                - Depósitos en ventanilla (bancos o agentes autorizados). <br />
-                - Transferencias vía banca por internet.
-              </p>
-            </div>
-            <div class="p-3">
-              <hr />
-              <div class="d-flex flex-row gap-2">
-                <img src="/Img/pefectivo-icon.svg" alt="PagoEfectivo" width="65px" />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="col">
-          <div class="card h-100 d-flex flex-column justify-content-between">
-            <div class="card-body" style="color: #505050">
-              <i class="fa-solid fa-wallet pt-3" style="font-size: 2.5rem"></i>
-              <h5 class="card-title">Billeteras virtuales</h5>
-              <hr />
-              <p class="card-text">
-                Paga rápido y seguro a través de la APP del banco que prefieras. <br />
-                - Escanea el QR desde tu celular. <br />
-                - Verifica el monto a pagar. <br />
-                - Confirma el pago.
-              </p>
-            </div>
-            <div class="p-3">
-              <hr />
-              <div class="d-flex flex-row gap-2">
-                <img src="/Img/yape-icon.svg" alt="Yape" width="25px" />
-                <img src="/Img/plin-icon.svg" alt="Plin" width="25px" />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+  <ul class="datos">
+    @for (m of metodos() ?? []; track m.id) {
+      <li class="dato pago relieve">
+        <i [class]="iconoMetodoPago(m)" aria-hidden="true"></i>
+        <h2>{{ m.name }}</h2>
+        <p>{{ m.description }}</p>
+      </li>
+    }
+    @if (tarifa(); as t) {
+      <li class="dato relieve">
+        <i class="fa-solid fa-truck" aria-hidden="true"></i>
+        <h2>Envío</h2>
+        <p>Gratis desde S/&nbsp;{{ t.umbralGratis }}. Por debajo de ese importe, S/&nbsp;{{ t.costo }}. Si compras a otra tienda,
+          su envío va aparte: lo ves en su página y en el carrito.</p>
+      </li>
+    }
+  </ul>
 </div>

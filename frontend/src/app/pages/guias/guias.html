@@ -1,11 +1,6 @@
 <div class="container py-4 py-lg-5">
-  <header class="cabecera-guias">
-    <h1>Aprende con nosotros</h1>
-    <p>
-      Guías cortas para que compres sin dudas. Cada una va paso a paso, en orden, desde el principio
-      hasta el final.
-    </p>
-  </header>
+  <app-portada-vista titulo="Aprende con nosotros" foto="/Img/fotos/computacion.webp"
+    texto="Guías cortas para que compres sin dudas. Cada una va paso a paso, en orden, desde el principio hasta el final." />
 
   @if (estado.cargando()) {
     <app-cargando />
@@ -21,7 +16,7 @@
             <p>{{ guia.resumen }}</p>
             <span class="pie-guia">
               <span class="cuenta-pasos">{{ guia.totalPasos }} paso{{ guia.totalPasos === 1 ? '' : 's' }}</span>
-              <span class="ver-guia">Ver guía <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+              <span class="ver-guia">Ver guía</span>
             </span>
           </a>
         </div>

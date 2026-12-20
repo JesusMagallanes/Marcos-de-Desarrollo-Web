@@ -17,7 +17,6 @@ import {
   Carrusel,
   DescubrimientoService,
   Categoria,
-  CategoriaService,
   ErrorApi,
   Producto,
   ProductoService,
@@ -27,6 +26,7 @@ import {
 } from '../../core';
 import { ProductoCard } from '../../shared/producto-card/producto-card';
 import { CarruselDescubrimiento } from '../../shared/descubrimiento';
+import { CATEGORIAS_EN_PORTADA, Portada, porSurtido } from './portada/portada';
 
 interface Bloque {
   categoria: Categoria;
@@ -35,12 +35,11 @@ interface Bloque {
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, ProductoCard, CarruselDescubrimiento],
+  imports: [RouterLink, ProductoCard, CarruselDescubrimiento, Portada],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
 export class Home implements OnInit {
-  private categoriaService = inject(CategoriaService);
   private productoService = inject(ProductoService);
   private valoracionService = inject(ValoracionService);
   private descubrimiento = inject(DescubrimientoService);
@@ -66,7 +65,6 @@ export class Home implements OnInit {
   /** Para el esqueleto: distingue «cargando» de «no hay nada que enseñar». */
   protected descubriendo = signal(true);
   protected error = signal('');
-  protected categorias = signal<Categoria[]>([]);
 
   /** La petición de descubrimiento en curso, para cortarla si cambia quién mira. */
   private peticionDescubrimiento: Subscription | null = null;
@@ -116,6 +114,14 @@ export class Home implements OnInit {
     this.porCategoria().map((b) => ({ categoria: b.categoria, productos: b.productos })),
   );
 
+  /** La categoría del cartel: la siguiente en surtido a las que ya abren la portada. */
+  protected promo = computed(() =>
+    porSurtido(this.porCategoria())
+      .slice(CATEGORIAS_EN_PORTADA)
+      .map((b) => b.categoria)
+      .find((c) => c.imagenUrl),
+  );
+
   /**
    * Desliza un estante casi un ancho de pantalla. Casi, para que la última
    * tarjeta visible siga viéndose y se entienda que es continuación.
@@ -135,12 +141,10 @@ export class Home implements OnInit {
      * sesion.
      */
     forkJoin({
-      categorias: this.categoriaService.listar(),
       portada: this.productoService.portada(),
       valoraciones: this.valoracionService.destacadas(),
     }).subscribe({
-      next: ({ categorias, portada, valoraciones }) => {
-        this.categorias.set(categorias);
+      next: ({ portada, valoraciones }) => {
         this.destacados.set(portada.destacados);
         this.enOferta.set(portada.ofertas);
         this.porCategoria.set(portada.porCategoria);

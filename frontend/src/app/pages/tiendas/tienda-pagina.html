@@ -1,0 +1,87 @@
+<div class="container py-4">
+  @if (cargando()) {
+    <app-cargando />
+  } @else if (noDisponible()) {
+    <div class="text-center py-5">
+      <h1 class="h4">Esta tienda no está disponible</h1>
+      <p class="text-body-secondary">Puede que haya cerrado o que el enlace esté mal escrito.</p>
+      <a class="btn btn-success" routerLink="/tiendas">Ver todas las tiendas</a>
+    </div>
+  } @else if (tienda(); as t) {
+    <header class="ficha-tienda">
+      @if (t.portadaUrl) {
+        <img class="ficha-tienda__portada" [src]="t.portadaUrl" alt="" />
+      }
+      <div class="ficha-tienda__datos">
+        <app-logo-tienda class="ficha-tienda__logo" [nombre]="t.nombre" [logo]="t.logoUrl" />
+        <div class="ficha-tienda__texto">
+          <h1>{{ t.nombre }}</h1>
+          <p class="ficha-tienda__resumen">
+            {{ t.totalProductos }} {{ t.totalProductos === 1 ? 'producto' : 'productos' }},
+            en SmartZone desde {{ desde() }}
+          </p>
+          @if (t.descripcion) {
+            <p class="ficha-tienda__descripcion">{{ t.descripcion }}</p>
+          }
+        </div>
+        <section class="ficha-tienda__envio">
+          <h2>Envíos</h2>
+          <p>
+            @if (!t.costoEnvio) {
+              El envío es gratis.
+            } @else {
+              Cuesta {{ t.costoEnvio | currency: 'PEN' : 'S/ ' }}@if (t.envioGratisDesde) {, y es gratis desde
+              {{ t.envioGratisDesde | currency: 'PEN' : 'S/ ' }}}.
+            }
+          </p>
+          @if (t.informacionEnvio) {
+            <p>{{ t.informacionEnvio }}</p>
+          }
+        </section>
+      </div>
+    </header>
+
+    <div class="barra-orden">
+      <h2 class="h5 mb-0">Productos</h2>
+      <label>
+        Ordenar por
+        <select class="form-select form-select-sm" #seleccion (change)="ordenar(seleccion.value)">
+          @for (o of ordenes; track o.valor) {
+            <option [value]="o.valor" [selected]="o.valor === orden()">{{ o.etiqueta }}</option>
+          }
+        </select>
+      </label>
+    </div>
+
+    @if (cargandoProductos()) {
+      <app-cargando />
+    } @else if (productos().length) {
+      <div class="rejilla">
+        @for (p of productos(); track p.id) {
+          <app-producto-card [producto]="p" />
+        }
+      </div>
+
+      @if (totalPaginas() > 1) {
+        <nav class="mt-4 d-flex justify-content-center" aria-label="Páginas">
+          <ul class="pagination pagination-sm mb-0">
+            <li class="page-item" [class.disabled]="pagina() === 0">
+              <button class="page-link" type="button" (click)="irAPagina(pagina() - 1)">Anterior</button>
+            </li>
+            @for (n of paginas(); track n) {
+              <li class="page-item" [class.active]="n === pagina()">
+                <button class="page-link" type="button" [attr.aria-current]="n === pagina() ? 'page' : null"
+                  (click)="irAPagina(n)">{{ n + 1 }}</button>
+              </li>
+            }
+            <li class="page-item" [class.disabled]="pagina() >= totalPaginas() - 1">
+              <button class="page-link" type="button" (click)="irAPagina(pagina() + 1)">Siguiente</button>
+            </li>
+          </ul>
+        </nav>
+      }
+    } @else {
+      <p class="text-body-secondary py-4">Esta tienda todavía no tiene productos a la venta.</p>
+    }
+  }
+</div>

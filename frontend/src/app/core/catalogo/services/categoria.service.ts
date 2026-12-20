@@ -19,7 +19,7 @@ export class CategoriaService {
    * gastar una consulta a PostgreSQL en cada visita.
    */
   listar(): Observable<Categoria[]> {
-    return this.cache.obtener('categorias:todas', TTL.taxonomia, () =>
+    return this.cache.obtener('categorias:conteo', TTL.taxonomia, () =>
       this.http.get<Categoria[]>(RUTAS_CATALOGO.categorias.base),
     );
   }

@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Cargando } from '../../shared/cargando/cargando';
+import { PortadaVista } from '../../shared/portada-vista/portada-vista';
 import { ImagenCaida } from '../../shared/imagen/imagen-caida';
 import { Comparacion, ComparacionService, ErrorApi, IaService, imagenDe } from '../../core';
 
@@ -13,7 +14,7 @@ import { Comparacion, ComparacionService, ErrorApi, IaService, imagenDe } from '
  */
 @Component({
   selector: 'app-comparar',
-  imports: [RouterLink, Cargando, ImagenCaida],
+  imports: [RouterLink, Cargando, ImagenCaida, PortadaVista],
   templateUrl: './comparar.html',
   styleUrl: './comparar.css',
 })

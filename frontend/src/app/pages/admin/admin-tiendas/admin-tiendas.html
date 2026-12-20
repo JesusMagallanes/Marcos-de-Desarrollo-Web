@@ -1,0 +1,104 @@
+<div class="cabecera-seccion">
+  <h5 class="mb-0">Tiendas afiliadas</h5>
+  <a routerLink="/admin/solicitudes" class="btn btn-sm btn-outline-secondary">Solicitudes de venta</a>
+</div>
+
+@if (estado.aviso()) {
+  <div class="alert alert-success py-2 small" role="status">{{ estado.aviso() }}</div>
+}
+@if (estado.hayError()) {
+  <div class="alert alert-danger py-2 small" role="alert">{{ estado.mensajeError() }}</div>
+}
+
+@if (estado.cargando()) {
+  <app-cargando />
+} @else {
+  <div class="tarjeta-tabla">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Tienda</th>
+          <th class="text-end">A la venta</th>
+          <th class="text-end">Por revisar</th>
+          <th class="text-end">Unidades</th>
+          <th>Estado</th>
+          <th class="text-end">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (t of tiendas(); track t.id) {
+          <tr>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <app-logo-tienda style="--lado: 40px" [nombre]="t.nombre" [logo]="t.logoUrl" />
+                @if (t.estado === 'ACTIVA') {
+                  <a [routerLink]="['/tienda', t.slug]" class="fw-semibold">{{ t.nombre }}</a>
+                } @else {
+                  <span class="fw-semibold">{{ t.nombre }}</span>
+                }
+              </div>
+            </td>
+            <td class="text-end">{{ t.enVenta }}</td>
+            <td class="text-end">
+              @if (t.pendientes) {
+                <a routerLink="/admin/moderacion-productos">{{ t.pendientes }}</a>
+              } @else {
+                0
+              }
+            </td>
+            <td class="text-end">{{ t.unidades }}</td>
+            <td>
+              @if (t.estado === 'ACTIVA') {
+                <span class="badge text-bg-success">Activa</span>
+              } @else {
+                <span class="badge text-bg-danger">Suspendida</span>
+                <div class="small text-muted text-wrap" style="max-width: 260px">{{ t.motivoSuspension }}</div>
+              }
+            </td>
+            <td class="text-end">
+              @if (t.estado === 'ACTIVA') {
+                <button type="button" class="btn btn-sm btn-outline-danger" [disabled]="trabajando()"
+                  (click)="pedirMotivo(t)">Suspender</button>
+              } @else {
+                <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="trabajando()"
+                  (click)="reactivar(t)">Reactivar</button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="text-center text-muted py-4">
+              Aún no hay tiendas. Se crean al aprobar una solicitud de venta.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+@if (suspendiendo(); as t) {
+  <div class="fondo-modal" (click)="suspendiendo.set(null)" aria-hidden="true"></div>
+  <div class="panel-modal shadow" role="dialog" aria-modal="true" aria-labelledby="titulo-suspender"
+    (keydown.escape)="suspendiendo.set(null)">
+    <div class="cabecera-modal">
+      <h6 class="mb-0" id="titulo-suspender">Suspender {{ t.nombre }}</h6>
+      <button type="button" class="btn-close" aria-label="Cerrar" (click)="suspendiendo.set(null)"></button>
+    </div>
+    <div class="cuerpo-modal">
+      <p class="small">
+        Su página y sus {{ t.enVenta }} productos a la venta dejan de verse. Si la reactivas, vuelven tal como estaban.
+      </p>
+      <label for="s-motivo" class="form-label small fw-semibold">Motivo, para el vendedor</label>
+      <textarea id="s-motivo" class="form-control form-control-sm" rows="3" maxlength="500" #area
+        [class.is-invalid]="errorMotivo()" [value]="motivo()" (input)="motivo.set(area.value)"></textarea>
+      @if (errorMotivo()) {
+        <div class="invalid-feedback" role="alert">{{ errorMotivo() }}</div>
+      }
+      <div class="d-flex justify-content-end gap-2 mt-3">
+        <button type="button" class="btn btn-sm btn-secondary" (click)="suspendiendo.set(null)">Cancelar</button>
+        <button type="button" class="btn btn-sm btn-danger" [disabled]="trabajando()" (click)="suspender(t)">Suspender tienda</button>
+      </div>
+    </div>
+  </div>
+}

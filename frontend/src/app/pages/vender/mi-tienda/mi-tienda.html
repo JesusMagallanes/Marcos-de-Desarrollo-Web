@@ -1,0 +1,121 @@
+<div class="container py-4">
+  <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+    <div class="me-auto">
+      <h1 class="h5 mb-0">{{ tienda() ? 'Mi tienda' : 'Crea tu tienda' }}</h1>
+      <p class="small text-body-secondary mb-0">
+        Es tu página dentro de SmartZone: aquí verán quién eres y todo lo que vendes.
+      </p>
+    </div>
+    @if (tienda(); as t) {
+      @if (t.estado === 'ACTIVA') {
+        <a [routerLink]="['/tienda', t.slug]" class="btn btn-sm btn-outline-secondary">Ver mi página</a>
+      }
+      <a routerLink="/vender/mis-productos" class="btn btn-sm btn-outline-secondary">Mis productos</a>
+      <a routerLink="/vender/mis-ventas" class="btn btn-sm btn-outline-secondary">Mis ventas</a>
+    }
+  </div>
+
+  @if (tienda()?.motivoSuspension; as motivo) {
+    <div class="alert alert-danger">
+      <strong class="d-block">Tu tienda está suspendida</strong>
+      {{ motivo }}
+      <span class="d-block mt-1">Mientras tanto, ni tu página ni tus productos se ven en SmartZone.</span>
+    </div>
+  }
+  @if (estado.hayError()) {
+    <div class="alert alert-danger" role="alert">{{ estado.mensajeError() }}</div>
+  }
+  @if (estado.aviso()) {
+    <div class="alert alert-success" role="status">{{ estado.aviso() }}</div>
+  }
+
+  @if (estado.cargando()) {
+    <app-cargando />
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="guardar()" class="card border-0 shadow-sm">
+      <div class="card-body hoja">
+        <div>
+          <label for="mt-nombre" class="form-label small fw-semibold">Nombre</label>
+          <input id="mt-nombre" class="form-control" formControlName="nombre" maxlength="120"
+            [class.is-invalid]="form.controls.nombre.invalid && form.controls.nombre.touched" />
+          <div class="invalid-feedback">Escribe un nombre de 3 a 120 letras.</div>
+          @if (tienda(); as t) {
+            <div class="form-text">Aunque lo cambies, tu enlace sigue siendo /tienda/{{ t.slug }}</div>
+          }
+        </div>
+
+        <div>
+          <label for="mt-desc" class="form-label small fw-semibold">Qué vendes</label>
+          <textarea id="mt-desc" class="form-control" rows="4" formControlName="descripcion" maxlength="1000"
+            placeholder="Teclados y mouse para jugar. Probamos cada equipo antes de enviarlo."></textarea>
+        </div>
+
+        <div>
+          <label for="mt-envio" class="form-label small fw-semibold">Cómo envías</label>
+          <textarea id="mt-envio" class="form-control" rows="3" formControlName="informacionEnvio" maxlength="500"
+            placeholder="Lima en 24 a 48 horas. Provincias en 3 a 5 días por agencia."></textarea>
+        </div>
+
+        <div class="tarifa">
+          <div>
+            <label for="mt-costo" class="form-label small fw-semibold">Cuánto cobras por enviar</label>
+            <div class="input-group">
+              <span class="input-group-text">S/</span>
+              <input id="mt-costo" class="form-control" inputmode="decimal" formControlName="costoEnvio"
+                [class.is-invalid]="form.controls.costoEnvio.invalid && form.controls.costoEnvio.touched" />
+            </div>
+            <div class="form-text">Si lo dejas vacío, se cobra la tarifa de SmartZone. Con 0, siempre es gratis.</div>
+          </div>
+          <div>
+            <label for="mt-gratis" class="form-label small fw-semibold">Envío gratis desde</label>
+            <div class="input-group">
+              <span class="input-group-text">S/</span>
+              <input id="mt-gratis" class="form-control" inputmode="decimal" formControlName="envioGratisDesde"
+                [class.is-invalid]="form.controls.envioGratisDesde.invalid && form.controls.envioGratisDesde.touched" />
+            </div>
+            <div class="form-text">
+              @if (form.controls.costoEnvio.value) {
+                Cuenta lo que se compra en tu tienda. Vacío: lo cobras siempre.
+              } @else {
+                Pon antes cuánto cobras.
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="fotos">
+          <div>
+            <span class="form-label small fw-semibold d-block">Logo</span>
+            <app-logo-tienda [nombre]="form.controls.nombre.value || '?'" [logo]="form.controls.logoUrl.value" />
+            <div class="foto__acciones">
+              <app-subir-imagen [etiqueta]="form.controls.logoUrl.value ? 'Cambiar' : 'Subir logo'"
+                (subida)="form.controls.logoUrl.setValue($event.url)" />
+              @if (form.controls.logoUrl.value) {
+                <button type="button" class="btn btn-sm btn-outline-secondary" (click)="form.controls.logoUrl.setValue('')">Quitar</button>
+              }
+            </div>
+          </div>
+          <div>
+            <span class="form-label small fw-semibold d-block">Foto de portada</span>
+            @if (form.controls.portadaUrl.value; as foto) {
+              <img class="portada" [src]="foto" alt="Tu foto de portada" />
+            }
+            <div class="foto__acciones">
+              <app-subir-imagen [etiqueta]="form.controls.portadaUrl.value ? 'Cambiar' : 'Subir portada'"
+                (subida)="form.controls.portadaUrl.setValue($event.url)" />
+              @if (form.controls.portadaUrl.value) {
+                <button type="button" class="btn btn-sm btn-outline-secondary" (click)="form.controls.portadaUrl.setValue('')">Quitar</button>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <button type="submit" class="btn btn-success" [disabled]="guardando()">
+            {{ guardando() ? 'Guardando…' : tienda() ? 'Guardar cambios' : 'Crear tienda' }}
+          </button>
+        </div>
+      </div>
+    </form>
+  }
+</div>

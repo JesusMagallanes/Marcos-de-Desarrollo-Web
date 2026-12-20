@@ -13,7 +13,7 @@ import { Categoria } from './categoria.model';
 
 /** Módulo `catalogo` del backend. */
 /** Si un producto se puede enseñar en la tienda. */
-export type EstadoModeracion = 'PENDIENTE' | 'APROBADO' | 'RECHAZADO';
+export type EstadoModeracion = 'PENDIENTE' | 'APROBADO' | 'RECHAZADO' | 'SUSPENDIDO';
 
 /** Motivo del rechazo de un producto. Se le enseña al colaborador. */
 export interface RechazoProducto {

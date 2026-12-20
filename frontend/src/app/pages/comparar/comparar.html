@@ -1,5 +1,6 @@
 <div class="container py-4">
-  <h1 class="h4 mb-3">Comparar productos</h1>
+  <app-portada-vista titulo="Comparar productos" foto="/Img/fotos/teclados.webp"
+    texto="Dos equipos lado a lado, característica por característica." />
 
   @if (cargando()) {
     <app-cargando />
@@ -27,8 +28,8 @@
       </section>
     }
 
-    <div class="table-responsive">
-      <table class="table align-middle tabla-comparar">
+    <div class="table-responsive vidrio p-3 p-lg-4">
+      <table class="table align-middle tabla-comparar mb-0">
         <thead>
           <tr>
             <th scope="col"><span class="visually-hidden">Característica</span></th>
@@ -59,8 +60,11 @@
       </table>
     </div>
   } @else if (error()) {
-    <div class="alert alert-light border">
-      {{ error() }} <a routerLink="/" class="link-success">Volver a la tienda</a>
+    <div class="vidrio estado-vacio">
+      <span class="estado-vacio__icono" aria-hidden="true"><i class="fa-solid fa-code-compare"></i></span>
+      <p class="estado-vacio__titulo">{{ error() }}</p>
+      <p class="estado-vacio__texto">Abre la ficha de un producto y pulsa «Comparar». Se irán juntando abajo.</p>
+      <a class="btn btn-success" routerLink="/">Ver productos</a>
     </div>
   }
 </div>

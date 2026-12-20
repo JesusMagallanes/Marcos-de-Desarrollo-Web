@@ -54,10 +54,12 @@ import { ImagenCaida } from '../../shared/imagen/imagen-caida';
       gap: 0.75rem;
       width: min(760px, calc(100% - 2rem));
       padding: 0.6rem 0.8rem;
-      border: 1px solid #cdeedd;
-      border-radius: 0.75rem;
-      background: #fff;
-      box-shadow: 0 8px 24px rgb(0 0 0 / 0.15);
+      border: 1px solid var(--sz-vidrio-borde);
+      border-radius: var(--sz-radio-bloque);
+      background: var(--sz-panel);
+      box-shadow: var(--sz-sombra-alta);
+      -webkit-backdrop-filter: var(--sz-vidrio-filtro);
+      backdrop-filter: var(--sz-vidrio-filtro);
     }
     .barra-comparacion__item {
       display: flex;

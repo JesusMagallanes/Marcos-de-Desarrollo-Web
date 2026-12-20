@@ -1,8 +1,11 @@
 .explicacion {
-  padding: 0.9rem 1rem;
-  border: 1px solid #cdeedd;
-  border-radius: 0.75rem;
-  background: #f1fbf6;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--sz-vidrio-borde);
+  border-radius: var(--sz-radio-bloque);
+  background: var(--sz-vidrio);
+  box-shadow: var(--sz-vidrio-sombra);
+  -webkit-backdrop-filter: var(--sz-vidrio-filtro);
+  backdrop-filter: var(--sz-vidrio-filtro);
 }
 
 .tabla-comparar img {
@@ -14,5 +17,5 @@
 }
 
 .tabla-comparar .recomendado {
-  background: #f1fbf6;
+  background: rgb(0 190 112 / 0.12);
 }

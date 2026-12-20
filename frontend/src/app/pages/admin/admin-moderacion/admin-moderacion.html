@@ -36,6 +36,9 @@
               }
               <div class="flex-grow-1 min-w-0">
                 <h2 class="h6 mb-1 text-truncate">{{ p.name }}</h2>
+                @if (nombreTienda().get(p.propietarioId ?? 0); as tienda) {
+                  <div class="small">De la tienda <strong>{{ tienda }}</strong></div>
+                }
                 <div class="small text-body-secondary">
                   {{ p.categoriaName }}@if (p.marcaName) { · {{ p.marcaName }} }
                 </div>

@@ -1,6 +1,6 @@
 <div class="container-fluid px-lg-5 py-4">
-  <h5 class="mb-1">Resultados para “{{ consulta() }}”</h5>
-  <p class="text-muted small mb-4">{{ totalEncontrados() }} productos encontrados</p>
+  <app-portada-vista [titulo]="titulo()"
+    [texto]="totalEncontrados() + ' productos encontrados'" />
 
   @if (sugerencia(); as s) {
     <div class="sugerencia-ia mb-4" role="status">

@@ -1,8 +1,11 @@
 .panel-lateral {
-  background: #fff;
-  border: 1px solid #ececec;
-  border-radius: 10px;
+  background: var(--sz-vidrio);
+  border: 1px solid var(--sz-vidrio-borde);
+  border-radius: var(--sz-radio-bloque);
   padding: 1.25rem;
+  box-shadow: var(--sz-vidrio-sombra);
+  -webkit-backdrop-filter: var(--sz-vidrio-filtro);
+  backdrop-filter: var(--sz-vidrio-filtro);
 }
 
 .cabecera-usuario {
@@ -17,17 +20,18 @@
   height: 46px;
   flex: 0 0 46px;
   border-radius: 50%;
-  background: #28aa00;
+  background: var(--sz-verde);
   color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 700;
+  box-shadow: var(--sz-relieve-corto);
 }
 
 .menu-perfil .nav-link {
   color: #505050;
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 0.55rem 0.7rem;
   border: none;
   background: transparent;
@@ -35,11 +39,12 @@
 }
 
 .menu-perfil .nav-link:hover {
-  background: #f4f4f4;
+  background: rgb(255 255 255 / 0.6);
 }
 
 .menu-perfil .nav-link.activo {
-  background: #eef7ea;
-  color: #28aa00;
+  background: rgb(232 233 231 / 0.75);
+  color: var(--sz-verde-texto);
   font-weight: 600;
+  box-shadow: var(--sz-hundido);
 }

@@ -1,0 +1,66 @@
+<!--
+  PORTADA
+  =======
+  Tres planos: la foto del cuarto se queda atrás, el panel de vidrio se adelanta
+  y la página va a lo suyo. Positivo se retrasa; negativo se adelanta.
+-->
+<section class="portada" aria-labelledby="portada-titulo">
+  <div class="portada__foto" [appParallax]="0.28" [tope]="240" aria-hidden="true">
+    @if (tienda()?.portadaUrl; as foto) {
+      <img [src]="foto" alt="" width="2200" height="1650" fetchpriority="high" />
+    }
+  </div>
+  <div class="portada__marco">
+    <div class="portada__panel" [appParallax]="-0.06">
+      <h1 id="portada-titulo">{{ tienda()?.titular }}</h1>
+      <p>{{ tienda()?.presentacion }}</p>
+      <div class="portada__acciones">
+        <button type="button" class="btn btn-success btn-lg" (click)="irA(bento)">Ver catálogo</button>
+        <a class="portada__enlace" routerLink="/guias">Cómo comprar</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!--
+  BENTO: seis tarjetas, las cuatro categorías con más surtido y dos cosas de la tienda. El tamaño
+  lo pone la posición (`bento__ficha--1`…), así que si falta una categoría
+  entra otra en su hueco y la rejilla no se rompe.
+-->
+<section class="bento" aria-label="Por dónde empezar" #bento>
+  @for (f of fichas(); track f.slug) {
+    <a [routerLink]="['/categoria', f.slug]" class="bento__ficha" [class]="'bento__ficha--' + ($index + 1)"
+      [class.bento__ficha--sin-foto]="!f.imagenUrl">
+      @if (f.imagenUrl) {
+        <span class="bento__foto" [appParallax]="0.05" [tope]="48"><img [src]="f.imagenUrl" alt="" /></span>
+      } @else {
+        <i class="bento__icono" [class]="iconoCategoria(f)" aria-hidden="true"></i>
+      }
+      <span class="bento__rotulo">
+        <strong>{{ f.name }}</strong>
+        @if (f.description) {
+          <span>{{ f.description }}</span>
+        }
+      </span>
+    </a>
+  }
+  @if (tarifa(); as t) {
+    <a routerLink="/metodos-pago" class="bento__ficha bento__ficha--5">
+      <strong>Envío gratis desde S/&nbsp;{{ t.umbralGratis }}</strong>
+      <span>En lo que vende SmartZone. Por debajo de ese importe, S/&nbsp;{{ t.costo }}.</span>
+    </a>
+  }
+  @if (duelo().length) {
+    <a routerLink="/comparar" [queryParams]="{ ids: idsDuelo() }" class="bento__ficha bento__ficha--6">
+      <span class="bento__texto">
+        <strong>Compara antes de elegir</strong>
+        <span>{{ duelo()[0].name }} o {{ duelo()[1].name }}: mira en qué se diferencian.</span>
+      </span>
+      <span class="bento__duelo">
+        @for (p of duelo(); track p.id) {
+          <span><img [src]="p.imageUrl" alt="" /></span>
+        }
+      </span>
+    </a>
+  }
+</section>

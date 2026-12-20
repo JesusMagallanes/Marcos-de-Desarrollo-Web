@@ -1,0 +1,188 @@
+<div class="cabecera-seccion">
+  <h5 class="mb-0">Datos de la tienda</h5>
+</div>
+
+<p class="text-muted small mb-3">
+  Salen en la portada, en el pie, en «Canales de atención», en «¿Quiénes somos?» y en las respuestas
+  del chat. Si dejas un dato vacío, deja de mostrarse.
+</p>
+
+@if (estado.aviso()) {
+  <div class="alert alert-success py-2 small" role="status">{{ estado.aviso() }}</div>
+}
+@if (estado.hayError()) {
+  <div class="alert alert-danger py-2 small" role="alert">{{ estado.mensajeError() }}</div>
+}
+
+<form [formGroup]="form" (ngSubmit)="guardar()" class="tarjeta-tabla hoja mb-5">
+  <h6>Portada</h6>
+  <div>
+    <label for="t-nombre" class="form-label small fw-semibold">Nombre de la tienda</label>
+    <input class="form-control form-control-sm" id="t-nombre" formControlName="nombre"
+      [class.is-invalid]="form.controls.nombre.invalid && form.controls.nombre.touched" />
+    <div class="invalid-feedback">Escribe el nombre, hasta 80 letras.</div>
+  </div>
+  <div>
+    <label for="t-titular" class="form-label small fw-semibold">Titular</label>
+    <input class="form-control form-control-sm" id="t-titular" formControlName="titular"
+      [class.is-invalid]="form.controls.titular.invalid && form.controls.titular.touched" />
+    <div class="invalid-feedback">Escribe el titular, hasta 80 letras.</div>
+    <div class="form-text">Lo más grande de la portada.</div>
+  </div>
+  <div>
+    <label for="t-presentacion" class="form-label small fw-semibold">Frase</label>
+    <textarea class="form-control form-control-sm" rows="3" id="t-presentacion" formControlName="presentacion"
+      [class.is-invalid]="form.controls.presentacion.invalid && form.controls.presentacion.touched"></textarea>
+    <div class="invalid-feedback">Escribe la frase, hasta 300 letras.</div>
+  </div>
+  <div>
+    <label for="t-portada" class="form-label small fw-semibold">Foto</label>
+    <div class="input-group input-group-sm">
+      <input class="form-control" id="t-portada" formControlName="portadaUrl" placeholder="Sube una foto o pega una URL https://…" />
+      <app-subir-imagen (subida)="ponerPortada($event.url)" />
+    </div>
+    @if (form.controls.portadaUrl.value; as foto) {
+      <img [src]="foto" alt="Foto de portada actual" class="portada-actual" />
+    }
+  </div>
+
+  <h6>Contacto</h6>
+  <div>
+    <label for="t-telefono" class="form-label small fw-semibold">Teléfono</label>
+    <input class="form-control form-control-sm" id="t-telefono" formControlName="telefono" placeholder="+51 999 888 777"
+      [class.is-invalid]="form.controls.telefono.invalid && form.controls.telefono.touched" />
+    <div class="invalid-feedback">Solo números, espacios y los signos + ( ) -</div>
+  </div>
+  <div>
+    <label for="t-whatsapp" class="form-label small fw-semibold">WhatsApp</label>
+    <input class="form-control form-control-sm" id="t-whatsapp" formControlName="whatsapp" placeholder="51 999 888 777"
+      [class.is-invalid]="form.controls.whatsapp.invalid && form.controls.whatsapp.touched" />
+    <div class="invalid-feedback">Escríbelo con el código de país: 51 999 888 777</div>
+  </div>
+  <div>
+    <label for="t-correo" class="form-label small fw-semibold">Correo</label>
+    <input type="email" class="form-control form-control-sm" id="t-correo" formControlName="correo"
+      [class.is-invalid]="form.controls.correo.invalid && form.controls.correo.touched" />
+    <div class="invalid-feedback">Ese correo no es válido.</div>
+  </div>
+  <div>
+    <label for="t-horario" class="form-label small fw-semibold">Horario de atención</label>
+    <input class="form-control form-control-sm" id="t-horario" formControlName="horario" placeholder="Lunes a sábado de 9:00 a 18:00" />
+  </div>
+
+  <h6>Redes sociales</h6>
+  <ng-container formGroupName="redes">
+    @for (r of redes; track r) {
+      <div>
+        <label [for]="'t-' + r" class="form-label small fw-semibold">{{ etiquetaRed[r] }}</label>
+        <input class="form-control form-control-sm" [id]="'t-' + r" [formControlName]="r" placeholder="https://…"
+          [class.is-invalid]="form.controls.redes.controls[r].invalid && form.controls.redes.controls[r].touched" />
+        <div class="invalid-feedback">Pega el enlace completo, empezando por https://</div>
+      </div>
+    }
+  </ng-container>
+
+  <h6>Textos</h6>
+  <div>
+    <label for="t-descripcion" class="form-label small fw-semibold">¿Quiénes somos?</label>
+    <textarea class="form-control form-control-sm" rows="5" id="t-descripcion" formControlName="descripcion"></textarea>
+  </div>
+  <div>
+    <label for="t-envio" class="form-label small fw-semibold">Plazos y cobertura de envío</label>
+    <textarea class="form-control form-control-sm" rows="5" id="t-envio" formControlName="informacionEnvio"></textarea>
+    <div class="form-text">El precio del envío no va aquí: sale de la tarifa que se cobra.</div>
+  </div>
+
+  <div class="ancho text-end">
+    <button type="submit" class="btn btn-success" [disabled]="guardando() || !form.dirty">
+      @if (guardando()) {
+        <span class="spinner-border spinner-border-sm me-1"></span>
+      }
+      Guardar datos
+    </button>
+  </div>
+</form>
+
+<div class="cabecera-seccion">
+  <h5 class="mb-0">Preguntas frecuentes</h5>
+  <button type="button" class="btn btn-sm btn-success" (click)="abrirPregunta(null)">
+    <i class="fa-solid fa-plus me-1"></i>Nueva
+  </button>
+</div>
+
+<div class="tarjeta-tabla">
+  <table class="table table-hover align-middle mb-0">
+    <thead>
+      <tr>
+        <th style="width: 60px" class="text-center">Orden</th>
+        <th>Pregunta</th>
+        <th class="text-center">Estado</th>
+        <th class="text-end" style="width: 120px">Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (p of preguntas(); track p.id) {
+        <tr>
+          <td class="text-center text-muted">{{ p.posicion }}</td>
+          <td class="fw-semibold">{{ p.pregunta }}</td>
+          <td class="text-center">
+            <span class="badge" [class]="p.publicada ? 'bg-success' : 'bg-secondary'">{{ p.publicada ? 'Publicada' : 'Oculta' }}</span>
+          </td>
+          <td class="text-end">
+            @if (confirmandoId() === p.id) {
+              <button type="button" class="btn btn-sm btn-danger me-1" (click)="eliminarPregunta(p.id)">Sí</button>
+              <button type="button" class="btn btn-sm btn-secondary" (click)="confirmandoId.set(null)">No</button>
+            } @else {
+              <button type="button" class="btn btn-sm btn-outline-primary me-1" title="Editar" (click)="abrirPregunta(p)">
+                <i class="fa-solid fa-pen"></i>
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-danger" title="Eliminar" (click)="confirmandoId.set(p.id)">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="4" class="text-center text-muted py-4">Todavía no hay preguntas.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (editando()) {
+  <div class="fondo-modal" (click)="editando.set(null)" (keydown.escape)="editando.set(null)" tabindex="-1" aria-hidden="true"></div>
+  <div class="panel-modal shadow">
+    <div class="cabecera-modal">
+      <h6 class="mb-0">{{ editando() === 'nueva' ? 'Nueva pregunta' : 'Editar pregunta' }}</h6>
+      <button type="button" class="btn-close" aria-label="Cerrar" (click)="editando.set(null)"></button>
+    </div>
+    <form [formGroup]="formPregunta" (ngSubmit)="guardarPregunta()" class="cuerpo-modal">
+      <div class="mb-2">
+        <label for="p-pregunta" class="form-label small fw-semibold">Pregunta</label>
+        <input class="form-control form-control-sm" id="p-pregunta" formControlName="pregunta"
+          [class.is-invalid]="formPregunta.controls.pregunta.invalid && formPregunta.controls.pregunta.touched" />
+      </div>
+      <div class="mb-2">
+        <label for="p-respuesta" class="form-label small fw-semibold">Respuesta</label>
+        <textarea class="form-control form-control-sm" rows="5" id="p-respuesta" formControlName="respuesta"
+          [class.is-invalid]="formPregunta.controls.respuesta.invalid && formPregunta.controls.respuesta.touched"></textarea>
+      </div>
+      <div class="mb-2">
+        <label for="p-posicion" class="form-label small fw-semibold">Orden</label>
+        <input type="number" class="form-control form-control-sm" id="p-posicion" formControlName="posicion"
+          [class.is-invalid]="formPregunta.controls.posicion.invalid && formPregunta.controls.posicion.touched" />
+        <div class="form-text">Menor número, más arriba.</div>
+      </div>
+      <div class="form-check form-switch mb-3">
+        <input class="form-check-input" type="checkbox" id="p-publicada" formControlName="publicada" />
+        <label class="form-check-label small" for="p-publicada">Publicada</label>
+      </div>
+      <div class="d-flex justify-content-end gap-2">
+        <button type="button" class="btn btn-sm btn-secondary" (click)="editando.set(null)">Cancelar</button>
+        <button type="submit" class="btn btn-sm btn-success">Guardar</button>
+      </div>
+    </form>
+  </div>
+}

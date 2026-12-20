@@ -1,202 +1,110 @@
-<footer class="py-5 mt-auto pie-principal">
-  <div class="container gap-5">
-    <!-- ESTRUCTURA ESCRITORIO -->
-    <div class="row d-none d-xl-flex">
-      <div class="col-xl-3">
-        <a routerLink="/">
-          <img src="/Img/logoSZ-blanco.png" alt="Logo" height="48px" />
-        </a>
-        <div>
-          <h5 class="fw-bold pt-2" style="font-size: 17px; color: white;">Contáctanos</h5>
-          <div class="d-flex flex-column gap-2">
-            <a href="https://www.whatsapp.com/?lang=es" style="font-size: 13px; color: white;" target="_blank">
-              <svg class="icono-marca" role="img" aria-label="WhatsApp" viewBox="0 0 448 512" fill="currentColor" aria-hidden="false"><path d="M380.9 97.1c-41.9-42-97.7-65.1-157-65.1-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480 117.7 449.1c32.4 17.7 68.9 27 106.1 27l.1 0c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3 18.6-68.1-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1s56.2 81.2 56.1 130.5c0 101.8-84.9 184.6-186.6 184.6zM325.1 300.5c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8s-14.3 18-17.6 21.8c-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7 .9-6.9-.5-9.7s-12.5-30.1-17.1-41.2c-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2s-9.7 1.4-14.8 6.9c-5.1 5.6-19.4 19-19.4 46.3s19.9 53.7 22.6 57.4c2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4s4.6-24.1 3.2-26.4c-1.3-2.5-5-3.9-10.5-6.6z"/></svg> Atención por WhatsApp
+<footer class="pie">
+  <div class="container pie__columnas">
+    <section class="pie__contacto">
+      <a routerLink="/"><img src="/Img/logoSZ-blanco.png" [alt]="tienda()?.nombre ?? 'SmartZone'" height="48" /></a>
+      @if (contactos().length) {
+        <h2>Contáctanos</h2>
+      }
+      <ul>
+        @for (c of contactos(); track c.tipo) {
+          <li>
+            <a [href]="c.enlace" [attr.target]="c.tipo === 'whatsapp' ? '_blank' : null" rel="noopener">
+              @switch (c.tipo) {
+                @case ('whatsapp') { <app-icono-red red="whatsapp" /> }
+                @case ('telefono') { <i class="fa-solid fa-phone" aria-hidden="true"></i> }
+                @case ('correo') { <i class="fa-solid fa-envelope" aria-hidden="true"></i> }
+              }
+              {{ c.texto }}
             </a>
-            <span style="font-size: 13px; color: white;"><i class="fa-solid fa-phone"></i> +51 905 187 817</span>
-            <span style="font-size: 13px; color: white;"><i class="fa-solid fa-calendar"></i> Lun - Sab 9:00 am a 6:00 pm</span>
-            <span style="font-size: 13px; color: white;"><i class="fa-solid fa-envelope"></i> servicioalcliente&#64;gmail.com</span>
-            <img src="/Img/libroReclamaciones.webp" alt="Libro de reclamaciones" height="65px" width="110px" style="border-radius: 8px;" />
-          </div>
-        </div>
-      </div>
-      <div class="col-xl-2">
-        <h5 class="fw-bold" style="font-size: 17px; color: white;">Sobre nosotros</h5>
-        <div class="d-flex flex-column gap-2">
-          <a routerLink="/somos" style="font-size: 13px; color: white;">¿Quiénes somos?</a>
-          <a routerLink="/canales" style="font-size: 13px; color: white;">Canales de Atención</a>
-          <a routerLink="/metodos-pago" style="font-size: 13px; color: white;">Metodos de Pago</a>
+          </li>
+        }
+        @if (tienda()?.horario; as horario) {
+          <li><i class="fa-solid fa-clock" aria-hidden="true"></i> {{ horario }}</li>
+        }
+      </ul>
+      @if (reclamos(); as enlace) {
+        <a class="pie__reclamos" [href]="enlace">
+          <img src="/Img/libroReclamaciones.webp" alt="Libro de reclamaciones" width="110" height="65" loading="lazy" />
+        </a>
+      }
+    </section>
 
-          <!--
-            Esta no es una más de la lista: es la única puerta de entrada para
-            quien quiere vender. Se le da el peso de un título de sección del
-            pie, el mismo de «Sobre nosotros», para que no se lea igual que
-            «Métodos de pago».
-          -->
-          <a routerLink="/vender" class="enlace-destacado">Trabaja con nosotros</a>
-        </div>
-      </div>
-      <div class="col-xl-2">
-        <h5 style="font-size: 17px; color: white;">Marcas populares</h5>
-        <div class="d-flex flex-column gap-2">
-          <a href="" style="font-size: 13px; color: white;">Asus</a>
-          <a href="" style="font-size: 13px; color: white;">Acer</a>
-          <a href="" style="font-size: 13px; color: white;">MSI</a>
-          <a href="" style="font-size: 13px; color: white;">HP</a>
-          <a href="" style="font-size: 13px; color: white;">JBL</a>
-          <a href="" style="font-size: 13px; color: white;">Xiaomi</a>
-        </div>
-      </div>
-      <div class="col-xl-3">
-        <h5 style="font-size: 17px; color: white;">Nuestras categorías</h5>
-        <div class="pie-categorias">
+    <section>
+      <h2>Sobre nosotros</h2>
+      <ul>
+        <li><a routerLink="/somos">¿Quiénes somos?</a></li>
+        <li><a routerLink="/canales">Canales de atención</a></li>
+        <li><a routerLink="/metodos-pago">Métodos de pago</a></li>
+        <li><a routerLink="/tiendas">Tiendas afiliadas</a></li>
+        <!-- La única puerta de entrada para quien quiere vender: por eso pesa más que el resto. -->
+        <li><a routerLink="/vender" class="pie__destacado">Trabaja con nosotros</a></li>
+      </ul>
+    </section>
+
+    @if (categoriasPie().length) {
+      <section class="pie__categorias">
+        <h2>Nuestras categorías</h2>
+        <ul>
           @for (c of categoriasPie(); track c.id) {
-            <a [routerLink]="['/categoria', c.slug]" style="font-size: 13px; color: white;">{{ c.name }}</a>
+            <li>
+              <a [routerLink]="['/categoria', c.slug]">
+                <span class="pie__nombre">{{ c.name }}</span>
+                <span class="pie__conteo" [attr.aria-label]="c.totalProductos + ' productos'">{{ c.totalProductos }}</span>
+              </a>
+            </li>
           }
-        </div>
-      </div>
-      <div class="col-xl-2">
-        <h5 style="font-size: 17px; color: white;">Aprende con nosotros</h5>
-        <div class="d-flex flex-column gap-2">
+        </ul>
+      </section>
+    }
+
+    @if (marcas().length) {
+      <section class="pie__marcas">
+        <h2>Marcas</h2>
+        <ul>
+          @for (m of marcas(); track m.id) {
+            <li>
+              <a routerLink="/buscar" [queryParams]="{ marca: m.id }">
+                <span class="pie__nombre">{{ m.name }}</span>
+                <span class="pie__conteo" [attr.aria-label]="m.totalProductos + ' productos'">{{ m.totalProductos }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (guias().length) {
+      <section>
+        <h2>Aprende con nosotros</h2>
+        <ul>
           @for (guia of guias(); track guia.id) {
-            <a [routerLink]="['/guias', guia.slug]" style="font-size: 13px; color: white;">{{ guia.titulo }}</a>
+            <li><a [routerLink]="['/guias', guia.slug]">{{ guia.titulo }}</a></li>
           }
-          @if (guias().length) {
-            <a routerLink="/guias" class="ver-todas-guias">Ver todas las guías</a>
-          }
-        </div>
-      </div>
-    </div>
-
-    <!-- ESTRUCTURA MÓVIL -->
-    <div class="d-block d-xl-none">
-      <div class="accordion accordion-flush" id="footerAccordion" style="--bs-accordion-bg: #363636;">
-        <div class="accordion-item">
-          <h2 class="accordion-header">
-            <button class="accordion-button collapsed fw-bold text-white" type="button" data-bs-toggle="collapse"
-              data-bs-target="#collapseContacto" aria-expanded="false" aria-controls="collapseContacto"
-              style="font-size: 17px; background-color: #363636;">
-              Contáctanos
-            </button>
-          </h2>
-          <div id="collapseContacto" class="accordion-collapse collapse" data-bs-parent="#footerAccordion">
-            <div class="accordion-body d-flex flex-column gap-2" style="padding-top: 5px;">
-              <img src="/Img/logoSZ-blanco.png" alt="Logo" height="48px" class="mb-2" style="width: fit-content;" />
-              <a href="" style="font-size: 13px; color: white;"><svg class="icono-marca" role="img" aria-label="WhatsApp" viewBox="0 0 448 512" fill="currentColor" aria-hidden="false"><path d="M380.9 97.1c-41.9-42-97.7-65.1-157-65.1-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480 117.7 449.1c32.4 17.7 68.9 27 106.1 27l.1 0c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3 18.6-68.1-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1s56.2 81.2 56.1 130.5c0 101.8-84.9 184.6-186.6 184.6zM325.1 300.5c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8s-14.3 18-17.6 21.8c-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7 .9-6.9-.5-9.7s-12.5-30.1-17.1-41.2c-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2s-9.7 1.4-14.8 6.9c-5.1 5.6-19.4 19-19.4 46.3s19.9 53.7 22.6 57.4c2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4s4.6-24.1 3.2-26.4c-1.3-2.5-5-3.9-10.5-6.6z"/></svg> Atención por WhatsApp</a>
-              <span style="font-size: 13px; color: white;"><i class="fa-solid fa-phone"></i> +51 905 187 817</span>
-              <span style="font-size: 13px; color: white;"><i class="fa-solid fa-calendar"></i> Lun - Sab 9:00 am a 6:00 pm</span>
-              <span style="font-size: 13px; color: white;"><i class="fa-solid fa-envelope"></i> servicioalcliente&#64;gmail.com</span>
-              <img src="/Img/libroReclamaciones.webp" alt="Libro de reclamaciones" height="65px" width="110px" style="border-radius: 8px;" />
-            </div>
-          </div>
-        </div>
-
-        <div class="accordion-item">
-          <h2 class="accordion-header">
-            <button class="accordion-button collapsed fw-bold text-white" type="button" data-bs-toggle="collapse"
-              data-bs-target="#collapseSobreNosotros" aria-expanded="false" aria-controls="collapseSobreNosotros"
-              style="font-size: 17px; background-color: #363636;">
-              Sobre nosotros
-            </button>
-          </h2>
-          <div id="collapseSobreNosotros" class="accordion-collapse collapse" data-bs-parent="#footerAccordion">
-            <div class="accordion-body d-flex flex-column gap-2" style="padding-top: 5px;">
-              <a routerLink="/somos" style="font-size: 13px; color: white;">¿Quiénes somos?</a>
-              <a routerLink="/canales" style="font-size: 13px; color: white;">Canales de Atención</a>
-              <a routerLink="/metodos-pago" style="font-size: 13px; color: white;">Metodos de Pago</a>
-              <a routerLink="/vender" class="enlace-destacado">Trabaja con nosotros</a>
-            </div>
-          </div>
-        </div>
-
-        <div class="accordion-item">
-          <h2 class="accordion-header">
-            <button class="accordion-button collapsed fw-bold text-white" type="button" data-bs-toggle="collapse"
-              data-bs-target="#collapseMarcas" aria-expanded="false" aria-controls="collapseMarcas"
-              style="font-size: 17px; background-color: #363636;">
-              Marcas populares
-            </button>
-          </h2>
-          <div id="collapseMarcas" class="accordion-collapse collapse" data-bs-parent="#footerAccordion">
-            <div class="accordion-body d-flex flex-column gap-2" style="padding-top: 5px;">
-              <a href="" style="font-size: 13px; color: white;">Asus</a>
-              <a href="" style="font-size: 13px; color: white;">Acer</a>
-              <a href="" style="font-size: 13px; color: white;">MSI</a>
-              <a href="" style="font-size: 13px; color: white;">HP</a>
-              <a href="" style="font-size: 13px; color: white;">JBL</a>
-              <a href="" style="font-size: 13px; color: white;">Xiaomi</a>
-            </div>
-          </div>
-        </div>
-
-        <div class="accordion-item">
-          <h2 class="accordion-header">
-            <button class="accordion-button collapsed fw-bold text-white" type="button" data-bs-toggle="collapse"
-              data-bs-target="#collapseCategorias" aria-expanded="false" aria-controls="collapseCategorias"
-              style="font-size: 17px; background-color: #363636;">
-              Nuestras categorias
-            </button>
-          </h2>
-          <div id="collapseCategorias" class="accordion-collapse collapse" data-bs-parent="#footerAccordion">
-            <div class="accordion-body d-flex flex-column gap-2" style="padding-top: 5px;">
-              @for (c of categoriasPie(); track c.id) {
-                <a [routerLink]="['/categoria', c.slug]" style="font-size: 13px; color: white;">{{ c.name }}</a>
-              }
-            </div>
-          </div>
-        </div>
-
-        <div class="accordion-item">
-          <h2 class="accordion-header">
-            <button class="accordion-button collapsed fw-bold text-white" type="button" data-bs-toggle="collapse"
-              data-bs-target="#collapseAprende" aria-expanded="false" aria-controls="collapseAprende"
-              style="font-size: 17px; background-color: #363636;">
-              Aprende con nosotros
-            </button>
-          </h2>
-          <div id="collapseAprende" class="accordion-collapse collapse" data-bs-parent="#footerAccordion">
-            <div class="accordion-body d-flex flex-column gap-2" style="padding-top: 5px;">
-              @for (guia of guias(); track guia.id) {
-                <a [routerLink]="['/guias', guia.slug]" style="font-size: 13px; color: white;">{{ guia.titulo }}</a>
-              }
-              @if (guias().length) {
-                <a routerLink="/guias" class="ver-todas-guias">Ver todas las guías</a>
-              }
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+          <li><a routerLink="/guias">Ver todas las guías</a></li>
+        </ul>
+      </section>
+    }
   </div>
-</footer>
-<footer class="pie-inferior">
-  <div class="container">
-    <div class="row py-2">
-      <div class="col-12 col-md-3 d-flex flex-row gap-2 align-items-center justify-content-center justify-content-md-start">
-        <a class="p-2 d-flex align-items-center justify-content-center enlace-social enlace-social--facebook" href="https://www.facebook.com/" target="_blank"><svg class="icono-marca" role="img" aria-label="Facebook" viewBox="0 0 320 512" style="font-size: 16px" fill="currentColor" aria-hidden="false"><path d="M80 299.3l0 212.7 116 0 0-212.7 86.5 0 18-97.8-104.5 0 0-34.6c0-51.7 20.3-71.5 72.7-71.5 16.3 0 29.4 .4 37 1.2l0-88.7C291.4 4 256.4 0 236.2 0 129.3 0 80 50.5 80 159.4l0 42.1-66 0 0 97.8 66 0z"/></svg></a>
-        <a class="p-2 d-flex align-items-center justify-content-center enlace-social enlace-social--instagram" href="https://www.instagram.com/" target="_blank"><svg class="icono-marca" role="img" aria-label="Instagram" viewBox="0 0 448 512" style="font-size: 16px" fill="currentColor" aria-hidden="false"><path d="M224.3 141a115 115 0 1 0 -.6 230 115 115 0 1 0 .6-230zm-.6 40.4a74.6 74.6 0 1 1 .6 149.2 74.6 74.6 0 1 1 -.6-149.2zm93.4-45.1a26.8 26.8 0 1 1 53.6 0 26.8 26.8 0 1 1 -53.6 0zm129.7 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM399 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/></svg></a>
-        <a class="p-2 d-flex align-items-center justify-content-center enlace-social enlace-social--youtube" href="https://www.youtube.com/" target="_blank"><svg class="icono-marca" role="img" aria-label="YouTube" viewBox="0 0 576 512" style="font-size: 16px" fill="currentColor" aria-hidden="false"><path d="M549.7 124.1C543.5 100.4 524.9 81.8 501.4 75.5 458.9 64 288.1 64 288.1 64S117.3 64 74.7 75.5C51.2 81.8 32.7 100.4 26.4 124.1 15 167 15 256.4 15 256.4s0 89.4 11.4 132.3c6.3 23.6 24.8 41.5 48.3 47.8 42.6 11.5 213.4 11.5 213.4 11.5s170.8 0 213.4-11.5c23.5-6.3 42-24.2 48.3-47.8 11.4-42.9 11.4-132.3 11.4-132.3s0-89.4-11.4-132.3zM232.2 337.6l0-162.4 142.7 81.2-142.7 81.2z"/></svg></a>
-        <a class="p-2 d-flex align-items-center justify-content-center enlace-social enlace-social--x" href="http://x.com/" target="_blank"><svg class="icono-marca" role="img" aria-label="X" viewBox="0 0 448 512" style="font-size: 16px" fill="currentColor" aria-hidden="false"><path d="M357.2 48L427.8 48 273.6 224.2 455 464 313 464 201.7 318.6 74.5 464 3.8 464 168.7 275.5-5.2 48 140.4 48 240.9 180.9 357.2 48zM332.4 421.8l39.1 0-252.4-333.8-42 0 255.3 333.8z"/></svg></a>
-      </div>
-      <div class="col-12 col-md-9">
-        <div class="d-flex flex-column flex-md-row p-2 my-2 justify-content-center align-items-center" style="background-color: #3E3E3E; border-radius: 5px;">
-          <h6 class="m-0" style="color: #8C8C8C; font-size: 13px; white-space: nowrap;">Métodos de pago: </h6>
-          <div class="px-2 d-flex flex-wrap justify-content-center">
-            <img class="icon-footer" src="/Img/mastercard-icon.svg" alt="Mastercard" height="25px" width="40px" />
-            <img class="icon-footer" src="/Img/visa-icon.svg" alt="Visa" height="25px" width="40px" />
-            <img class="icon-footer" src="/Img/yape-icon.svg" alt="Yape" height="25px" width="40px" />
-            <img class="icon-footer" src="/Img/plin-icon.svg" alt="Plin" height="25px" width="40px" />
-            <img class="icon-footer" src="/Img/pefectivo-icon.svg" alt="PagoEfectivo" height="25px" width="40px" />
-            <img class="icon-footer" src="/Img/paypal-icon.svg" alt="Paypal" height="25px" width="40px" />
-          </div>
-          <h6 class="m-0" style="color: #8C8C8C; font-size: 13px; white-space: nowrap;">Realiza tus compras de manera segura: </h6>
-          <div class="px-2">
-            <img class="icon-footer" src="/Img/pivprotegida-icon.svg" alt="PrivacidadProtegida" width="60px" />
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="text-center py-3 border-top border-secondary" style="color: #FFFFFF;">
-      &copy; {{ anio }} SmartZone. Todos los derechos reservados
+
+  <div class="pie__inferior">
+    <div class="container pie__franja">
+      @if (metodosPago().length) {
+        <ul class="pie__pagos" aria-label="Métodos de pago">
+          @for (m of metodosPago(); track m.id) {
+            <li><i [class]="iconoMetodoPago(m)" aria-hidden="true"></i> {{ m.name }}</li>
+          }
+        </ul>
+      }
+      @if (redes().length) {
+        <ul class="pie__redes" aria-label="Redes sociales">
+          @for (r of redes(); track r.red) {
+            <li>
+              <a [href]="r.url" target="_blank" rel="noopener" [attr.aria-label]="r.etiqueta"><app-icono-red [red]="r.red" /></a>
+            </li>
+          }
+        </ul>
+      }
+      <p>&copy; {{ anio }} {{ tienda()?.nombre ?? 'SmartZone' }}. Todos los derechos reservados</p>
     </div>
   </div>
 </footer>

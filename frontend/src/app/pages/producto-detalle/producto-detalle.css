@@ -3,7 +3,7 @@
   top: 84px;
   right: 20px;
   z-index: 1080;
-  background: #28aa00;
+  background: var(--sz-verde);
   color: #fff;
   padding: 0.7rem 1.1rem;
   border-radius: 8px;
@@ -13,9 +13,10 @@
 /* ── Valoraciones ─────────────────────────────────────── */
 
 .tarjeta-valoracion {
-  background: #f8faf9;
-  border: 1px solid #eef0f2;
-  border-radius: 12px;
+  background: var(--sz-relieve-fondo);
+  border: 1px solid rgb(255 255 255 / 0.85);
+  border-radius: var(--sz-radio-bloque);
+  box-shadow: var(--sz-relieve);
 }
 
 .estrella {
@@ -71,14 +72,15 @@
   display: block;
   width: var(--tamano-miniatura);
   padding: 5px;
-  background: #fff;
-  border: 2px solid #eef0f2;
-  border-radius: 12px;
+  background: var(--sz-relieve-fondo);
+  border: 2px solid transparent;
+  border-radius: 10px;
   cursor: pointer;
   transition:
     border-color 0.2s ease,
     box-shadow 0.2s ease,
     transform 0.2s ease;
+  box-shadow: var(--sz-relieve-corto);
 }
 
 .miniatura:hover {
@@ -87,7 +89,7 @@
 }
 
 .miniatura.activa {
-  border-color: #06b56c;
+  border-color: var(--sz-verde);
   box-shadow: 0 0 0 3px rgba(6, 181, 108, 0.18);
 }
 
@@ -97,7 +99,7 @@
   height: calc(var(--tamano-miniatura) - 14px);
   object-fit: contain;
   border-radius: 8px;
-  background: #f5f7f9;
+  background: transparent;
 }
 
 .imagen-principal {
@@ -108,9 +110,11 @@
   justify-content: center;
   min-height: 480px;
   padding: 2rem;
-  border: 1px solid #eceff0;
-  border-radius: 16px;
+  border: none;
+  border-radius: var(--sz-radio-bloque);
   overflow: hidden;
+  background: rgb(232 233 231 / 0.75);
+  box-shadow: var(--sz-hundido);
 }
 
 .imagen-principal img {
@@ -119,6 +123,12 @@
   object-fit: contain;
   filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.14));
   transition: transform 0.25s ease;
+}
+
+/* El marcador «Sin foto» trae fondo propio: se funde con el hueco. */
+.imagen-principal img.sin-foto {
+  filter: brightness(1.06);
+  mix-blend-mode: multiply;
 }
 
 .imagen-principal img:hover {
@@ -136,10 +146,10 @@
   justify-content: center;
   border: none;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.85);
+  background: var(--sz-relieve-fondo);
   color: #2c3e50;
   font-size: 0.9rem;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+  box-shadow: var(--sz-relieve-corto);
   cursor: pointer;
   transition:
     background 0.2s ease,
@@ -150,7 +160,7 @@
 }
 
 .gallery-arrow:hover {
-  background: #06b56c;
+  background: var(--sz-verde);
   color: #fff;
   transform: translateY(-50%) scale(1.06);
 }
@@ -199,7 +209,7 @@
 .punto.activo {
   width: 22px;
   border-radius: 999px;
-  background: #06b56c;
+  background: var(--sz-verde);
 }
 
 @media (min-width: 576px) and (max-width: 991.98px) {
@@ -268,9 +278,10 @@
 /* Resumen de reseñas con IA: se distingue de las reseñas, no se hace pasar por una. */
 .resumen-resenas {
   padding: 1rem 1.1rem;
-  border: 1px solid #cdeedd;
-  border-radius: 0.75rem;
-  background: #f1fbf6;
+  border: none;
+  border-radius: 10px;
+  background: rgb(232 233 231 / 0.75);
+  box-shadow: var(--sz-hundido);
 }
 
 .resumen-resenas__titulo {
@@ -280,11 +291,11 @@
   gap: 0.4rem;
   margin-bottom: 0.4rem;
   font-weight: 700;
-  color: #16251c;
+  color: var(--sz-tinta);
 }
 
 .resumen-resenas__titulo .fa-wand-magic-sparkles {
-  color: #06b56c;
+  color: var(--sz-verde);
 }
 
 .resumen-resenas__nota {
@@ -295,16 +306,19 @@
 
 /* ── La ficha como tarjeta, sin estilos en linea ── */
 .ficha-producto {
-  background: #fff;
+  background: var(--sz-panel);
   padding: 1.25rem 1.5rem 1.75rem;
-  border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(16, 32, 24, 0.08);
+  border-radius: var(--sz-radio-bloque);
+  box-shadow: var(--sz-vidrio-sombra);
+  border: 1px solid var(--sz-vidrio-borde);
+  -webkit-backdrop-filter: var(--sz-vidrio-filtro);
+  backdrop-filter: var(--sz-vidrio-filtro);
 }
 
 .ficha-producto__nombre {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #16251c;
+  color: var(--sz-tinta);
   margin: 0.25rem 0 1rem;
 }
 
@@ -316,8 +330,8 @@
 .ficha-producto__bloque {
   font-size: 1.05rem;
   font-weight: 700;
-  color: #16251c;
-  border-bottom: 1px solid #e3e8e5;
+  color: var(--sz-tinta);
+  border-bottom: 1px solid rgb(24 27 25 / 0.25);
   padding-bottom: 0.6rem;
   margin: 1.75rem 0 1rem;
 }
@@ -348,11 +362,11 @@
   max-height: none;
   max-width: none;
   overflow: visible;
-  border: 1px solid #e3e8e5;
+  border: none;
   border-radius: 10px;
-  box-shadow: none;
-  padding: 0.85rem 1rem;
-  background: #fbfcfc;
+  box-shadow: var(--sz-hundido);
+  padding: 1.1rem 1.25rem;
+  background: rgb(232 233 231 / 0.75);
 }
 
 .spec-box li {
@@ -366,18 +380,20 @@
 
 /* ── Caja de compra ── */
 .caja-compra {
-  border: 1px solid #e3e8e5;
-  border-radius: 12px;
-  padding: 1.1rem 1.25rem;
-  background: #fbfcfc;
+  border: 1px solid rgb(255 255 255 / 0.85);
+  border-radius: var(--sz-radio-bloque);
+  padding: 1.4rem 1.5rem;
+  background: var(--sz-relieve-fondo);
+  box-shadow: var(--sz-relieve);
 }
 
 .caja-compra__precio {
   font-size: 2rem;
   font-weight: 700;
-  color: #06b56c;
+  color: var(--sz-verde-oscuro);
   margin: 0;
   line-height: 1.1;
+  letter-spacing: -0.03em;
 }
 
 .caja-compra__antes {
@@ -395,6 +411,16 @@
 
 .caja-compra__stock--agotado {
   color: #c0392b;
+}
+
+.caja-compra__vendedor {
+  margin: -0.5rem 0 1rem;
+  font-size: 0.9rem;
+}
+
+.caja-compra__vendedor a {
+  color: var(--sz-verde);
+  font-weight: 600;
 }
 
 .caja-compra__acciones {
@@ -444,10 +470,9 @@
   margin: 0;
 }
 
-.metodos-pago img {
-  height: 30px;
-  width: auto;
-  object-fit: contain;
+.metodos-pago i {
+  margin-right: 0.35rem;
+  color: var(--sz-verde-oscuro);
 }
 
 @media (max-width: 575.98px) {

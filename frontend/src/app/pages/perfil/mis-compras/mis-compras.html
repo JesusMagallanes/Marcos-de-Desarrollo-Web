@@ -42,11 +42,19 @@
 
           @if (expandido() === c.pedido.id) {
             <div class="detalle-pedido">
-              @if (pagaAlRecibir(c.pedido)) {
-                <div class="alert alert-warning py-2 small mb-3">
-                  <i class="fa-solid fa-hand-holding-dollar me-1"></i>
-                  Pagas <strong>{{ c.pedido.total | currency: 'PEN' : 'S/ ' }}</strong> en efectivo
-                  al recibir el pedido. Todavía no se te ha cobrado nada.
+              @if (c.porPagar.length) {
+                <div class="alert alert-warning py-2 small mb-3 por-pagar">
+                  <i class="fa-solid fa-hand-holding-dollar me-1" aria-hidden="true"></i>
+                  @if (c.paquetes.length === 1) {
+                    Pagas <strong>{{ c.porPagar[0].importe | currency: 'PEN' : 'S/ ' }}</strong> en
+                    efectivo al recibir el pedido.
+                  } @else {
+                    Pagas en efectivo al recibir cada paquete:
+                    @for (p of c.porPagar; track p.tienda; let ultimo = $last) {
+                      {{ p.tienda }} <strong>{{ p.importe | currency: 'PEN' : 'S/ ' }}</strong
+                      >{{ ultimo ? '.' : ',' }}
+                    }
+                  }
                 </div>
               }
 
@@ -72,8 +80,33 @@
                       <th scope="col" class="text-end">Importe</th>
                     </tr>
                   </thead>
-                  <tbody>
-                    @for (d of c.pedido.detalles; track d.productoId) {
+                  @for (p of c.paquetes; track p.parte.id) {
+                  <tbody class="paquete">
+                    <tr>
+                      <th scope="rowgroup" colspan="5" class="paquete__cabecera">
+                        Envía {{ p.parte.tienda }}
+                        @if (p.envio; as e) {
+                          <span class="badge ms-1" [class]="claseEstadoEnvio(e.estadoEnvio)">
+                            {{ etiquetaEstadoEnvio(e.estadoEnvio) }}
+                          </span>
+                          <span class="paquete__fecha">
+                            @if (e.estadoEnvio === 'CANCELADO') {
+                              @if (e.contraEntrega) {
+                                No llegará y no tienes que pagarlo.
+                              } @else {
+                                No llegará. SmartZone te devuelve
+                                {{ p.parte.subtotal + p.parte.costoEnvio | currency: 'PEN' : 'S/ ' }}.
+                              }
+                            } @else if (e.fechaEnvioEntregado) {
+                              El {{ e.fechaEnvioEntregado | date: 'dd/MM/yyyy HH:mm' }}
+                            } @else if (e.fechaEnvioProgramado) {
+                              Salió el {{ e.fechaEnvioProgramado | date: 'dd/MM/yyyy HH:mm' }}
+                            }
+                          </span>
+                        }
+                      </th>
+                    </tr>
+                    @for (d of p.articulos; track d.productoId) {
                       <tr>
                         <td class="col-imagen">
                           <img [src]="d.imagen || '/Img/img.png'" [alt]="d.productoNombre" />
@@ -93,6 +126,7 @@
                       </tr>
                     }
                   </tbody>
+                  }
                   <tfoot>
                     <!--
                       El desglose va en el pie de la tabla y no en un bloque
@@ -133,14 +167,9 @@
                 comprado pero no a dónde iba ni a nombre de quién, que es justo
                 lo que se quiere comprobar al mandar algo a otra persona.
               -->
-              @if (c.envio; as e) {
+              @if (c.destino; as e) {
                 <section class="bloque-entrega">
-                  <div class="d-flex align-items-center gap-2 mb-2">
-                    <h6 class="mb-0">Entrega</h6>
-                    <span class="badge" [class]="claseEstadoEnvio(e.estadoEnvio)">
-                      {{ etiquetaEstadoEnvio(e.estadoEnvio) }}
-                    </span>
-                  </div>
+                  <h6 class="mb-2">Entrega</h6>
 
                   <dl class="datos-entrega mb-0">
                     <dt>Recibe</dt>
@@ -157,16 +186,6 @@
                     @if (e.referencia) {
                       <dt>Referencia</dt>
                       <dd>{{ e.referencia }}</dd>
-                    }
-
-                    @if (e.fechaEnvioProgramado) {
-                      <dt>Salió</dt>
-                      <dd>{{ e.fechaEnvioProgramado | date: 'dd/MM/yyyy HH:mm' }}</dd>
-                    }
-
-                    @if (e.fechaEnvioEntregado) {
-                      <dt>Entregado</dt>
-                      <dd>{{ e.fechaEnvioEntregado | date: 'dd/MM/yyyy HH:mm' }}</dd>
                     }
                   </dl>
                 </section>

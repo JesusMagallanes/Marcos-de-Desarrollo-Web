@@ -5,5 +5,8 @@ export * from './inventario.service';
 export * from './chatbot.service';
 export * from './valoracion.service';
 export * from './guia.service';
+export * from './tienda.service';
+export * from './tienda-afiliada.service';
+export * from './pregunta.service';
 export * from './ia.service';
 export * from './comparacion.service';

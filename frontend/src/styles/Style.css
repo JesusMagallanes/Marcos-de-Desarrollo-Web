@@ -157,7 +157,7 @@ a {
 }
 
 .btn-primary {
-  background-color: #06b56c;
+  background-color: var(--sz-verde);
   border: none;
 }
 
@@ -170,7 +170,7 @@ a {
 }
 
 .btn-outline-success {
-  border-color: #06b56c;
+  border-color: var(--sz-verde);
   color: green;
   backdrop-filter: blur(1.7px);
 }
@@ -315,7 +315,7 @@ a {
 
 .productostop .card:hover {
   transition: 350ms;
-  border-color: #06b56c;
+  border-color: var(--sz-verde);
   transform: scale(1.005);
   box-shadow: 0px 4px 10px #048f5532;
 }
@@ -342,12 +342,12 @@ a {
 .enviospend {
   border: 3px solid #eaebea;
   box-shadow: 0px 0px 7px rgba(0, 0, 0, 0.382);
-  border-radius: 14px;
+  border-radius: 8px;
   padding: 15px;
 }
 
 .dropdown-menu .dropdown-item:active {
-  background-color: #198754 !important;
+  background-color: var(--sz-verde) !important;
   color: white !important;
 }
 
@@ -422,7 +422,7 @@ a {
 }
 
 .btn-categorias:hover {
-  background-color: #06b56c;
+  background-color: var(--sz-verde);
   color: white;
   transition: 350ms;
 }
@@ -435,7 +435,7 @@ a {
 }
 
 .btns-ayuda:hover {
-  border-left: 0.2rem solid #06b56c;
+  border-left: 0.2rem solid var(--sz-verde);
   background-color: #EEEEEE;
   transition: 1ms;
 }

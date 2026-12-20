@@ -29,6 +29,16 @@ export const routes: Routes = [
     title: 'Producto — SmartZone',
   },
   {
+    path: 'tiendas',
+    loadComponent: () => import('./pages/tiendas/tiendas').then((m) => m.Tiendas),
+    title: 'Tiendas — SmartZone',
+  },
+  {
+    path: 'tienda/:slug',
+    loadComponent: () => import('./pages/tiendas/tienda-pagina').then((m) => m.TiendaPagina),
+    title: 'Tienda — SmartZone',
+  },
+  {
     path: 'buscar',
     loadComponent: () => import('./pages/buscar/buscar').then((m) => m.Buscar),
     title: 'Búsqueda — SmartZone',
@@ -100,6 +110,19 @@ export const routes: Routes = [
       import('./pages/vender/mis-productos/mis-productos').then((m) => m.MisProductos),
     title: 'Mis productos',
   },
+  {
+    path: 'vender/mis-ventas',
+    canActivate: [permisoGuard('PRODUCTOS_PROPIOS')],
+    loadComponent: () => import('./pages/vender/mis-ventas/mis-ventas').then((m) => m.MisVentas),
+    title: 'Mis ventas',
+  },
+  {
+    path: 'vender/mi-tienda',
+    canActivate: [permisoGuard('PRODUCTOS_PROPIOS')],
+    loadComponent: () =>
+      import('./pages/vender/mi-tienda/mi-tienda').then((m) => m.PaginaMiTienda),
+    title: 'Mi tienda',
+  },
 
   {
     path: 'admin',
@@ -154,9 +177,9 @@ export const routes: Routes = [
         title: 'Admin · Usuarios',
       },
       /*
-       * Estas dos van justo detrás de Usuarios y Productos porque es donde el
-       * administrador las busca: una concede el rol de vendedor, la otra decide
-       * qué llega a la tienda. El orden es el mismo que en `SECCIONES_ADMIN`, y
+       * Estas tres van justo detrás de Usuarios y Productos porque es donde el
+       * administrador las busca: una concede el rol de vendedor, otra
+       * supervisa su tienda y la última decide qué llega a la venta. El orden es el mismo que en `SECCIONES_ADMIN`, y
        * conviene que siga siéndolo: el menú se pinta desde allí, así que una
        * entrada de menú sin ruta aquí no da un error, da un 404.
        */
@@ -166,6 +189,13 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/admin/admin-solicitudes/admin-solicitudes').then((m) => m.AdminSolicitudes),
         title: 'Admin · Solicitudes de venta',
+      },
+      {
+        path: 'tiendas',
+        canActivate: [permisoGuard('USUARIOS_GESTIONAR')],
+        loadComponent: () =>
+          import('./pages/admin/admin-tiendas/admin-tiendas').then((m) => m.AdminTiendas),
+        title: 'Admin · Tiendas afiliadas',
       },
       {
         path: 'moderacion-productos',
@@ -211,6 +241,13 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/admin/admin-guias/admin-guias').then((m) => m.AdminGuias),
         title: 'Admin · Guías',
+      },
+      {
+        path: 'tienda',
+        canActivate: [permisoGuard('TIENDA_GESTIONAR')],
+        loadComponent: () =>
+          import('./pages/admin/admin-tienda/admin-tienda').then((m) => m.AdminTienda),
+        title: 'Admin · Datos de la tienda',
       },
     ],
   },

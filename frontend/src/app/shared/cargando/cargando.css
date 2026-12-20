@@ -32,7 +32,7 @@
 .anillo {
   position: absolute;
   inset: 0;
-  border: 2px solid #06b56c;
+  border: 2px solid var(--sz-verde);
   border-radius: 50%;
   animation: anillo 1.4s ease-out infinite;
 }
@@ -53,7 +53,7 @@
   width: 3px;
   height: 3px;
   border-radius: 50%;
-  background: #06b56c;
+  background: var(--sz-verde);
   align-self: flex-end;
   animation: brincar 1.2s infinite;
 }

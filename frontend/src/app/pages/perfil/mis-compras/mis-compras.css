@@ -6,7 +6,7 @@
 }
 
 .tarjeta-pedido.destacado {
-  border-color: #28aa00;
+  border-color: var(--sz-verde);
 }
 
 .cabecera-pedido {
@@ -16,19 +16,19 @@
   gap: 1rem;
   align-items: center;
   padding: 0.9rem 1rem;
-  background: #fff;
+  background: transparent;
   border: none;
   text-align: left;
 }
 
 .cabecera-pedido:hover {
-  background: #fafafa;
+  background: rgb(255 255 255 / 0.5);
 }
 
 .detalle-pedido {
   border-top: 1px solid #f0f0f0;
   padding: 0.75rem 1rem 1rem;
-  background: #fbfbfb;
+  background: rgb(232 233 231 / 0.6);
 }
 
 /* ── Tabla de productos ─────────────────────────────────────────── */
@@ -76,7 +76,18 @@
 }
 
 .tabla-detalle .nombre:hover {
-  color: #28aa00;
+  color: var(--sz-verde);
+}
+
+.tabla-detalle .paquete__cabecera {
+  padding: 0.85rem 0.5rem 0.4rem;
+  font-weight: 700;
+}
+
+.paquete__fecha {
+  margin-left: 0.4rem;
+  color: #6c757d;
+  font-weight: 400;
 }
 
 /* El pie son importes, no productos: se separa para que no se lea como una

@@ -19,20 +19,28 @@
     <table class="table table-hover align-middle mb-0">
       <thead>
         <tr>
-          <th style="width: 60px">Ícono</th>
+          <th style="width: 60px">Foto</th>
           <th>Nombre</th>
-          <th>Slug</th>
+          <th>Dentro de</th>
           <th>Descripción</th>
+          <th class="text-end">Productos</th>
           <th class="text-end" style="width: 120px">Acciones</th>
         </tr>
       </thead>
       <tbody>
         @for (c of categorias(); track c.id) {
           <tr>
-            <td><i class="fa-solid" [class]="iconoCategoria(c)"></i></td>
+            <td>
+              @if (c.imagenUrl) {
+                <img [src]="c.imagenUrl" alt="" class="miniatura" loading="lazy" />
+              } @else {
+                <i [class]="iconoCategoria(c)"></i>
+              }
+            </td>
             <td class="fw-semibold">{{ c.name }}</td>
-            <td><code class="small">{{ c.slug }}</code></td>
+            <td class="small text-muted">{{ nombreDe(c.padreId) }}</td>
             <td class="small text-muted text-truncate" style="max-width: 280px">{{ c.description }}</td>
+            <td class="text-end">{{ c.totalProductos }}</td>
             <td class="text-end">
               @if (confirmandoId() === c.id) {
                 <button type="button" class="btn btn-sm btn-danger me-1" (click)="eliminar(c.id)">Sí</button>
@@ -49,7 +57,7 @@
           </tr>
         } @empty {
           <tr>
-            <td colspan="5" class="text-center text-muted py-4">No hay categorías.</td>
+            <td colspan="6" class="text-center text-muted py-4">No hay categorías.</td>
           </tr>
         }
       </tbody>
@@ -90,6 +98,25 @@
           id="cat-description" formControlName="description"
           [class.is-invalid]="invalido('description')"
         ></textarea>
+      </div>
+
+      <div class="mb-2">
+        <label for="cat-padre" class="form-label small fw-semibold">Dentro de</label>
+        <select class="form-select form-select-sm" id="cat-padre" formControlName="padreId">
+          <option [ngValue]="null">Ninguna, es principal</option>
+          @for (c of posiblesPadres(); track c.id) {
+            <option [ngValue]="c.id">{{ c.name }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="mb-2">
+        <label for="cat-imagen" class="form-label small fw-semibold">Foto</label>
+        <div class="input-group input-group-sm">
+          <input class="form-control" id="cat-imagen" formControlName="imagenUrl" placeholder="Sube una foto o pega una URL https://…" />
+          <app-subir-imagen (subida)="form.controls.imagenUrl.setValue($event.url)" />
+        </div>
+        <div class="form-text">Sale en la portada y en la página de la categoría. Sin foto se usa el ícono.</div>
       </div>
 
       <div class="mb-3">

@@ -1,172 +1,146 @@
-/* El pie usa estilos inline y clases globales de src/styles/Style.css (.icon-footer, accordion). */
-
 /*
- * Iconos de marca en SVG en línea, no con FontAwesome.
- *
- * Eran cinco iconos (WhatsApp, Facebook, Instagram, YouTube y X) y solo por
- * ellos el navegador se descargaba fa-brands-400.woff2: 112 kB para dibujar
- * cinco cosas del pie. En SVG ocupan unos 2 kB dentro del HTML, ya comprimido
- * con el resto, y encima se pintan con el primer render en lugar de esperar a
- * que llegue una fuente.
- *
- * `currentColor` mantiene el comportamiento que tenían como fuente: heredan el
- * color del enlace que los contiene, así que los estilos de alrededor siguen
- * valiendo sin tocarlos.
+ * El gris del pie es el de siempre: se probó el oscuro del tema y se descartó, es
+ * parte de la identidad de la tienda.
  */
-.icono-marca {
-  display: inline-block;
-  vertical-align: -0.125em;
-  /* El tamaño va AQUÍ y no en los atributos width/height del <svg>: puesto como
-     atributo, `1em` se resuelve a 0 en Chrome y los iconos salían invisibles.
-     En CSS la unidad relativa funciona como se espera, así que cada icono mide
-     lo que el font-size de su contenedor, igual que cuando eran una fuente. */
-  width: 1em;
-  height: 1em;
-}
-
-/*
- * Enlaces a redes sociales del pie.
- *
- * En reposo se quedan en gris, para que la fila no compita con el contenido.
- * Al pasar el ratón toman el color real de cada marca, que es lo que hace que
- * se reconozcan de un vistazo.
- *
- * El icono va en `currentColor`, así que basta con cambiar `color` en el enlace
- * para que el SVG le siga; no hay que tocar el propio SVG.
- */
-.enlace-social {
-  width: 35px;
-  height: 35px;
-  border-radius: 100%;
-  background-color: #ababab;
-  color: #202020;
-  /* Solo se anima el color. El icono no se mueve de su sitio: la fila queda
-     quieta y el único cambio es el de marca. */
-  transition:
-    background-color 0.2s ease,
-    background-image 0.2s ease,
-    color 0.2s ease;
-}
-
-.enlace-social:hover,
-.enlace-social:focus-visible {
+.pie {
+  margin-top: auto;
+  background: #363636;
   color: #fff;
+  font-size: 0.875rem;
 }
 
-/* `:focus-visible` acompaña siempre a `:hover`: quien navega con teclado tiene
-   que ver lo mismo que quien usa ratón. */
-.enlace-social:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 2px;
+.pie__columnas {
+  display: grid;
+  grid-template-columns: 1.5fr 1.1fr 1.2fr 1fr 1.4fr;
+  gap: 2.5rem;
+  padding-block: 3rem;
 }
 
-.enlace-social--facebook:hover,
-.enlace-social--facebook:focus-visible {
-  background-color: #1877f2;
-}
-
-/* Instagram no tiene un color plano, sino el degradado de su identidad. */
-.enlace-social--instagram:hover,
-.enlace-social--instagram:focus-visible {
-  background-color: #d62976;
-  background-image: linear-gradient(45deg, #ffd600 0%, #ff7a00 25%, #ff0069 50%, #d300c5 75%, #7638fa 100%);
-}
-
-.enlace-social--youtube:hover,
-.enlace-social--youtube:focus-visible {
-  background-color: #ff0000;
-}
-
-/* La identidad de X es el negro. Sobre el pie (#2D2D2D) un círculo negro se
-   distingue poco, así que se invierte: fondo blanco y logotipo negro, que es
-   la otra versión oficial y aquí contrasta mucho mejor. */
-.enlace-social--x:hover,
-.enlace-social--x:focus-visible {
-  background-color: #fff;
-  color: #000;
-}
-
-/* "Ver todas las guías": enlace de cierre de la columna de ayuda. Se distingue
-   del resto con el verde de la marca porque lleva a la sección completa, no a
-   una guía concreta. */
-.ver-todas-guias {
-  font-size: 13px;
-  color: #00de80;
-  font-weight: 600;
-}
-
-.ver-todas-guias:hover,
-.ver-todas-guias:focus-visible {
-  color: #00ff95;
-  text-decoration: underline;
-}
-
-/*
- * «Trabaja con nosotros»: la única puerta de entrada para quien quiere vender,
- * ahora que no está en el menú de usuario.
- *
- * Se le da el mismo peso tipográfico que a los títulos de sección del pie
- * («Sobre nosotros», «Marcas populares»): 17 px en negrita y blanco. Con eso
- * deja de leerse como una opción más de la lista, que era el problema, sin
- * meter un recuadro de color en mitad de un pie que no tiene ninguno.
- *
- * El verde de la marca se reserva para el hover, igual que en «Ver todas las
- * guías»: señala que es un enlace, no un encabezado.
- */
-.enlace-destacado {
-  font-size: 17px;
+.pie h2 {
+  margin: 0 0 0.9rem;
+  color: #fff;
+  font-size: 1rem;
   font-weight: 700;
-  color: #fff;
-  margin-top: 0.35rem;
+}
+
+.pie ul {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pie a {
+  color: inherit;
   text-decoration: none;
-  transition: color 0.15s ease;
 }
 
-.enlace-destacado:hover,
-.enlace-destacado:focus-visible {
-  color: #00ff95;
+.pie a:hover {
   text-decoration: underline;
+  text-underline-offset: 0.25em;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .enlace-destacado {
-    transition: none;
+.pie a:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.pie__contacto h2 {
+  margin-top: 1rem;
+}
+
+.pie__contacto li i,
+.pie__contacto app-icono-red {
+  display: inline-block;
+  width: 1.25rem;
+}
+
+.pie__reclamos {
+  display: inline-block;
+  margin-top: 1.1rem;
+}
+
+.pie__reclamos img {
+  border-radius: 8px;
+}
+
+.pie__destacado {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.pie__conteo {
+  margin-left: 0.35rem;
+  color: #b4b4b4;
+  font-variant-numeric: tabular-nums;
+}
+
+.pie__inferior {
+  background: #2d2d2d;
+}
+
+.pie__franja {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  padding-block: 1.1rem;
+}
+
+.pie__franja p {
+  margin: 0;
+}
+
+.pie__pagos,
+.pie__redes {
+  grid-auto-flow: column;
+  justify-content: start;
+}
+
+.pie .pie__pagos {
+  gap: 1.25rem;
+}
+
+.pie__redes a {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: #4a4a4a;
+}
+
+.pie__redes a:hover {
+  background: #fff;
+  color: #2d2d2d;
+}
+
+@media (max-width: 1199.98px) {
+  .pie__columnas {
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 
-/* Las categorías en dos columnas: ocho enlaces en cuatro filas, a la altura
-   del resto del pie, en vez de una sola columna que lo doblaba. */
-.pie-categorias {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem 1rem;
-}
+@media (max-width: 767.98px) {
+  .pie__columnas {
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem 1.25rem;
+    padding-block: 2.25rem;
+  }
 
-.pie-categorias a {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+  .pie__contacto {
+    grid-column: 1 / -1;
+  }
 
-/*
- * Los colores del pie son los de siempre (#363636 arriba, #2D2D2D abajo): se
- * probaron los oscuros del tema y se descartaron; el pie gris es parte de la
- * identidad de la tienda. Solo se anade el verde al pasar por los enlaces.
- */
-.pie-principal {
-  background-color: #363636;
-  color: #fff;
-}
+  /* El dedo necesita más sitio que el ratón. */
+  .pie ul {
+    gap: 0.9rem;
+  }
 
-.pie-principal a[style] {
-  text-decoration: none;
-  transition: color 0.15s ease;
-}
-
-.pie-principal a[style]:hover {
-  color: #34d399 !important;
-}
-
-.pie-inferior {
-  background-color: #2d2d2d;
+  .pie__pagos {
+    grid-auto-flow: row;
+  }
 }

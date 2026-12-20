@@ -17,11 +17,11 @@
   gap: 0.4rem;
   margin-bottom: 0.5rem;
   font-weight: 700;
-  color: #16251c;
+  color: var(--sz-tinta);
 }
 
 .ia-bloque__titulo .fa-wand-magic-sparkles {
-  color: #06b56c;
+  color: var(--sz-verde);
 }
 
 .ia-respuesta {

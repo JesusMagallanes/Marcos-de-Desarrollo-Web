@@ -26,18 +26,9 @@
     </nav>
 
     <!-- BANNER DE CATEGORÍA -->
-    <header class="categoria-banner">
-      <div class="categoria-banner-icono">
-        <i [class]="iconoCategoria()"></i>
-      </div>
-      <div class="categoria-banner-texto">
-        <h1>{{ categoria()?.name }}</h1>
-        @if (categoria()?.description) {
-          <p>{{ categoria()?.description }}</p>
-        }
-        <span class="categoria-banner-contador">{{ totalElementos() }} productos</span>
-      </div>
-    </header>
+    <app-portada-vista [titulo]="categoria()?.name ?? ''" [texto]="categoria()?.description" [foto]="categoria()?.imagenUrl">
+      <span class="categoria-contador">{{ totalElementos() }} productos</span>
+    </app-portada-vista>
 
     <div class="row">
       <!-- SIDEBAR DE FILTROS (Desktop) -->
@@ -96,11 +87,11 @@
 @if (!cargandoCategoria() && !noEncontrada()) {
   <div class="offcanvas offcanvas-start offcanvas-filtros" tabindex="-1" id="offcanvasFiltros"
     aria-labelledby="offcanvasFiltrosLabel">
-    <div class="offcanvas-header" style="background-color: #198754; color: white;">
+    <div class="offcanvas-header" style="border-bottom: 1px solid var(--sz-borde)">
       <h5 class="offcanvas-title" id="offcanvasFiltrosLabel">
         <i class="fas fa-filter me-2"></i>Filtros
       </h5>
-      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
     </div>
     <div class="offcanvas-body p-0">
       <app-filtros-catalogo [facetas]="facetas()" [filtro]="filtro()"

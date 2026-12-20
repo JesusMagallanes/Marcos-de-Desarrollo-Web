@@ -14,8 +14,10 @@ import {
   ImagenSubida,
   Marca,
   MarcaService,
+  MiTienda,
   Producto,
   ProductoService,
+  TiendaAfiliadaService,
 } from '../../../core';
 
 /**
@@ -36,11 +38,14 @@ export class MisProductos implements OnInit {
   private productos = inject(ProductoService);
   private categorias = inject(CategoriaService);
   private marcas = inject(MarcaService);
+  private tiendas = inject(TiendaAfiliadaService);
 
   protected cargando = signal(true);
   protected guardando = signal(false);
   protected error = signal('');
   protected lista = signal<Producto[]>([]);
+  /** `null`: no la ha creado, y sin tienda no se publica. `undefined`: aún no se sabe. */
+  protected tienda = signal<MiTienda | null | undefined>(undefined);
   protected catalogoCategorias = signal<Categoria[]>([]);
   protected catalogoMarcas = signal<Marca[]>([]);
 
@@ -128,6 +133,10 @@ ${imagen.url}` : imagen.url);
 
   ngOnInit(): void {
     this.cargar();
+    this.tiendas.mia().subscribe({
+      next: (t) => this.tienda.set(t),
+      error: (e: ErrorApi) => this.error.set(e.mensaje),
+    });
     this.categorias.listar().subscribe({ next: (c) => this.catalogoCategorias.set(c) });
     this.marcas.listar().subscribe({ next: (m) => this.catalogoMarcas.set(m) });
   }

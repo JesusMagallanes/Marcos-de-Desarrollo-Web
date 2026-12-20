@@ -25,7 +25,7 @@
             max-width: calc(100% - 40px);
             height: 540px;
             background: var(--bg-light);
-            border-radius: 22px;
+            border-radius: var(--sz-radio-bloque);
             display: none;
             flex-direction: column;
             overflow: hidden;
@@ -132,7 +132,7 @@
             z-index: 2;
             max-width: 80%;
             padding: 12px 14px;
-            border-radius: 18px;
+            border-radius: 10px;
             font-size: 14px;
             line-height: 1.45;
             box-shadow: 0 6px 18px rgba(2, 6, 23, 0.06);
@@ -333,7 +333,7 @@
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.5px;
-            color: #06b56c;
+            color: var(--sz-verde);
         }
 
         .product-price {

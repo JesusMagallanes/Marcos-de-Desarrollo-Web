@@ -15,6 +15,15 @@ export interface Marca {
   categoriaId: number | null;
   /** Todas las categorías en las que vende. */
   categoriaIds: number[];
+  /** Cuántos productos publicados tiene. */
+  totalProductos: number;
+}
+
+/** Las que tienen algo que vender, de más a menos. */
+export function marcasConProductos(marcas: Marca[]): Marca[] {
+  return marcas
+    .filter((m) => m.totalProductos > 0)
+    .sort((a, b) => b.totalProductos - a.totalProductos || a.name.localeCompare(b.name, 'es'));
 }
 
 export interface MarcaRequest {

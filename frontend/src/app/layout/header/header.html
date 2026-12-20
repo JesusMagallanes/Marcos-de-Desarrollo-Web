@@ -141,7 +141,9 @@
                 acción del pie, no una opción de la cuenta.
               -->
               @if (auth.tienePermiso('PRODUCTOS_PROPIOS')) {
+                <li><a class="dropdown-item" routerLink="/vender/mi-tienda">Mi tienda</a></li>
                 <li><a class="dropdown-item" routerLink="/vender/mis-productos">Mis productos</a></li>
+                <li><a class="dropdown-item" routerLink="/vender/mis-ventas">Mis ventas</a></li>
               }
               @if (auth.esAdminPanel()) {
                 <li><a class="dropdown-item" routerLink="/admin">Panel {{ auth.rol() }}</a></li>
@@ -223,11 +225,11 @@
 </header>
 
 <!-- Versión móvil: franja de ubicación -->
-<a class="container-fluid px-3 align-items-center d-flex d-lg-none" style="background-color: #ececec; height: 2.5rem;" href="">
+<a class="container-fluid px-3 align-items-center d-flex d-lg-none" style="height: 2.5rem;" routerLink="/perfil/cuenta">
   <nav class="w-100 d-flex justify-content-between align-items-center" style="height: 2.5rem; font-size: 0.9rem; color: #505050;">
     <div class="d-flex align-items-center">
       <i class="fa-solid fa-location-dot"></i>
-      <span class="ms-2" style="font-size: 0.9rem;">Ingresar ubicación</span>
+      <span class="ms-2" style="font-size: 0.9rem;">{{ auth.usuario()?.direccion?.distrito || 'Ingresar ubicación' }}</span>
     </div>
     <i class="fa-solid fa-chevron-right ms-2"></i>
   </nav>
@@ -248,8 +250,10 @@
             <ul class="list-unstyled mb-0">
               <li class="btns-ayuda"><a routerLink="/metodos-pago">Metodos de pago</a></li>
               <li class="btns-ayuda"><a routerLink="/canales">Canales de atención</a></li>
-              <hr class="my-2" />
-              <li style="padding: 0.6rem;">¿Tienes dudas? <b>Contáctanos</b> servicioalcliente@gmail.com</li>
+              @if (tienda()?.correo; as correo) {
+                <hr class="my-2" />
+                <li style="padding: 0.6rem;">¿Tienes dudas? Escríbenos a <a [href]="'mailto:' + correo">{{ correo }}</a></li>
+              }
             </ul>
           </div>
         </div>
@@ -335,10 +339,10 @@
               <span>Te faltan {{ carrito.faltaParaEnvioGratis() | currency: 'PEN' : 'S/ ' }} para envío gratis</span>
             </div>
             <div class="progress carrito-progreso-barra">
-              <div class="progress-bar bg-success" [style.width.%]="carrito.subtotal() * 100 / umbralEnvioGratis"></div>
+              <div class="progress-bar bg-success" [style.width.%]="carrito.avanceEnvioGratis()"></div>
             </div>
           </div>
-        } @else {
+        } @else if (carrito.costoEnvio() === 0) {
           <div class="carrito-progreso carrito-progreso-listo">
             <i class="fa-solid fa-truck-fast me-1"></i>¡Tienes envío gratis!
           </div>
@@ -349,7 +353,7 @@
           <span>{{ carrito.subtotal() | currency: 'PEN' : 'S/ ' }}</span>
         </div>
         <div class="carrito-resumen-fila">
-          <span>Envío</span>
+          <span>Envío{{ carrito.grupos().length > 1 ? ' (' + carrito.grupos().length + ' tiendas)' : '' }}</span>
           <span>@if (carrito.costoEnvio() === 0) { Gratis } @else { {{ carrito.costoEnvio() | currency: 'PEN' : 'S/ ' }} }</span>
         </div>
         <div class="carrito-resumen-total d-flex justify-content-between">
@@ -386,11 +390,14 @@
 
     <nav class="menu-nav mt-2">
       <a class="menu-nav-item" routerLink="/" data-bs-dismiss="offcanvas"><i class="fa-solid fa-house"></i>Inicio</a>
+      <a class="menu-nav-item" routerLink="/tiendas" data-bs-dismiss="offcanvas"><i class="fa-solid fa-shop"></i>Tiendas</a>
       @if (auth.autenticado()) {
         <a class="menu-nav-item" routerLink="/perfil" data-bs-dismiss="offcanvas"><i class="fa-solid fa-user"></i>Mi cuenta</a>
         <a class="menu-nav-item" routerLink="/carrito" data-bs-dismiss="offcanvas"><i class="fa-solid fa-bag-shopping"></i>Mis compras</a>
         @if (auth.tienePermiso('PRODUCTOS_PROPIOS')) {
+          <a class="menu-nav-item" routerLink="/vender/mi-tienda" data-bs-dismiss="offcanvas"><i class="fa-solid fa-store"></i>Mi tienda</a>
           <a class="menu-nav-item" routerLink="/vender/mis-productos" data-bs-dismiss="offcanvas"><i class="fa-solid fa-box"></i>Mis productos</a>
+          <a class="menu-nav-item" routerLink="/vender/mis-ventas" data-bs-dismiss="offcanvas"><i class="fa-solid fa-truck"></i>Mis ventas</a>
         }
         @if (auth.esAdminPanel()) {
           <a class="menu-nav-item" routerLink="/admin" data-bs-dismiss="offcanvas"><i class="fa-solid fa-user-gear"></i>Panel {{ auth.rol() }}</a>

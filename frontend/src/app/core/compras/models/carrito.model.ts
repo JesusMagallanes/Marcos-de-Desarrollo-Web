@@ -9,6 +9,26 @@ export interface CarritoItem {
   image: string | null;
   /** Stock vigente en catálogo, para no dejar pedir de más. */
   stockDisponible: number;
+  /** Quién lo vende; `null` es SmartZone. */
+  propietarioId: number | null;
+}
+
+/** Lo que se compra en una tienda: llega en su propio paquete y con su envío. */
+export interface TiendaDelCarrito {
+  propietarioId: number | null;
+  tienda: string;
+  /** Su página; `null` en SmartZone. */
+  slug: string | null;
+  subtotal: number;
+  costoEnvio: number;
+  /** `null` si siempre cobra el envío. */
+  envioGratisDesde: number | null;
+}
+
+/** Una tienda del carrito con sus productos, como se pinta. */
+export interface GrupoDelCarrito extends TiendaDelCarrito {
+  items: CarritoItem[];
+  faltaParaEnvioGratis: number;
 }
 
 export interface Carrito {
@@ -26,6 +46,9 @@ export interface Carrito {
   costoEnvio: number;
   /** Lo que se va a cobrar: subtotal + envío. */
   total: number;
+  /** Desde qué subtotal el envío es gratis. `null` con varias tiendas: cada una tiene el suyo. */
+  envioGratisDesde: number | null;
+  tiendas: TiendaDelCarrito[];
 }
 
 export interface AgregarItemRequest {
@@ -37,7 +60,7 @@ export interface CambiarCantidadRequest {
   cantidad: number;
 }
 
-export const CARRITO_VACIO: Carrito = { items: [], subtotal: 0, costoEnvio: 0, total: 0 };
+export const CARRITO_VACIO: Carrito = { items: [], subtotal: 0, costoEnvio: 0, total: 0, envioGratisDesde: null, tiendas: [] };
 
 export function subtotalDe(item: CarritoItem): number {
   return item.precio * item.cantidad;

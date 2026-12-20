@@ -58,6 +58,12 @@ export const POLITICAS: readonly PoliticaCache[] = [
   // Las toca un administrador muy de vez en cuando.
   { nombre: 'metodos-pago', patron: ruta('/metodos-pago'), ttlMs: 10 * MINUTO },
 
+  // Vive en la configuración del servidor: cambia al desplegar.
+  { nombre: 'tarifa-envio', patron: ruta('/envios/tarifa'), ttlMs: 10 * MINUTO },
+
+  // Las preguntas del panel (`/preguntas/admin/todas`) traen borradores y no encajan aquí.
+  { nombre: 'preguntas', patron: ruta('/preguntas'), ttlMs: 5 * MINUTO },
+
   /*
    * Contenido editorial: cambia cuando se publica una guía.
    *

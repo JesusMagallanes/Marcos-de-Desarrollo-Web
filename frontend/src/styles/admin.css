@@ -47,7 +47,7 @@
     background: linear-gradient(90deg, var(--bs-primary, #00ff95) 0%, var(--bs-success, #0dc763) 100%);
     color: #fff;
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
-    border-radius: 14px;
+    border-radius: 8px;
 }
 
 /* Iconos y etiqueta en list-group */
@@ -169,11 +169,11 @@ body {
 }
 
 .card.text-white.bg-primary {
-    background: linear-gradient(90deg, var(--bs-primary, #00ff95), #06b56c);
+    background: linear-gradient(90deg, var(--bs-primary, #00ff95), var(--sz-verde));
 }
 
 .card.text-white.bg-success {
-    background: linear-gradient(90deg, var(--bs-success, #0dc763), #198754);
+    background: linear-gradient(90deg, var(--bs-success, #0dc763), var(--sz-verde));
 }
 
 .card.text-white.bg-warning {

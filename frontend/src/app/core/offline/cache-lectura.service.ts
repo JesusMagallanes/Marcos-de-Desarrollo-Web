@@ -10,8 +10,10 @@ import { EntradaCache, bd } from './db';
 export const TTL = {
   /** Catálogo completo y fichas de producto. */
   productos: 10 * 60 * 1000,
-  /** Listas de categorías y marcas: casi nunca cambian. */
-  taxonomia: 60 * 60 * 1000,
+  /** Categorías y marcas. Traen cuántos productos tienen, y eso sí cambia. */
+  taxonomia: 5 * 60 * 1000,
+  /** Contacto, redes y portada. */
+  tienda: 5 * 60 * 1000,
   /** Valoraciones aprobadas de un producto. */
   valoraciones: 5 * 60 * 1000,
   /** Reseñas destacadas de portada. */

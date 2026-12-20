@@ -1,0 +1,26 @@
+.hoja {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1rem 1.5rem;
+  padding: 1.5rem;
+}
+
+.hoja h6,
+.hoja .ancho {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.hoja h6:not(:first-child) {
+  margin-top: 1rem;
+}
+
+.portada-actual {
+  display: block;
+  width: 100%;
+  max-width: 22rem;
+  aspect-ratio: 16 / 9;
+  margin-top: 0.75rem;
+  border-radius: 8px;
+  object-fit: cover;
+}

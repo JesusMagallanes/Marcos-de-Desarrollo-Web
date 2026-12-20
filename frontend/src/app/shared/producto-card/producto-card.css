@@ -27,19 +27,19 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: var(--sz-superficie);
-  border: 1px solid var(--sz-borde);
-  border-radius: 20px;
-  box-shadow: var(--sz-sombra);
+  background: var(--sz-relieve-fondo);
+  border: 1px solid rgb(255 255 255 / 0.85);
+  border-radius: var(--sz-radio-grande);
+  box-shadow: var(--sz-relieve);
   overflow: hidden;
   transition: transform 0.45s var(--pc-suave), box-shadow 0.45s var(--pc-suave), border-color 0.3s ease;
 }
 
 .pc-card:hover,
 :host a:focus-visible .pc-card {
-  transform: translateY(-6px);
-  border-color: var(--sz-verde-suave);
-  box-shadow: 0 18px 40px rgb(16 32 24 / 0.14), 0 0 0 1px rgb(5 150 105 / 0.08);
+  transform: translateY(-2px);
+  border-color: #fff;
+  box-shadow: var(--sz-relieve-alto);
 }
 
 /* ── Foto ── */
@@ -54,7 +54,7 @@
   aspect-ratio: 1 / 1;
   overflow: hidden;
   min-width: 0;
-  background: #fff;
+  background: rgb(240 241 239 / 0.8);
 }
 
 .pc-imagen img {
@@ -68,32 +68,19 @@
 }
 
 .pc-card:hover .pc-imagen img {
-  transform: scale(1.07);
+  transform: scale(1.03);
 }
 
 /* El marcador «Sin foto» no es una foto: entero, sin recorte y sin acercarse. */
 .pc-imagen img.pc-marcador {
   object-fit: contain;
-  background: #f4f6f8;
+  background: transparent;
+  mix-blend-mode: multiply;
+  filter: brightness(1.06);
 }
 
 .pc-card:hover .pc-imagen img.pc-marcador {
   transform: none;
-}
-
-/* Brillo que cruza la foto una vez al entrar con el ratón. */
-.pc-imagen::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.55) 50%, transparent 65%);
-  transform: translateX(-120%);
-  pointer-events: none;
-}
-
-.pc-card:hover .pc-imagen::after {
-  transition: transform 0.9s var(--pc-suave);
-  transform: translateX(120%);
 }
 
 .pc-badge {
@@ -106,9 +93,8 @@
   font-weight: 800;
   letter-spacing: 0.3px;
   padding: 5px 10px;
-  border-radius: 999px;
-  box-shadow: 0 6px 14px rgb(220 38 38 / 0.28);
-}
+  border-radius: 5px;
+  }
 
 .pc-agotado {
   position: absolute;
@@ -121,7 +107,7 @@
   letter-spacing: 0.4px;
   text-transform: uppercase;
   padding: 4px 9px;
-  border-radius: 999px;
+  border-radius: 5px;
   backdrop-filter: blur(4px);
 }
 
@@ -147,7 +133,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.9px;
-  color: var(--sz-verde);
+  color: var(--sz-verde-oscuro);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -224,8 +210,7 @@
 /* Quien pide menos movimiento, lo tiene: solo el realce, sin desplazamientos. */
 @media (prefers-reduced-motion: reduce) {
   .pc-card,
-  .pc-imagen img,
-  .pc-imagen::after {
+  .pc-imagen img {
     transition: none;
   }
 
@@ -237,7 +222,7 @@
 
 @media (max-width: 575.98px) {
   .pc-card {
-    border-radius: 16px;
+    border-radius: 10px;
   }
 
   .pc-cuerpo {

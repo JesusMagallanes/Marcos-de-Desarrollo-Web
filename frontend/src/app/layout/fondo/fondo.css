@@ -1,0 +1,42 @@
+:host {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.malla,
+.planos {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+}
+
+/* Gradientes y no manchas con `filter: blur()`: se ven igual y no hay que
+   desenfocar una pantalla entera en cada fotograma. */
+.malla {
+  height: calc(100% + 420px);
+  background: var(--sz-malla);
+}
+
+/* Mide la pantalla más un mosaico: es lo que llega a subir antes de volver a
+   empezar. La altura del mosaico es el `ciclo` de fondo.ts. */
+.planos {
+  height: calc(100% + 1400px);
+  background: url('/Img/fondo-planos.svg') 50% 0 / 1440px 1400px repeat-y;
+  opacity: 0.022;
+}
+
+/* En el móvil el borde pasaría por detrás del texto, sin márgenes donde verse. */
+@media (max-width: 991.98px) {
+  .planos {
+    display: none;
+  }
+}
+
+@media print {
+  :host {
+    display: none;
+  }
+}

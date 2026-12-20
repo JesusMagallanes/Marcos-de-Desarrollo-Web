@@ -42,69 +42,92 @@
               <a class="btn btn-success" routerLink="/">Ver productos</a>
             </div>
           } @else {
-            @for (item of carrito.items(); track item.itemId) {
-              <div class="row align-items-center mb-2">
-                <div class="col-2 text-center">
-                  <img
-                    [src]="item.image || '/Img/img.png'"
-                    class="img-fluid"
-                    style="max-height: 80px; object-fit: contain"
-                    alt="Producto"
-                  />
-                </div>
-                <div class="col-6">
-                  <h6 class="mb-1 fw-bold">
-                    <a class="nombre-item-link" [routerLink]="['/producto', item.productId]">{{
-                      item.nombre
-                    }}</a>
-                  </h6>
-                  <p class="mb-1 text-muted">{{ item.precio | currency: 'PEN' : 'S/ ' }} c/u</p>
-                </div>
-                <div class="col-4 text-end">
-                  <!--
-                    El importe de la linea (precio por cantidad), no el unitario
-                    repetido: con dos unidades decia lo mismo arriba y abajo. Y
-                    en el verde de los precios de la tienda, no en rojo: el rojo
-                    aqui se leia como error o como descuento.
-                  -->
-                  <h5 class="fw-bold carrito-importe mb-1">
-                    {{ item.precio * item.cantidad | currency: 'PEN' : 'S/ ' }}
-                  </h5>
-                  <div class="d-flex justify-content-end align-items-center mt-2">
-                    <button
-                      type="button"
-                      class="btn btn-sm btn-outline-secondary"
-                      [disabled]="item.cantidad <= 1"
-                      (click)="cambiar(item.itemId, item.cantidad - 1)"
-                    >
-                      −
-                    </button>
-                    <input
-                      type="text"
-                      [value]="item.cantidad"
-                      class="form-control form-control-sm text-center mx-2"
-                      style="width: 50px"
-                      readonly
+            <!-- Por tienda: cada una manda su paquete y cobra su envío. -->
+            @for (g of carrito.grupos(); track g.propietarioId) {
+              <div class="grupo-tienda">
+                <span class="grupo-tienda__nombre">
+                  <i class="fa-solid fa-store" aria-hidden="true"></i>
+                  @if (g.slug) {
+                    <a [routerLink]="['/tienda', g.slug]">{{ g.tienda }}</a>
+                  } @else {
+                    {{ g.tienda }}
+                  }
+                </span>
+                <span class="grupo-tienda__envio">
+                  @if (g.costoEnvio === 0) {
+                    Envío gratis
+                  } @else {
+                    Envío {{ g.costoEnvio | currency: 'PEN' : 'S/ ' }}
+                  }
+                  @if (g.faltaParaEnvioGratis > 0) {
+                    <small>Gratis si agregas {{ g.faltaParaEnvioGratis | currency: 'PEN' : 'S/ ' }} más de esta tienda</small>
+                  }
+                </span>
+              </div>
+              @for (item of g.items; track item.itemId) {
+                <div class="row align-items-center mb-2">
+                  <div class="col-3 col-sm-2 text-center">
+                    <img
+                      [src]="item.image || '/Img/img.png'"
+                      class="img-fluid"
+                      style="max-height: 80px; object-fit: contain"
+                      alt="Producto"
                     />
-                    <button
-                      type="button"
-                      class="btn btn-sm btn-outline-secondary"
-                      (click)="cambiar(item.itemId, item.cantidad + 1)"
-                    >
-                      +
-                    </button>
-                    <button
-                      type="button"
-                      class="btn btn-sm btn-outline-danger ms-2"
-                      title="Eliminar item"
-                      (click)="quitar(item.itemId)"
-                    >
-                      <i class="fa-solid fa-trash"></i>
-                    </button>
+                  </div>
+                  <div class="col-9 col-sm-6">
+                    <h6 class="mb-1 fw-bold">
+                      <a class="nombre-item-link" [routerLink]="['/producto', item.productId]">{{
+                        item.nombre
+                      }}</a>
+                    </h6>
+                    <p class="mb-1 text-muted">{{ item.precio | currency: 'PEN' : 'S/ ' }} c/u</p>
+                  </div>
+                  <div class="col-12 col-sm-4 text-end">
+                    <!--
+                      El importe de la linea (precio por cantidad), no el unitario
+                      repetido: con dos unidades decia lo mismo arriba y abajo. Y
+                      en el verde de los precios de la tienda, no en rojo: el rojo
+                      aqui se leia como error o como descuento.
+                    -->
+                    <h5 class="fw-bold carrito-importe mb-1">
+                      {{ item.precio * item.cantidad | currency: 'PEN' : 'S/ ' }}
+                    </h5>
+                    <div class="d-flex justify-content-end align-items-center mt-2">
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-secondary"
+                        [disabled]="item.cantidad <= 1"
+                        (click)="cambiar(item.itemId, item.cantidad - 1)"
+                      >
+                        −
+                      </button>
+                      <input
+                        type="text"
+                        [value]="item.cantidad"
+                        class="form-control form-control-sm text-center mx-2"
+                        style="width: 50px"
+                        readonly
+                      />
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-secondary"
+                        (click)="cambiar(item.itemId, item.cantidad + 1)"
+                      >
+                        +
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-danger ms-2"
+                        title="Eliminar item"
+                        (click)="quitar(item.itemId)"
+                      >
+                        <i class="fa-solid fa-trash"></i>
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
-              <hr />
+                <hr />
+              }
             }
 
             <div class="d-flex justify-content-between mt-2">
@@ -136,7 +159,7 @@
           <span>{{ carrito.subtotal() | currency: 'PEN' : 'S/ ' }}</span>
         </div>
         <div class="d-flex justify-content-between">
-          <span>Envío</span>
+          <span>Envío{{ carrito.grupos().length > 1 ? ' (' + carrito.grupos().length + ' tiendas)' : '' }}</span>
           <span>
             @if (costoEnvio() === 0) {
               <span class="text-success">Gratis</span>
@@ -145,12 +168,6 @@
             }
           </span>
         </div>
-
-        @if (faltaParaEnvioGratis() > 0) {
-          <small class="text-muted">
-            Agrega {{ faltaParaEnvioGratis() | currency: 'PEN' : 'S/ ' }} más para envío gratis.
-          </small>
-        }
 
         <hr />
         <div class="d-flex justify-content-between fw-bold">
@@ -217,7 +234,7 @@
 
         <button
           type="button"
-          class="btn btn-success w-100 rounded-pill mt-2"
+          class="btn btn-success w-100 mt-2"
           [disabled]="procesando() || !metodoElegido() || !entrega()"
           [title]="entrega() ? '' : 'Elige antes la dirección de entrega'"
           (click)="pagar()"
@@ -228,10 +245,6 @@
             {{ textoBotonPagar() }}
           }
         </button>
-      </div>
-
-      <div class="alert alert-light text-center mt-3 border">
-        <strong>¡Ahora puedes pagar con Yape!</strong>
       </div>
     </div>
   </div>

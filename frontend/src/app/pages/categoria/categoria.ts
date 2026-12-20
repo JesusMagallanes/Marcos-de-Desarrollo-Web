@@ -12,10 +12,10 @@ import {
   ProductoService,
   filtroVacio,
   fusionarFacetas,
-  iconoCategoria,
   DescubrimientoService,
 } from '../../core';
 import { FiltrosCatalogo } from '../../shared/filtros-catalogo/filtros-catalogo';
+import { PortadaVista } from '../../shared/portada-vista/portada-vista';
 import { ProductoCard } from '../../shared/producto-card/producto-card';
 
 const ORDENES: readonly OrdenCatalogo[] = [
@@ -29,7 +29,7 @@ const ORDENES: readonly OrdenCatalogo[] = [
 
 @Component({
   selector: 'app-categoria',
-  imports: [RouterLink, ProductoCard, Cargando, FiltrosCatalogo],
+  imports: [RouterLink, ProductoCard, Cargando, FiltrosCatalogo, PortadaVista],
   templateUrl: './categoria.html',
   styleUrl: './categoria.css',
 })
@@ -66,10 +66,6 @@ export class Categoria {
   protected paginas = computed(() =>
     Array.from({ length: this.totalPaginas() }, (_, i) => i),
   );
-
-  protected iconoCategoria(): string {
-    return iconoCategoria(this.categoria() ?? { icono: null });
-  }
 
   /** La categoría cuyo universo ya se cargó, para no repetirlo en cada filtro. */
   private slugResuelto = '';

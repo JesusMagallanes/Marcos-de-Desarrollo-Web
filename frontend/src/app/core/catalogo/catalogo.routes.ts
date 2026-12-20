@@ -85,6 +85,27 @@ export const RUTAS_CATALOGO = {
     adminPorSlug: (slug: string) => `${API}/guias/admin/${slug}`,
   },
 
+  /** Los datos de la tienda: uno solo, se lee y se reemplaza. */
+  tienda: `${API}/tienda`,
+
+  /** Las tiendas afiliadas, una por vendedor. */
+  tiendas: {
+    base: `${API}/tiendas`,
+    porSlug: (slug: string) => `${API}/tiendas/${slug}`,
+    productos: (slug: string) => `${API}/tiendas/${slug}/productos`,
+    delProducto: (productoId: number) => `${API}/productos/${productoId}/tienda`,
+    mia: `${API}/tiendas/mia`,
+    admin: `${API}/tiendas/admin`,
+    suspender: (id: number) => `${API}/tiendas/admin/${id}/suspender`,
+    reactivar: (id: number) => `${API}/tiendas/admin/${id}/reactivar`,
+  },
+
+  preguntas: {
+    base: `${API}/preguntas`,
+    porId: (id: number) => `${API}/preguntas/${id}`,
+    todas: `${API}/preguntas/admin/todas`,
+  },
+
   chatbot: {
     mensaje: `${API}/chatbot/mensaje`,
   },

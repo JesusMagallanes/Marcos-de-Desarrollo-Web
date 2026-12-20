@@ -11,7 +11,7 @@ import {
   CarritoService,
   Categoria,
   CategoriaService,
-  ENVIO,
+  TiendaService,
   Producto,
   ProductoService,
   iconoCategoria,
@@ -35,7 +35,7 @@ export class Header implements OnInit {
   protected panelAbierto = signal(false);
 
   protected readonly iconoCategoria = iconoCategoria;
-  protected readonly umbralEnvioGratis = ENVIO.umbralGratis;
+  protected readonly tienda = inject(TiendaService).datos;
 
   /** Cuántas sugerencias caben en el desplegable. */
   private static readonly MAX_SUGERENCIAS = 6;

@@ -33,3 +33,13 @@ export interface MetodoPagoRequest {
 export function esMercadoPago(metodo: MetodoPago): boolean {
   return metodo.tipo === 'MERCADOPAGO';
 }
+
+const ICONO_PAGO: Record<TipoPasarela, string> = {
+  MERCADOPAGO: 'fa-credit-card',
+  EFECTIVO: 'fa-money-bill-wave',
+  OTRO: 'fa-wallet',
+};
+
+export function iconoMetodoPago(metodo: MetodoPago): string {
+  return `fa-solid ${ICONO_PAGO[metodo.tipo]}`;
+}

@@ -6,7 +6,7 @@
   height: 56px;
   border-radius: 50%;
   border: none;
-  background-color: #28aa00;
+  background-color: var(--sz-verde);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -28,7 +28,7 @@
 }
 
 .cabecera-chat {
-  background-color: #28aa00;
+  background-color: var(--sz-verde);
   color: #fff;
   padding: 0.75rem 1rem;
 }

@@ -32,7 +32,7 @@
             </div>
 
             <div class="imagen-principal">
-              <img [src]="imagenActivaSrc()" [alt]="p.name" />
+              <img [src]="imagenActivaSrc()" [alt]="p.name" [class.sin-foto]="imagenActivaSrc() === sinFoto" />
 
               @if (imagenesDetalle().length > 1) {
                 <button
@@ -91,6 +91,14 @@
               <p class="caja-compra__stock">
                 <i class="fa-solid fa-circle-check me-1" aria-hidden="true"></i>Disponible para envío
               </p>
+            }
+
+            @if (vendedor(); as v) {
+              <p class="caja-compra__vendedor">
+                Vendido por <a [routerLink]="['/tienda', v.slug]">{{ v.nombre }}</a>
+              </p>
+            } @else if (vendedor() === null && tiendaMadre()) {
+              <p class="caja-compra__vendedor">Vendido por {{ tiendaMadre()?.nombre }}</p>
             }
 
             <div class="caja-compra__acciones">
@@ -156,8 +164,8 @@
           </h2>
 
           <ul class="metodos-pago" aria-label="Métodos de pago aceptados">
-            @for (m of metodosPagoIconos; track m.nombre) {
-              <li><img [src]="m.icono" [alt]="m.nombre" loading="lazy" /></li>
+            @for (m of metodosPago(); track m.id) {
+              <li><i [class]="iconoMetodoPago(m)" aria-hidden="true"></i> {{ m.name }}</li>
             }
           </ul>
         </div>

@@ -3,6 +3,7 @@ import { Component, computed, inject } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs';
+import { Fondo } from './layout/fondo/fondo';
 import { Header } from './layout/header/header';
 import { Footer } from './layout/footer/footer';
 import { Chatbot } from './layout/chatbot/chatbot';
@@ -11,7 +12,7 @@ import { LoginModal } from './shared/login-modal/login-modal';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, Header, Footer, Chatbot, EstadoConexion, LoginModal, BarraComparacion],
+  imports: [RouterOutlet, Fondo, Header, Footer, Chatbot, EstadoConexion, LoginModal, BarraComparacion],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })

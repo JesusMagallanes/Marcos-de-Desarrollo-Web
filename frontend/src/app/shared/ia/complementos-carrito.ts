@@ -48,7 +48,7 @@ import { ImagenCaida } from '../imagen/imagen-caida';
       border: 1px solid #e3e8e5;
     }
     .complemento:hover {
-      border-color: #06b56c;
+      border-color: var(--sz-verde);
     }
     .complemento img {
       object-fit: contain;

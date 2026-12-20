@@ -2,7 +2,13 @@ import { AnalisisIa } from '../../../shared/ia/analisis-ia';
 import { Cargando } from '../../../shared/cargando/cargando';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
-import { ErrorApi, EstadoModeracion, Producto, ProductoService } from '../../../core';
+import {
+  ErrorApi,
+  EstadoModeracion,
+  Producto,
+  ProductoService,
+  TiendaAfiliadaService,
+} from '../../../core';
 
 /**
  * Cola de revisión de productos de colaborador.
@@ -17,6 +23,10 @@ import { ErrorApi, EstadoModeracion, Producto, ProductoService } from '../../../
 })
 export class AdminModeracion implements OnInit {
   private productos = inject(ProductoService);
+  private tiendas = inject(TiendaAfiliadaService);
+
+  /** Nombre de la tienda por vendedor. Si no llega, la cola funciona igual sin él. */
+  protected nombreTienda = signal<ReadonlyMap<number, string>>(new Map());
 
   protected cargando = signal(true);
   protected error = signal('');
@@ -29,6 +39,10 @@ export class AdminModeracion implements OnInit {
 
   ngOnInit(): void {
     this.cargar();
+    this.tiendas.supervisar().subscribe({
+      next: (lista) => this.nombreTienda.set(new Map(lista.map((t) => [t.propietarioId, t.nombre]))),
+      error: () => undefined,
+    });
   }
 
   protected cargar(): void {

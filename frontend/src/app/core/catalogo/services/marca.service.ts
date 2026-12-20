@@ -13,7 +13,7 @@ export class MarcaService {
 
   /** GET /api/marcas — público. Cacheado en IndexedDB; las escrituras lo invalidan. */
   listar(): Observable<Marca[]> {
-    return this.cache.obtener('marcas:todas', TTL.taxonomia, () =>
+    return this.cache.obtener('marcas:conteo', TTL.taxonomia, () =>
       this.http.get<Marca[]>(RUTAS_CATALOGO.marcas.base),
     );
   }

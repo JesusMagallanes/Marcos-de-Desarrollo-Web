@@ -14,6 +14,7 @@ import {
   fusionarFacetas,
 } from '../../core';
 import { FiltrosCatalogo } from '../../shared/filtros-catalogo/filtros-catalogo';
+import { PortadaVista } from '../../shared/portada-vista/portada-vista';
 import { ProductoCard } from '../../shared/producto-card/producto-card';
 
 const ORDENES: readonly OrdenCatalogo[] = [
@@ -27,7 +28,7 @@ const ORDENES: readonly OrdenCatalogo[] = [
 
 @Component({
   selector: 'app-buscar',
-  imports: [RouterLink, ProductoCard, Cargando, FiltrosCatalogo],
+  imports: [RouterLink, ProductoCard, Cargando, FiltrosCatalogo, PortadaVista],
   templateUrl: './buscar.html',
   styleUrl: './buscar.css',
 })
@@ -61,6 +62,14 @@ export class Buscar {
   private universo = signal<FacetasCatalogo | null>(null);
   private conteos = signal<FacetasCatalogo | null>(null);
   protected facetas = computed(() => fusionarFacetas(this.universo(), this.conteos()));
+
+  /** Aquí también se llega sin buscar nada: desde «Ver catálogo» o desde una marca del pie. */
+  protected titulo = computed(() => {
+    if (this.consulta()) return `Resultados para “${this.consulta()}”`;
+    const { marcaIds } = this.filtro();
+    const marca = this.universo()?.marcas.find((m) => marcaIds.length === 1 && m.id === marcaIds[0]);
+    return marca?.nombre ?? 'Catálogo';
+  });
 
   protected paginas = computed(() =>
     Array.from({ length: this.totalPaginas() }, (_, i) => i),

@@ -6,26 +6,40 @@
   --fondo-oscuro: var(--sz-oscuro);
   --fondo-oscuro-2: #1f2937;
   --texto-medio: var(--sz-texto);
+  --vidrio-oscuro: linear-gradient(170deg, rgb(28 43 35 / 0.94), rgb(20 26 23 / 0.97));
 }
 
 /*
  * La cabecera se queda arriba al desplazar: en una tienda, el buscador y el
- * carrito tienen que estar a mano en cualquier punto de la pagina. Blanca y
- * con una linea abajo, no gris: el gris #f8f8f8 sobre el fondo gris de la
- * pagina no se distinguia de nada.
+ * carrito tienen que estar a mano en cualquier punto de la pagina. De vidrio:
+ * lo que pasa por debajo se adivina, pero no se lee.
+ *
+ * El desenfoque va en un ::before y no en la propia cabecera porque un
+ * `backdrop-filter` encierra a sus hijos: el panel de busqueda quedaria sin
+ * poder desenfocar lo de detras.
  */
+.header-principal::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgb(248 248 247 / 0.86);
+  -webkit-backdrop-filter: var(--sz-vidrio-filtro);
+  backdrop-filter: var(--sz-vidrio-filtro);
+}
+
 .header-principal {
   position: sticky;
   top: 0;
   z-index: 1030;
-  background-color: var(--sz-superficie);
-  border-bottom: 1px solid var(--sz-borde);
+  background-color: transparent;
+  border-bottom: 1px solid rgb(255 255 255 / 0.7);
 }
 
 .barra-superior {
   height: 4.25rem;
   box-shadow: none;
-  background-color: var(--sz-superficie);
+  background-color: transparent;
 }
 
 .boton-menu {
@@ -36,29 +50,30 @@
 }
 
 .boton-categorias {
-  background-color: var(--verde);
   border: none;
   height: 2.75rem;
   font-size: 0.95rem;
   font-weight: 600;
   color: #fff;
-  border-radius: 10px;
+  border-radius: 8px;
   padding-inline: 1rem !important;
+  background: var(--sz-verde);
 }
 
 .boton-categorias:hover {
   color: #fff;
-  background-color: var(--verde-hover);
+  background: var(--sz-verde-oscuro);
 }
 
-/* El buscador como pildora: un solo borde alrededor del campo, la camara y la
+/* El buscador es una sola pieza: un solo borde alrededor del campo, la camara y la
    lupa, en vez de tres cajas pegadas de colores distintos. */
 .barra-superior .input-group {
-  border: 1px solid var(--sz-borde);
-  border-radius: var(--sz-radio-pildora);
-  background: var(--sz-fondo);
+  border: 1px solid #bfc4c0;
+  border-radius: var(--sz-radio);
+  background: rgb(244 244 242 / 0.85);
   overflow: hidden;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  box-shadow: var(--sz-hundido);
 }
 
 .barra-superior .input-group:focus-within {
@@ -100,7 +115,7 @@
 
 .panel-busqueda {
   border-radius: var(--sz-radio-grande) !important;
-  border: 1px solid var(--sz-borde);
+  border: 1px solid var(--sz-vidrio-borde);
   box-shadow: var(--sz-sombra-alta) !important;
   width: 760px;
   left: 50%;
@@ -142,7 +157,7 @@
 
 .btn-nav:hover,
 .btn-nav-carrito:hover {
-  background-color: var(--sz-fondo);
+  background: rgb(255 255 255 / 0.7);
 }
 
 .btn-nav i,
@@ -164,15 +179,14 @@
 }
 
 .franja-ayuda {
-  background-color: var(--sz-superficie);
-  border-top: 1px solid var(--sz-borde);
+  background-color: transparent;
   height: 2.4rem;
 }
 
 .franja-ayuda-nav {
   height: 2.4rem;
   box-shadow: none;
-  background-color: var(--sz-superficie);
+  background-color: transparent;
   font-size: 0.85rem;
   color: var(--sz-texto-suave);
 }
@@ -197,8 +211,10 @@
 
 /* Categorías (#cat1) */
 .offcanvas-categorias {
-  background-color: var(--fondo-oscuro);
   --bs-offcanvas-width: 320px;
+  background: var(--vidrio-oscuro);
+  -webkit-backdrop-filter: var(--sz-vidrio-filtro);
+  backdrop-filter: var(--sz-vidrio-filtro);
 }
 
 .offcanvas-categorias-header {
@@ -214,7 +230,7 @@
 
 .offcanvas-categorias-title i {
   margin-right: 0.5rem;
-  color: #7dff59;
+  color: #b9cdc1;
 }
 
 .lista-categorias {
@@ -233,7 +249,7 @@
   padding: 0.7rem 1rem;
   color: #f5f5f5;
   text-decoration: none;
-  border-radius: 0.5rem;
+  border-radius: 8px;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
@@ -245,7 +261,7 @@
 .item-categoria-icono {
   width: 1.5rem;
   text-align: center;
-  color: #7dff59;
+  color: #b9cdc1;
   flex-shrink: 0;
 }
 
@@ -278,12 +294,15 @@
 .offcanvas-carrito {
   --bs-offcanvas-width: 400px;
   z-index: 1060 !important;
+  background: rgb(246 246 245 / 0.96);
+  -webkit-backdrop-filter: var(--sz-vidrio-filtro);
+  backdrop-filter: var(--sz-vidrio-filtro);
 }
 
 .offcanvas-carrito-header {
-  background-color: var(--sz-borde);
+  background-color: transparent;
   color: var(--texto-medio);
-  border-bottom: 1px solid #dcdcdc;
+  border-bottom: 1px solid rgb(24 27 25 / 0.2);
 }
 
 .offcanvas-carrito-title {
@@ -292,7 +311,7 @@
 }
 
 .offcanvas-carrito-body {
-  background-color: #fafafa;
+  background-color: transparent;
   display: flex;
   flex-direction: column;
   padding: 0;
@@ -388,13 +407,13 @@
 }
 
 .carrito-resumen {
-  background-color: var(--fondo-oscuro-2);
   color: #fff;
   padding: 1rem 1.25rem;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  border-radius: 14px 14px 0 0;
+  border-radius: var(--sz-radio-bloque) 26px 0 0;
+  background: var(--sz-malla-oscura);
 }
 
 .carrito-resumen-fila {
@@ -417,7 +436,7 @@
 
 .carrito-progreso {
   font-size: 0.8rem;
-  color: #cfcfcf;
+  color: rgb(255 255 255 / 0.9);
   margin-bottom: 0.25rem;
 }
 
@@ -427,14 +446,16 @@
 }
 
 .carrito-progreso-listo {
-  color: #7dff59;
+  color: #dbe8e0;
   font-weight: 600;
 }
 
 /* Menú móvil (#offcanvasMenu) */
 .offcanvas-menu {
-  background-color: var(--fondo-oscuro);
   --bs-offcanvas-width: 300px;
+  background: var(--vidrio-oscuro);
+  -webkit-backdrop-filter: var(--sz-vidrio-filtro);
+  backdrop-filter: var(--sz-vidrio-filtro);
 }
 
 .offcanvas-menu-header {

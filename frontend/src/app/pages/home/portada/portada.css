@@ -1,0 +1,376 @@
+:host {
+  display: block;
+}
+
+/* ── Portada ─────────────────────────────────────────────────────────── */
+
+.portada {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  min-height: clamp(440px, 72vh, 640px);
+  background: #46604a;
+}
+
+/* Sobra foto por arriba: es lo que baja con el parallax sin enseñar el borde. */
+.portada__foto {
+  position: absolute;
+  inset: -240px 0 0;
+  z-index: -1;
+}
+
+.portada__foto img {
+  position: absolute;
+  inset: 240px 0 auto;
+  display: block;
+  width: 100%;
+  height: calc(100% - 240px);
+  object-fit: cover;
+  object-position: 50% 62%;
+}
+
+.portada__marco {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 50px 44px;
+}
+
+.portada__panel {
+  width: min(430px, 100%);
+  padding: 2rem 2rem 1.9rem;
+  border: 1px solid var(--sz-vidrio-borde);
+  border-radius: var(--sz-radio-bloque);
+  background: rgb(250 250 249 / 0.8);
+  -webkit-backdrop-filter: var(--sz-vidrio-filtro);
+  backdrop-filter: var(--sz-vidrio-filtro);
+}
+
+.portada h1 {
+  margin: 0;
+  font-size: clamp(2.6rem, 4.8vw, 3.9rem);
+  font-weight: 700;
+  font-stretch: 104%;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+}
+
+.portada p {
+  margin: 0.9rem 0 1.5rem;
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+
+.portada__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.4rem;
+}
+
+.portada__enlace {
+  color: var(--sz-tinta);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+.portada__enlace:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* ── Bento ───────────────────────────────────────────────────────────── */
+
+.bento {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: 232px 232px 208px;
+  grid-template-areas:
+    'a a b c'
+    'a a d c'
+    'e f f f';
+  gap: 14px;
+  max-width: 1280px;
+  margin: 0 auto 3rem;
+  padding: 28px 50px 0;
+  /* Al bajar desde «Ver catálogo», que no quede bajo la cabecera fija. */
+  scroll-margin-top: 4.25rem;
+}
+
+.bento__ficha {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--sz-radio-bloque);
+  background: var(--sz-relieve-fondo);
+  box-shadow: var(--sz-relieve);
+  color: var(--sz-tinta);
+  text-decoration: none;
+}
+
+.bento__ficha:focus-visible {
+  border-radius: var(--sz-radio-bloque);
+  box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--sz-verde);
+}
+
+.bento__ficha strong {
+  font-size: 1.05rem;
+  font-weight: 650;
+  font-stretch: 108%;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.bento__foto {
+  position: absolute;
+  inset: -48px 0 0;
+  z-index: -1;
+}
+
+.bento__foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+.bento__ficha:hover .bento__foto img {
+  transform: scale(1.025);
+}
+
+/* El rótulo va en vidrio sobre la foto: así se lee igual con una foto blanca
+   que con una oscura. */
+.bento__rotulo {
+  display: grid;
+  gap: 0.1rem;
+  margin: 10px;
+  padding: 0.6rem 0.8rem 0.65rem;
+  border-radius: 8px;
+  background: rgb(250 250 249 / 0.82);
+  -webkit-backdrop-filter: var(--sz-vidrio-filtro);
+  backdrop-filter: var(--sz-vidrio-filtro);
+}
+
+.bento__rotulo span,
+.bento__texto span,
+.bento__ficha--5 span {
+  font-size: 0.86rem;
+  line-height: 1.4;
+  color: var(--sz-texto);
+}
+
+.bento__icono {
+  margin: auto;
+  font-size: 3rem;
+  color: var(--sz-texto-suave);
+}
+
+.bento__ficha--1 { grid-area: a; }
+.bento__ficha--2 { grid-area: b; }
+.bento__ficha--3 { grid-area: c; }
+.bento__ficha--4 { grid-area: d; }
+
+/* En las dos pequeñas solo cabe el nombre, y sin tapar el producto. */
+.bento__ficha--2 .bento__rotulo,
+.bento__ficha--4 .bento__rotulo {
+  align-self: flex-start;
+}
+
+.bento__ficha--4 {
+  justify-content: flex-start;
+}
+
+.bento__ficha--4 img {
+  object-position: 50% 100%;
+}
+
+.bento__ficha--2 .bento__rotulo span,
+.bento__ficha--4 .bento__rotulo span {
+  display: none;
+}
+
+.bento__ficha--1 .bento__rotulo {
+  justify-self: start;
+  align-self: flex-start;
+  margin: 16px;
+  padding: 0.8rem 1.1rem 0.85rem;
+}
+
+.bento__ficha--1 strong {
+  font-size: 1.6rem;
+}
+
+.bento__ficha--3 img {
+  object-position: 50% 68%;
+}
+
+/* 5 · la única tarjeta de color de la página */
+.bento__ficha--5 {
+  grid-area: e;
+  justify-content: space-between;
+  padding: 1.25rem;
+  background: var(--sz-malla-oscura);
+  color: #fff;
+}
+
+.bento__ficha--5 strong {
+  font-size: 1.6rem;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.bento__ficha--5 span {
+  color: rgb(255 255 255 / 0.86);
+}
+
+/* 6 · relieve, con los dos equipos en su hueco */
+.bento__ficha--6 {
+  grid-area: f;
+  flex-direction: row;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 14px 14px 14px 1.5rem;
+}
+
+.bento__texto {
+  display: grid;
+  align-content: center;
+  gap: 0.4rem;
+  max-width: 26ch;
+}
+
+.bento__ficha--6 strong {
+  font-size: 1.4rem;
+  text-wrap: balance;
+}
+
+/* Cuadradas, como las fotos de producto: en un hueco ancho salían cortadas. */
+.bento__duelo {
+  display: flex;
+  gap: 10px;
+  flex: none;
+}
+
+.bento__duelo > span {
+  position: relative;
+  height: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+/* La sombra va encima de la foto: por dentro, como si estuviera encajada. */
+.bento__duelo > span::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 2px 3px 8px rgb(24 27 25 / 0.22);
+}
+
+.bento__duelo img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (max-width: 1199.98px) {
+  .portada__marco,
+  .bento {
+    padding-inline: 24px;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: 340px 200px 200px auto auto;
+    grid-template-areas:
+      'a a'
+      'b c'
+      'd c'
+      'e e'
+      'f f';
+  }
+
+  .bento__ficha--5 {
+    gap: 0.5rem;
+  }
+
+  .bento__ficha--6 {
+    min-height: 190px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  /* La foto arriba y el panel montado sobre su borde: superpuesto del todo
+     taparía el escritorio, que es lo que hay que ver. */
+  .portada {
+    min-height: 0;
+    background: none;
+  }
+
+  .portada__foto {
+    bottom: auto;
+    height: 580px;
+  }
+
+  .portada__foto img {
+    object-position: 74% 50%;
+  }
+
+  .portada__marco {
+    padding: 285px 16px 0;
+  }
+
+  .portada__panel {
+    padding: 1.4rem;
+  }
+
+  .bento {
+    grid-template-rows: 250px 160px 160px auto auto;
+    gap: 10px;
+    padding: 16px 16px 0;
+  }
+
+  .bento__ficha--3 .bento__rotulo span {
+    display: none;
+  }
+
+  .bento__ficha--6 {
+    flex-direction: column;
+    padding: 1.25rem 12px 12px;
+  }
+
+  .bento__texto {
+    max-width: none;
+    padding-inline: 0.5rem;
+  }
+
+  .bento__duelo > span {
+    flex: 1;
+    height: auto;
+  }
+
+  .bento__ficha--3 .bento__rotulo {
+    padding-inline: 0.6rem;
+  }
+
+  .bento__ficha--3 strong {
+    font-size: 0.95rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bento__foto img {
+    transition: none;
+  }
+}

@@ -279,6 +279,9 @@ export class ProductoService {
    */
   invalidar(): void {
     void this.cache.invalidar('productos');
+    // Llevan cuántos productos tiene cada una.
+    void this.cache.invalidar('categorias');
+    void this.cache.invalidar('marcas');
   }
 
   /* ── Productos de colaborador (SZ-B08) ── */

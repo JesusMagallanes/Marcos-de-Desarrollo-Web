@@ -1,59 +1,71 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { Categoria, CategoriaService, GuiaResumen, GuiaService } from '../../core';
+import { Observable, catchError, of } from 'rxjs';
+import {
+  CategoriaService,
+  GuiaService,
+  MarcaService,
+  MetodoPagoService,
+  TiendaService,
+  contactosDe,
+  iconoMetodoPago,
+  marcasConProductos,
+  redesDe,
+} from '../../core';
+import { IconoRed } from '../../shared/icono-red/icono-red';
 
+/**
+ * El pie de la página. Todo sale de la API: una columna sin nada que enseñar no
+ * aparece, así que ningún enlace lleva a un sitio vacío.
+ */
 @Component({
   selector: 'app-footer',
-  imports: [RouterLink],
+  imports: [RouterLink, IconoRed],
   templateUrl: './footer.html',
   styleUrl: './footer.css',
 })
-export class Footer implements OnInit {
-  private categoriaService = inject(CategoriaService);
-  private guiaService = inject(GuiaService);
+export class Footer {
+  /** Cuántas caben en el pie sin que la columna se vuelva una lista interminable. */
+  static readonly MAXIMO_CATEGORIAS = 12;
+  static readonly MAXIMO_MARCAS = 6;
 
   protected readonly anio = new Date().getFullYear();
-  private readonly categorias = signal<Categoria[]>([]);
+  protected readonly iconoMetodoPago = iconoMetodoPago;
 
-  /** Cuántas caben en el pie sin que la columna se vuelva una lista interminable. */
-  static readonly MAXIMO_CATEGORIAS = 8;
+  protected readonly tienda = inject(TiendaService).datos;
+  protected readonly contactos = computed(() => contactosDe(this.tienda()));
+  protected readonly redes = computed(() => redesDe(this.tienda()));
+  protected readonly reclamos = computed(() => {
+    const correo = this.tienda()?.correo;
+    return correo ? `mailto:${correo}?subject=Libro%20de%20reclamaciones` : null;
+  });
+
+  private readonly categorias = oVacia(inject(CategoriaService).listar());
+  private readonly todasLasMarcas = oVacia(inject(MarcaService).listar());
+  protected readonly guias = oVacia(inject(GuiaService).listar());
+  protected readonly metodosPago = oVacia(inject(MetodoPagoService).listar());
 
   /**
-   * Las categorías del pie: solo las hojas del árbol, y como mucho ocho.
+   * Las categorías del pie: las hojas del árbol que tienen productos.
    *
-   * Antes salían las diecisiete tal cual venían de la API, incluida la raíz
-   * «Tecnología» —que no es una categoría a la que ir— y las intermedias
-   * («Computación», «Periféricos»), que solo agrupan a otras. La columna era el
-   * doble de alta que el resto del pie. Las hojas son las que tienen productos
-   * y las que la gente busca; para todo lo demás está el menú de Categorías.
+   * La raíz y las intermedias solo agrupan a otras; para eso está el menú.
    */
   protected readonly categoriasPie = computed(() => {
     const todas = this.categorias();
     const conHijos = new Set(todas.map((c) => c.padreId).filter((id) => id != null));
     return todas
-      .filter((c) => c.padreId != null && !conHijos.has(c.id))
+      .filter((c) => c.totalProductos > 0 && !conHijos.has(c.id))
       .sort((a, b) => a.name.localeCompare(b.name, 'es'))
       .slice(0, Footer.MAXIMO_CATEGORIAS);
   });
 
-  /**
-   * "Aprende con nosotros". Antes eran dos enlaces escritos a mano que no
-   * llevaban a ninguna parte; ahora salen de las guías que publica el
-   * administrador, igual que las categorías de la columna de al lado.
-   */
-  protected readonly guias = signal<GuiaResumen[]>([]);
+  protected readonly marcas = computed(() =>
+    marcasConProductos(this.todasLasMarcas()).slice(0, Footer.MAXIMO_MARCAS),
+  );
+}
 
-  ngOnInit(): void {
-    this.categoriaService.listar().subscribe({
-      next: (cats) => this.categorias.set(cats),
-      error: () => this.categorias.set([]),
-    });
-
-    // Si falla, la columna se queda vacía y ya está: el pie no debe romper la
-    // página por no poder pintar unos enlaces de ayuda.
-    this.guiaService.listar().subscribe({
-      next: (guias) => this.guias.set(guias),
-      error: () => this.guias.set([]),
-    });
-  }
+/** Si una lista no llega, su columna no sale: el pie no puede romper la página. */
+function oVacia<T>(lista: Observable<T[]>) {
+  return toSignal(lista.pipe(catchError(() => of([] as T[]))), { initialValue: [] as T[] });
 }

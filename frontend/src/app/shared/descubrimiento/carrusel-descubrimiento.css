@@ -65,18 +65,16 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
-  color: #06b56c;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--sz-texto-suave);
   margin-bottom: 0.3rem;
 }
 
 .carrusel-desc__titulo {
   font-size: 1.35rem;
   font-weight: 700;
-  color: #16251c;
+  color: var(--sz-tinta);
   margin: 0;
   line-height: 1.2;
 }
@@ -99,11 +97,11 @@
 .carrusel-desc__flecha {
   width: 2.5rem;
   height: 2.5rem;
-  border: 1px solid #e3e8e5;
+  border: none;
   border-radius: 50%;
-  background: #fff;
-  color: #16251c;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 0.08);
+  background: var(--sz-relieve-fondo);
+  color: var(--sz-tinta);
+  box-shadow: var(--sz-relieve-corto);
   cursor: pointer;
   transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
 }
@@ -114,7 +112,7 @@
 }
 
 .carrusel-desc__flecha:focus-visible {
-  outline: 2px solid #06b56c;
+  outline: 2px solid var(--sz-verde);
   outline-offset: 2px;
 }
 
@@ -141,10 +139,12 @@
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   /* Deja respirar la sombra y la elevación de las tarjetas al pasar el ratón. */
-  padding: 0.5rem 0.25rem 1rem;
-  margin: 0 -0.25rem;
+  padding: 0.75rem 1rem 1.75rem;
+  margin: 0 -1rem;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
+  scroll-padding-inline: 1rem;
+  mask-image: linear-gradient(90deg, transparent, #000 1rem, #000 calc(100% - 1rem), transparent);
 }
 
 .carrusel-desc__pista::-webkit-scrollbar {
@@ -253,7 +253,7 @@
   border-radius: 0.5rem;
   background: #f1fbf6;
   font-size: 0.78rem;
-  color: #16251c;
+  color: var(--sz-tinta);
   box-shadow: 0 6px 18px rgb(0 0 0 / 12%);
 }
 

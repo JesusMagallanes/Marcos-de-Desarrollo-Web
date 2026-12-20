@@ -40,6 +40,17 @@ describe('EnvioService', () => {
     req.flush([]);
   });
 
+  it('el vendedor lista y mueve sus ventas por sus propias rutas', () => {
+    service.ventas().subscribe();
+    httpMock.expectOne('/api/envios/ventas').flush([]);
+
+    service.cambiarMiVenta(5, 'EN_TRANSITO').subscribe();
+    const req = httpMock.expectOne('/api/envios/ventas/5/estado');
+    expect(req.request.method).toBe('PATCH');
+    expect(req.request.body).toEqual({ estadoEnvio: 'EN_TRANSITO' });
+    req.flush({ id: 5, estadoEnvio: 'EN_TRANSITO' });
+  });
+
   it('cambiarEstado() llama a PATCH /api/envios/{id}/estado', () => {
     service.cambiarEstado(5, 'EN_TRANSITO').subscribe();
     const req = httpMock.expectOne('/api/envios/5/estado');

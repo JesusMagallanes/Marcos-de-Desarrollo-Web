@@ -1,0 +1,125 @@
+<ul class="nav nav-tabs mb-4">
+  @for (t of pestanas; track t.clave) {
+    <li class="nav-item">
+      <button
+        type="button"
+        class="nav-link"
+        [class.active]="pestana() === t.clave"
+        (click)="pestana.set(t.clave)"
+      >
+        <i class="fa-solid {{ t.icono }} me-1" aria-hidden="true"></i>{{ t.etiqueta }}
+        <span class="badge bg-secondary ms-1">{{ contar(t.clave) }}</span>
+      </button>
+    </li>
+  }
+</ul>
+
+@if (visibles().length) {
+  <div class="rejilla-envios">
+    @for (e of visibles(); track e.id) {
+      <article class="tarjeta-envio" [class.por-cobrar]="e.aCobrar > 0">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <div>
+            <div class="fw-bold">{{ e.numeroPedido }}</div>
+            <div class="small text-muted">{{ e.fecha | date: 'dd/MM/yyyy HH:mm' }}</div>
+          </div>
+          <div class="text-end">
+            <div class="fw-bold text-success">{{ e.subtotal | currency: 'PEN' : 'S/ ' }}</div>
+            <div class="small text-muted">
+              @if (e.costoEnvio > 0) {
+                + {{ e.costoEnvio | currency: 'PEN' : 'S/ ' }} de envío
+              } @else {
+                Envío gratis
+              }
+            </div>
+          </div>
+        </div>
+
+        @if (mostrarTienda()) {
+          <div class="small mb-2">
+            <i class="fa-solid fa-store me-1 text-muted" aria-hidden="true"></i>Envía
+            <strong>{{ e.tienda }}</strong>
+          </div>
+        }
+
+        <!--
+          Contra entrega: hay que cobrar en la puerta. Sin este aviso, un pedido
+          sin pagar sale igual que uno prepagado y el dinero se queda sin recoger.
+        -->
+        @if (e.aCobrar > 0) {
+          <div class="aviso-cobro small mb-2">
+            <i class="fa-solid fa-hand-holding-dollar me-1" aria-hidden="true"></i>
+            <strong>Cobrar {{ e.aCobrar | currency: 'PEN' : 'S/ ' }}</strong> en efectivo al entregar
+          </div>
+        } @else if (!e.contraEntrega) {
+          <div class="small text-muted mb-2">
+            <i class="fa-solid fa-credit-card me-1" aria-hidden="true"></i>Pagado por adelantado
+          </div>
+        }
+
+        <div class="small mb-2">
+          @if (e.receptorNombre) {
+            <div class="fw-semibold">
+              <i class="fa-solid fa-user me-1 text-muted" aria-hidden="true"></i>{{ e.receptorNombre }}
+            </div>
+          }
+          <div>
+            <i class="fa-solid fa-location-dot me-1 text-muted" aria-hidden="true"></i
+            >{{ destino(e) || e.direccion }}
+          </div>
+          @if (e.referencia) {
+            <div class="text-muted ms-3">{{ e.referencia }}</div>
+          }
+          @if (e.telefonoContacto) {
+            <div class="text-muted">
+              <i class="fa-solid fa-phone me-1" aria-hidden="true"></i>{{ e.telefonoContacto }}
+            </div>
+          }
+          <!-- «aprox.»: es línea recta con un ajuste, no una ruta. -->
+          @if (e.distanciaKm !== null) {
+            <span class="badge text-bg-light border mt-1">
+              <i class="fa-solid fa-route me-1" aria-hidden="true"></i>
+              {{ e.distanciaKm }} km · aprox. {{ e.minutosEstimados }} min
+            </span>
+          }
+        </div>
+
+        <ul class="lista-articulos">
+          @for (d of e.articulos; track d.productoId) {
+            <li>{{ d.cantidad }} × {{ d.productoNombre }}</li>
+          }
+        </ul>
+
+        @if (confirmando() === e.id) {
+          <p class="small mt-3 mb-2">
+            ¿Cancelar este envío? Sus unidades vuelven a la venta y no se puede deshacer.
+          </p>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-sm btn-danger flex-grow-1" (click)="cancelar(e)">
+              Sí, cancelar
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="confirmando.set(null)">
+              Volver
+            </button>
+          </div>
+        } @else if (!terminado(e.estadoEnvio)) {
+          <div class="d-flex gap-2 mt-3">
+            <button type="button" class="btn btn-sm btn-success flex-grow-1" (click)="avanzar(e)">
+              {{ accion(e.estadoEnvio) }}
+            </button>
+            @if (puedeCancelar()) {
+              <button type="button" class="btn btn-sm btn-outline-danger" (click)="confirmando.set(e.id)">
+                Cancelar envío
+              </button>
+            }
+          </div>
+        }
+      </article>
+    }
+  </div>
+} @else {
+  <div class="text-center py-5">
+    <i class="fa-solid fa-boxes-packing icono-vacio" aria-hidden="true"></i>
+    <p class="text-muted mt-3 mb-0">No hay envíos en este estado.</p>
+  </div>
+}

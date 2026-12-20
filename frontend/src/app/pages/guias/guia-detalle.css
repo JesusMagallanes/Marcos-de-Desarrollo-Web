@@ -1,16 +1,18 @@
-/* Detalle de una guía. Misma paleta que el resto: verde #06b56c de acento. */
+/* Detalle de una guía. Misma paleta que el resto: verde var(--sz-verde) de acento. */
 
 .migas {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   font-size: 0.85rem;
-  color: #8a9b90;
+  color: var(--sz-texto-suave);
   margin-bottom: 1.5rem;
+  max-width: 860px;
+  margin-inline: auto;
 }
 
 .migas a {
-  color: #06b56c;
+  color: var(--sz-verde-oscuro);
   text-decoration: none;
 }
 
@@ -23,7 +25,13 @@
 }
 
 .guia {
-  max-width: 760px;
+  max-width: 860px;
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  background: var(--sz-panel);
+  border: 1px solid var(--sz-vidrio-borde);
+  border-radius: var(--sz-radio-bloque);
+  box-shadow: var(--sz-vidrio-sombra);
+  margin-inline: auto;
 }
 
 .cabecera-guia {
@@ -32,7 +40,7 @@
   align-items: flex-start;
   padding-bottom: 1.5rem;
   margin-bottom: 2rem;
-  border-bottom: 1px solid #e6e9e7;
+  border-bottom: 1px solid rgb(24 27 25 / 0.22);
 }
 
 .icono-guia {
@@ -42,10 +50,11 @@
   flex-shrink: 0;
   width: 52px;
   height: 52px;
-  border-radius: 14px;
-  background: #eafaf2;
-  color: #06b56c;
+  border-radius: 8px;
+  background: var(--sz-relieve-fondo);
+  color: var(--sz-verde-oscuro);
   font-size: 1.3rem;
+  box-shadow: var(--sz-relieve-corto);
 }
 
 .cabecera-guia h1 {
@@ -96,13 +105,14 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: #06b56c;
+  background: var(--sz-verde);
   color: #fff;
   font-weight: 700;
   font-size: 0.95rem;
   /* Por encima de la línea que pasa por detrás. */
   position: relative;
   z-index: 1;
+  box-shadow: var(--sz-relieve-corto);
 }
 
 .cuerpo-paso {
@@ -128,11 +138,12 @@
 
 .cierre-guia {
   padding: 1.25rem 1.5rem;
-  border-radius: 14px;
-  background: #f7faf8;
-  border: 1px solid #e6e9e7;
+  border-radius: var(--sz-radio-bloque);
+  background: rgb(232 233 231 / 0.75);
+  border: none;
   font-size: 0.9rem;
   color: #6b7671;
+  box-shadow: var(--sz-hundido);
 }
 
 .otras-guias {
@@ -153,24 +164,25 @@
   gap: 0.65rem;
   height: 100%;
   padding: 0.9rem 1rem;
-  border: 1px solid #e6e9e7;
-  border-radius: 12px;
-  background: #fff;
+  border: 1px solid rgb(255 255 255 / 0.85);
+  border-radius: var(--sz-radio-bloque);
+  background: var(--sz-relieve-fondo);
   color: #202020;
   text-decoration: none;
   font-size: 0.88rem;
   font-weight: 500;
   transition: border-color 0.2s ease;
+  box-shadow: var(--sz-relieve);
 }
 
 .tarjeta-otra:hover,
 .tarjeta-otra:focus-visible {
-  border-color: #06b56c;
-  color: #06b56c;
+  border-color: var(--sz-verde);
+  color: var(--sz-verde);
 }
 
 .tarjeta-otra i {
-  color: #06b56c;
+  color: var(--sz-verde);
   flex-shrink: 0;
 }
 

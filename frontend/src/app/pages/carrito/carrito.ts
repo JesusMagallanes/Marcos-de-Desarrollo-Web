@@ -102,7 +102,6 @@ export class Carrito implements OnInit, OnDestroy {
    */
   protected costoEnvio = this.carrito.costoEnvio;
   protected total = this.carrito.total;
-  protected faltaParaEnvioGratis = this.carrito.faltaParaEnvioGratis;
   protected vacio = computed(() => this.carrito.items().length === 0);
   /** Lo que hay en el carrito, para los complementos con IA. */
   protected idsEnCarrito = computed(() => this.carrito.items().map((i) => i.productId));

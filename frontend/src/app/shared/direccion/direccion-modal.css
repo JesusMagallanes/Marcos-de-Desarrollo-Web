@@ -6,7 +6,7 @@
 .direccion-fondo {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgb(20 26 23 / 0.5);
   z-index: 1050;
 }
 
@@ -23,10 +23,11 @@
   max-height: calc(100vh - 2rem);
   display: flex;
   flex-direction: column;
-  background: var(--bs-body-bg, #fff);
+  background: rgb(250 250 249 / 0.96);
   color: var(--bs-body-color, #212529);
-  border-radius: 0.75rem;
-  box-shadow: 0 1.5rem 3rem rgba(0, 0, 0, 0.3);
+  border-radius: var(--sz-radio-bloque);
+  box-shadow: var(--sz-sombra-alta);
+  border: 1px solid var(--sz-vidrio-borde);
 }
 
 .direccion-cabecera {

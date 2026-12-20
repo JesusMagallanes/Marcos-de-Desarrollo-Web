@@ -23,6 +23,9 @@ export const RUTAS_COMPRAS = {
   envios: {
     base: `${API}/envios`,
     mios: `${API}/envios/mios`,
+    tarifa: `${API}/envios/tarifa`,
+    ventas: `${API}/envios/ventas`,
+    estadoVenta: (id: number) => `${API}/envios/ventas/${id}/estado`,
     estado: (id: number) => `${API}/envios/${id}/estado`,
   },
 

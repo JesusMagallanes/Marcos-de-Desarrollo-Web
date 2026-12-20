@@ -6,4 +6,6 @@ export * from './descuento.model';
 export * from './chatbot.model';
 export * from './valoracion.model';
 export * from './guia.model';
+export * from './tienda.model';
+export * from './tienda-afiliada.model';
 export * from './ia.model';

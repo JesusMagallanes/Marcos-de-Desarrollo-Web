@@ -14,10 +14,12 @@ export const SECCIONES_ADMIN: readonly {
   // Van junto a Usuarios y a Productos porque es donde el administrador las
   // busca: una concede un rol, la otra decide qué se ve en la tienda.
   { ruta: 'solicitudes', icono: 'fa-id-card', etiqueta: 'Solicitudes de venta', permiso: 'USUARIOS_GESTIONAR' },
+  { ruta: 'tiendas', icono: 'fa-shop', etiqueta: 'Tiendas afiliadas', permiso: 'USUARIOS_GESTIONAR' },
   { ruta: 'moderacion-productos', icono: 'fa-clipboard-check', etiqueta: 'Revisar productos', permiso: 'PRODUCTOS_GESTIONAR' },
   { ruta: 'roles', icono: 'fa-user-shield', etiqueta: 'Roles y permisos', permiso: 'ROLES_GESTIONAR' },
   { ruta: 'envios', icono: 'fa-truck', etiqueta: 'Envíos', permiso: 'PEDIDOS_GESTIONAR' },
   { ruta: 'valoraciones', icono: 'fa-comment', etiqueta: 'Valoraciones', permiso: 'VALORACIONES_GESTIONAR' },
   { ruta: 'metodos-pago', icono: 'fa-credit-card', etiqueta: 'Métodos de pago', permiso: 'METODOS_PAGO_GESTIONAR' },
   { ruta: 'guias', icono: 'fa-book-open', etiqueta: 'Guías de ayuda', permiso: 'GUIAS_GESTIONAR' },
+  { ruta: 'tienda', icono: 'fa-store', etiqueta: 'Datos de la tienda', permiso: 'TIENDA_GESTIONAR' },
 ];

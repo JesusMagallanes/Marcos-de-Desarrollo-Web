@@ -80,32 +80,6 @@
   }
 }
 
-/* Hero: banners con altura controlada y recorte consistente */
-#Carrusel .carousel-item img {
-  width: 100%;
-  height: clamp(220px, 38vw, 460px);
-  object-fit: cover;
-  object-position: center;
-}
-
-/*
- * Los banners son tiras de 3,9:1 con el texto y los precios pintados dentro.
- * En un telefono, recortarlos a 220 px de alto se llevaba dos tercios de la
- * imagen: quedaba media palabra del titular y la mitad de un producto. Se ve la
- * tira entera aunque sea baja; recortada no decia nada.
- */
-@media (max-width: 575.98px) {
-  #Carrusel .carousel-item img {
-    height: auto;
-    aspect-ratio: 2857 / 735;
-    object-fit: contain;
-  }
-}
-
-#Carrusel .carousel-indicators {
-  margin-bottom: 4px;
-}
-
 /* Tarjetas del carrusel desktop: no crecen sin límite en pantallas
    anchas (a 1920px cada tarjeta pasaba a ~320px). Se centra el carrusel
    y las tarjetas quedan ~213px. */
@@ -159,7 +133,7 @@
    hereda el tamaño intrínseco de la foto (algunas son 1200px) y el
    comentario se recorta a 3 líneas para que las tarjetas queden parejas. */
 #carousel-resena .review-producto {
-  background-color: #f8f9fa;
+  background-color: rgb(232 233 231 / 0.8);
 }
 
 #carousel-resena .review-producto-img {
@@ -188,20 +162,19 @@
   width: 48px;
   height: 48px;
   flex-shrink: 0;
-  background-color: #e9ecef;
-  color: #6c757d;
+  color: var(--sz-verde-oscuro);
   font-size: 1.35rem;
+  background: var(--sz-relieve-fondo);
+  box-shadow: var(--sz-relieve-corto);
 }
 
 
 /*
- * Bloque de descubrimiento: mismos margenes laterales que .mas-vendidos y el
- * mismo ancho maximo que .carrusel-productos, para que sus tarjetas queden en
- * columna con las de «Productos Top» y no en un contenedor mas estrecho.
+ * Bloque de descubrimiento: mismo ancho y margenes que el bento y los estantes,
+ * para que todo el Home comparta el borde izquierdo.
  */
 .descubrimiento {
-  /* 1280 de contenido, como .carrusel-productos, más los 50 px de cada lado. */
-  max-width: 1380px;
+  max-width: 1280px;
   margin: 1.5rem auto 0;
   padding: 0 50px;
   --por-vista: 2.3;
@@ -265,6 +238,7 @@
   background: linear-gradient(90deg, #eef1ef 25%, #e3e8e5 37%, #eef1ef 63%);
   background-size: 400% 100%;
   animation: descubrimiento-brillo 1.4s ease infinite;
+  border-radius: var(--sz-radio-bloque);
 }
 
 .descubrimiento-esqueleto__etiqueta {
@@ -294,7 +268,7 @@
 
 .descubrimiento-esqueleto__tarjeta {
   aspect-ratio: 3 / 4;
-  border-radius: 14px;
+  border-radius: 8px;
 }
 
 @keyframes descubrimiento-brillo {
@@ -332,21 +306,6 @@
   min-width: 0;
 }
 
-.estante__etiqueta {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
-  color: var(--sz-verde);
-}
-
-.estante__etiqueta--oferta {
-  color: var(--sz-oferta);
-}
-
 .estante__titulo {
   font-size: 1.35rem;
   font-weight: 700;
@@ -368,7 +327,7 @@
   margin-top: 0.2rem;
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--sz-verde);
+  color: var(--sz-verde-oscuro);
   text-decoration: none;
 }
 
@@ -387,12 +346,12 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  border: 1px solid var(--sz-borde);
-  background: var(--sz-superficie);
+  border: none;
+  background: var(--sz-relieve-fondo);
   color: var(--sz-tinta);
   display: grid;
   place-items: center;
-  box-shadow: var(--sz-sombra);
+  box-shadow: var(--sz-relieve-corto);
   transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
 }
 
@@ -413,10 +372,12 @@
   gap: 1rem;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  scroll-padding-inline: 0;
-  padding: 0.25rem 0 1rem;
+  scroll-padding-inline: 1rem;
+  padding: 0.75rem 1rem 1.75rem;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
+  margin-inline: -1rem;
+  mask-image: linear-gradient(90deg, transparent, #000 1rem, #000 calc(100% - 1rem), transparent);
 }
 
 .estante__pista::-webkit-scrollbar {
@@ -435,64 +396,43 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  gap: 0.35rem;
-  padding: 1.1rem;
-  border-radius: var(--sz-radio-grande);
-  color: #fff;
-  text-decoration: none;
   overflow: hidden;
-  background:
-    radial-gradient(120% 80% at 100% 0%, rgba(255, 255, 255, 0.18), transparent 60%),
-    linear-gradient(160deg, var(--sz-verde) 0%, var(--sz-verde-oscuro) 55%, #064e3b 100%);
-  box-shadow: var(--sz-sombra);
-  transition: transform 0.22s ease, box-shadow 0.22s ease;
-}
-
-.estante__promo:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--sz-sombra-alta);
-  color: #fff;
+  isolation: isolate;
+  border-radius: var(--sz-radio-grande);
+  box-shadow: var(--sz-relieve);
+  color: var(--sz-tinta);
+  text-decoration: none;
 }
 
 .estante__promo-foto {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   width: 100%;
-  aspect-ratio: 1 / 1;
-  object-fit: contain;
-  object-position: center bottom;
-  margin-bottom: auto;
-  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.25));
-  transition: transform 0.3s ease;
+  height: 100%;
+  object-fit: cover;
 }
 
-.estante__promo:hover .estante__promo-foto {
-  transform: translateY(-4px) scale(1.03);
-}
-
-.estante__promo-etiqueta {
-  align-self: flex-start;
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
-  padding: 0.2rem 0.55rem;
-  border-radius: var(--sz-radio-pildora);
-  background: rgba(255, 255, 255, 0.18);
+.estante__promo-titulo,
+.estante__promo-cta {
+  padding-inline: 1rem;
+  background: var(--sz-superficie);
 }
 
 .estante__promo-titulo {
-  font-size: 1.15rem;
-  line-height: 1.2;
-  font-weight: 800;
-  letter-spacing: -0.01em;
+  padding-top: 0.9rem;
+  font-size: 1.1rem;
+  font-weight: 650;
+  line-height: 1.25;
 }
 
 .estante__promo-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.85rem;
+  padding-block: 0.3rem 1rem;
+  color: var(--sz-verde-oscuro);
+  font-size: 0.88rem;
   font-weight: 600;
-  opacity: 0.9;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
 }
 
 @media (max-width: 1199.98px) {

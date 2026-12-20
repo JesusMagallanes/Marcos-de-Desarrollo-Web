@@ -14,47 +14,83 @@
  * sin tener que reescribirlas. Los componentes leen los tokens con var(); el
  * día que cambie la marca se cambia aquí.
  *
- * Tipografía: Inter, servida desde la propia tienda. La CSP no deja cargar
+ * El color lo ponen las fotos. La interfaz es gris neutro y tinta, y el verde
+ * —el de la pared de la foto de portada— se guarda para lo que se pulsa.
+ *
+ * Tipografía: Archivo, servida desde la propia tienda. La CSP no deja cargar
  * fuentes de fuera (font-src 'self'), y así tampoco dependemos de Google para
- * pintar texto.
+ * pintar texto. Trae eje de anchura: los títulos van algo más anchos, como las
+ * letras del logo.
  */
-@import '@fontsource-variable/inter/index.css';
+@import '@fontsource-variable/archivo/wdth.css';
 
 :root {
   /* ── Marca ── */
-  --sz-verde: #059669;
-  --sz-verde-oscuro: #047857;
-  --sz-verde-suave: #d1fae5;
-  --sz-verde-tenue: #ecfdf5;
-  --sz-verde-texto: #065f46;
+  --sz-verde: #1f6b47;
+  --sz-verde-oscuro: #175237;
+  --sz-verde-suave: #dce7e0;
+  --sz-verde-tenue: #eff4f1;
+  --sz-verde-texto: #1b5a3c;
 
   /* ── Neutros ── */
-  --sz-tinta: #14261c;
-  --sz-texto: #334155;
-  --sz-texto-suave: #64748b;
-  --sz-borde: #e4e9e6;
-  --sz-borde-fuerte: #cbd5d0;
-  --sz-fondo: #f5f7f6;
+  --sz-tinta: #181b19;
+  --sz-texto: #3c423f;
+  --sz-texto-suave: #5d6460;
+  --sz-borde: #e0e2e0;
+  --sz-borde-fuerte: #c6cac7;
+  --sz-fondo: #eeefed;
   --sz-superficie: #ffffff;
-  --sz-oscuro: #111827;
+  --sz-oscuro: #1c211e;
 
   /* ── Acentos ── */
-  --sz-oferta: #dc2626;
-  --sz-estrella: #f59e0b;
+  --sz-oferta: #b93a26;
+  --sz-estrella: #c98a1b;
 
   /* ── Forma ── */
-  --sz-radio: 12px;
-  --sz-radio-grande: 16px;
+  --sz-radio: 8px;
+  --sz-radio-grande: 12px;
   --sz-radio-pildora: 999px;
+  --sz-radio-bloque: 14px;
   --sz-sombra: 0 1px 2px rgb(16 32 24 / 0.06), 0 4px 14px rgb(16 32 24 / 0.06);
   --sz-sombra-alta: 0 12px 32px rgb(16 32 24 / 0.14);
-  --sz-anillo: 0 0 0 4px rgb(5 150 105 / 0.18);
+  --sz-anillo: 0 0 0 4px rgb(31 107 71 / 0.25);
+
+  /* ── Profundidad ──
+     Dos materiales con un papel cada uno, y por eso no se mezclan:
+     · vidrio: lo que FLOTA sobre el fondo (cabecera, filtros, paneles, modales).
+     · relieve: lo que se TOCA (tarjetas, botones, iconos). Los campos donde se
+       escribe van hundidos, que es el mismo relieve del revés.
+     `panel` es vidrio casi opaco para donde hay mucho que leer: tablas, fichas. */
+  --sz-vidrio: rgb(250 250 249 / 0.72);
+  --sz-vidrio-borde: rgb(255 255 255 / 0.65);
+  --sz-vidrio-filtro: blur(16px) saturate(1.15);
+  --sz-vidrio-sombra: 0 1px 2px rgb(24 27 25 / 0.05), 0 8px 24px rgb(24 27 25 / 0.07);
+  --sz-panel: rgb(252 252 251 / 0.86);
+
+  --sz-relieve-fondo: linear-gradient(145deg, #f8f8f7, #ececea);
+  --sz-relieve: 5px 5px 14px rgb(24 27 25 / 0.09), -4px -4px 12px rgb(255 255 255 / 0.85);
+  --sz-relieve-alto: 7px 9px 22px rgb(24 27 25 / 0.14), -4px -4px 14px rgb(255 255 255 / 0.9);
+  --sz-relieve-corto: 2px 3px 7px rgb(24 27 25 / 0.1), -2px -2px 6px rgb(255 255 255 / 0.85);
+  --sz-hundido: inset 2px 2px 5px rgb(24 27 25 / 0.1), inset -2px -2px 5px rgb(255 255 255 / 0.85);
+
+  /* ── Mallas de gradiente ──
+     De un solo tono cada una. La del fondo son grises que apenas se separan:
+     da profundidad al desplazar, pero si se nota como color, sobra. */
+  --sz-malla:
+    radial-gradient(60rem 44rem at 0% 0%, #fafaf9, transparent 70%),
+    radial-gradient(52rem 44rem at 100% 22%, #e2e6e3, transparent 70%),
+    radial-gradient(60rem 44rem at 70% 90%, #f8f8f6, transparent 68%),
+    radial-gradient(50rem 42rem at 4% 84%, #e5e6e3, transparent 70%);
+  --sz-malla-clara: linear-gradient(145deg, #f8f8f7, #ececea);
+  --sz-malla-oscura:
+    radial-gradient(75% 130% at 100% 0%, #2c5a43, transparent 72%),
+    radial-gradient(70% 120% at 0% 110%, #14251d, transparent 70%), #1d3d2e;
 
   /* ── Bootstrap lee estos ── */
   --bs-primary: var(--sz-verde);
-  --bs-primary-rgb: 5, 150, 105;
+  --bs-primary-rgb: 31, 107, 71;
   --bs-success: var(--sz-verde);
-  --bs-success-rgb: 5, 150, 105;
+  --bs-success-rgb: 31, 107, 71;
   --bs-secondary: var(--sz-texto-suave);
   --bs-dark: var(--sz-oscuro);
   --bs-light: var(--sz-fondo);
@@ -63,13 +99,13 @@
   --bs-heading-color: var(--sz-tinta);
   --bs-link-color: var(--sz-verde);
   --bs-link-hover-color: var(--sz-verde-oscuro);
-  --bs-link-color-rgb: 5, 150, 105;
-  --bs-link-hover-color-rgb: 4, 120, 87;
+  --bs-link-color-rgb: 31, 107, 71;
+  --bs-link-hover-color-rgb: 23, 82, 55;
   --bs-border-color: var(--sz-borde);
   --bs-border-radius: var(--sz-radio);
   --bs-border-radius-sm: 8px;
   --bs-border-radius-lg: var(--sz-radio-grande);
-  --bs-font-sans-serif: 'Inter Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --bs-font-sans-serif: 'Archivo Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
 
 /* ── Base ── */
@@ -95,8 +131,9 @@ body {
 h1, h2, h3, h4, h5, h6,
 .h1, .h2, .h3, .h4, .h5, .h6 {
   color: var(--sz-tinta);
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-weight: 650;
+  font-stretch: 108%;
+  letter-spacing: -0.012em;
 }
 
 a {
@@ -105,7 +142,7 @@ a {
 
 /* ── Botones ── */
 .btn {
-  border-radius: 10px;
+  border-radius: 8px;
   font-weight: 600;
   padding: 0.55rem 1.1rem;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease,
@@ -130,23 +167,22 @@ a {
   --bs-btn-hover-border-color: var(--sz-verde-oscuro);
   --bs-btn-active-bg: var(--sz-verde-oscuro);
   --bs-btn-active-border-color: var(--sz-verde-oscuro);
-  --bs-btn-disabled-bg: #a7d9c5;
-  --bs-btn-disabled-border-color: #a7d9c5;
+  --bs-btn-disabled-bg: #c3cdc7;
+  --bs-btn-disabled-border-color: #c3cdc7;
   --bs-btn-color: #fff;
   --bs-btn-hover-color: #fff;
   --bs-btn-active-color: #fff;
   --bs-btn-disabled-color: #fff;
   background-color: var(--sz-verde);
   border-color: var(--sz-verde);
-  box-shadow: 0 1px 2px rgb(5 150 105 / 0.25);
+  box-shadow: 0 1px 2px rgb(24 27 25 / 0.16);
 }
 
 .btn-success:hover,
 .btn-primary:hover {
   background-color: var(--sz-verde-oscuro);
   border-color: var(--sz-verde-oscuro);
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgb(5 150 105 / 0.28);
+  box-shadow: 0 2px 8px rgb(24 27 25 / 0.16);
 }
 
 .btn-outline-success {
@@ -278,13 +314,6 @@ a {
 
 .btn-primary:hover {
   background-color: var(--sz-verde-oscuro);
-}
-
-/* La franja de ayuda y los fondos «casi blancos» de las hojas antiguas. */
-.franja-ayuda,
-.header-principal,
-.barra-superior {
-  background-color: var(--sz-superficie) !important;
 }
 
 /* Secciones de la portada: mismo ritmo vertical para todas. */

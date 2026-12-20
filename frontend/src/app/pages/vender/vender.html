@@ -101,10 +101,6 @@
         <!-- ─── Guía: primero, qué tipo de vendedor eres ─── -->
         <header class="hero-vender mb-4">
           <div class="hero-vender-contenido">
-            <span class="hero-vender-badge d-inline-flex align-items-center gap-1">
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3z" /><path d="M9 11.5l2 2 4-4" /></svg>
-              Trabaja con nosotros
-            </span>
             <h1 class="hero-vender-titulo">Vende en <span class="hero-vender-marca">SmartZone</span></h1>
             <p class="hero-vender-subtitulo">
               Antes de empezar, dinos cómo vas a vender. De eso depende qué documentos te vamos a
@@ -116,23 +112,23 @@
         <div class="row g-3">
           <div class="col-12 col-md-6">
             <button type="button" class="tarjeta-tipo" (click)="abrirGuia('NATURAL')">
-              <span class="tipo-icono" aria-hidden="true">🧑</span>
+              <span class="tipo-icono" aria-hidden="true"><i class="fa-solid fa-user"></i></span>
               <strong class="d-block mt-2 mb-1">Vendo como persona</strong>
               <span class="small text-body-secondary d-block">
                 Vendes a tu nombre. Te pediremos tu DNI o carné de extranjería.
               </span>
-              <span class="tipo-enlace">Ver qué necesito →</span>
+              <span class="tipo-enlace">Ver qué necesito</span>
             </button>
           </div>
 
           <div class="col-12 col-md-6">
             <button type="button" class="tarjeta-tipo" (click)="abrirGuia('JURIDICA')">
-              <span class="tipo-icono" aria-hidden="true">🏢</span>
+              <span class="tipo-icono" aria-hidden="true"><i class="fa-solid fa-building"></i></span>
               <strong class="d-block mt-2 mb-1">Vendo como empresa</strong>
               <span class="small text-body-secondary d-block">
                 Tienes RUC. Te pediremos además la ficha de SUNAT.
               </span>
-              <span class="tipo-enlace">Ver qué necesito →</span>
+              <span class="tipo-enlace">Ver qué necesito</span>
             </button>
           </div>
         </div>
@@ -150,10 +146,6 @@
         <!-- ─── Formulario ─── -->
         <header class="hero-vender mb-4">
           <div class="hero-vender-contenido">
-            <span class="hero-vender-badge d-inline-flex align-items-center gap-1">
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3z" /><path d="M9 11.5l2 2 4-4" /></svg>
-              Cuenta de vendedor
-            </span>
             <h1 class="hero-vender-titulo">Vende en <span class="hero-vender-marca">SmartZone</span></h1>
             <p class="hero-vender-subtitulo">
               Publica tus productos y llega a miles de compradores en todo el país. Solo pedimos
@@ -623,7 +615,7 @@
 
     <div class="guia-modal" role="dialog" aria-modal="true" aria-labelledby="guia-titulo">
       <div class="guia-cabecera">
-        <span class="tipo-icono" aria-hidden="true">{{ tipo === 'JURIDICA' ? '🏢' : '🧑' }}</span>
+        <span class="tipo-icono" aria-hidden="true"><i [class]="tipo === 'JURIDICA' ? 'fa-solid fa-building' : 'fa-solid fa-user'"></i></span>
         <div>
           <h2 class="h6 mb-0" id="guia-titulo">
             {{ tipo === 'JURIDICA' ? 'Vender como empresa' : 'Vender como persona' }}

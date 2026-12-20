@@ -27,7 +27,7 @@ import { ErrorApi, IMAGEN_TAMANO_MAXIMO, IMAGEN_TIPOS_ACEPTADOS, IaService } fro
   styles: `
     :host { display: contents; }
     .boton-foto { color: #505050; border: none; background: transparent; }
-    .boton-foto:hover { color: #06b56c; }
+    .boton-foto:hover { color: var(--sz-verde); }
   `,
 })
 export class BuscarFoto {

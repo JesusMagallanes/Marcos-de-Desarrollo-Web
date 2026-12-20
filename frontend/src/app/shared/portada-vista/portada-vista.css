@@ -1,0 +1,68 @@
+:host {
+  display: block;
+  margin-bottom: 1.5rem;
+}
+
+:host(.con-foto) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 220px;
+  overflow: hidden;
+  border-radius: var(--sz-radio-bloque);
+  background: var(--sz-relieve-fondo);
+  box-shadow: var(--sz-relieve);
+}
+
+.texto {
+  align-self: center;
+  min-width: 0;
+}
+
+
+:host(.con-foto) .texto {
+  padding: 1.75rem clamp(1.25rem, 3vw, 2.5rem);
+}
+
+.foto {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Sobra foto por arriba: es lo que baja con el parallax. */
+.foto__capa {
+  position: absolute;
+  inset: -80px 0 0;
+}
+
+.foto__capa img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(1.6rem, 3.2vw, 2.4rem);
+  font-weight: 700;
+  font-stretch: 112%;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+p {
+  max-width: 54ch;
+  margin: 0.6rem 0 0;
+}
+
+@media (max-width: 767.98px) {
+  :host(.con-foto) {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .foto {
+    order: -1;
+    height: 150px;
+  }
+}

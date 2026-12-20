@@ -1,4 +1,4 @@
-/** Transversal: no pertenece a ningún microservicio en concreto. */
+/** Transversal: no pertenece a ningún módulo en concreto. */
 export * from './config';
 export * from './models';
 export * from './estado/estado-peticion';

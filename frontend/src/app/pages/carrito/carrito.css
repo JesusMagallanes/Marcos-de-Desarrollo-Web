@@ -4,23 +4,48 @@
 }
 
 .nombre-item-link:hover {
-  color: #28aa00;
-}
-
-/*
- * La lista de productos ya no tiene una altura fija de 400 px con scroll
- * propio: con el carrito vacio era un hueco enorme, y con seis productos
- * obligaba a desplazar una caja dentro de la pagina. Crece con lo que hay, y
- * solo se limita cuando la lista es de verdad larga.
- */
-.carrito-lista .card-body {
-  max-height: 60vh;
-  overflow-y: auto;
+  color: var(--sz-verde);
 }
 
 /* El total y cada importe, del mismo verde que los precios del resto de la tienda. */
 .carrito-importe,
 .carrito-total {
-  color: #06b56c;
+  color: var(--sz-verde);
   font-weight: 700;
+}
+
+.grupo-tienda {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin: 0.5rem 0 1rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: 8px;
+  background: rgb(232 233 231 / 0.6);
+  font-size: 0.9rem;
+}
+
+.grupo-tienda__nombre {
+  font-weight: 700;
+}
+
+.grupo-tienda__nombre i {
+  margin-right: 0.35rem;
+  color: var(--sz-verde);
+}
+
+.grupo-tienda__envio {
+  text-align: right;
+}
+
+.grupo-tienda__envio small {
+  display: block;
+  color: #6c757d;
+}
+
+@media (max-width: 575.98px) {
+  .grupo-tienda__envio {
+    text-align: left;
+  }
 }

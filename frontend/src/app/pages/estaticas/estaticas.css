@@ -1,0 +1,126 @@
+/* Lo que comparten «Canales de atención», «Métodos de pago» y «¿Quiénes somos?». */
+.pagina {
+  padding-block: 1.5rem 4rem;
+}
+
+.datos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1.25rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dato {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  padding: 1.75rem;
+}
+
+.dato > i,
+.dato > app-icono-red {
+  color: var(--sz-verde);
+  font-size: 1.6rem;
+}
+
+.dato h2 {
+  margin: 0.25rem 0 0;
+  font-size: 1.15rem;
+}
+
+.dato p {
+  margin: 0;
+}
+
+.dato a {
+  color: var(--sz-verde-oscuro);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.nota {
+  max-width: 65ch;
+  margin: 2rem 0 0;
+}
+
+.bloque {
+  margin-top: 3.5rem;
+}
+
+.bloque > h2 {
+  margin: 0 0 1.25rem;
+  font-size: 1.6rem;
+}
+
+.parrafos {
+  white-space: pre-line;
+}
+
+.pregunta {
+  border-bottom: 1px solid #d5d8d4;
+}
+
+.pregunta summary {
+  padding: 1.1rem 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pregunta p {
+  max-width: 70ch;
+  margin: 0;
+  padding-bottom: 1.25rem;
+  white-space: pre-line;
+}
+
+.entrega {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  align-items: center;
+  overflow: hidden;
+}
+
+.entrega img {
+  width: 100%;
+  height: 100%;
+  min-height: 16rem;
+  max-height: 24rem;
+  object-fit: cover;
+}
+
+.entrega > div {
+  padding: clamp(1.5rem, 4vw, 3rem);
+}
+
+.entrega h2 {
+  font-size: 1.6rem;
+}
+
+.marcas ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.marcas a {
+  display: block;
+  padding: 0.65rem 1.1rem;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.marcas a:hover {
+  color: var(--sz-verde-oscuro);
+}
+
+.marcas span {
+  margin-left: 0.4rem;
+  color: #5d635e;
+  font-weight: 400;
+}

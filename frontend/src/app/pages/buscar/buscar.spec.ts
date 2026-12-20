@@ -56,6 +56,21 @@ describe('Buscar (página) · filtrado en servidor', () => {
     expect(busqueda).toHaveBeenCalledTimes(1);
   });
 
+  it('el título dice qué se está viendo, también sin término de búsqueda', () => {
+    facetas.mockReturnValue(of({ ...FACETAS, marcas: [{ id: 8, nombre: 'Apple', conteo: 11 }] }));
+    const { fixture } = crear();
+    const titulo = () => {
+      fixture.detectChanges();
+      return (fixture.nativeElement as HTMLElement).querySelector('h1')?.textContent?.trim();
+    };
+
+    expect(titulo()).toBe('Resultados para “lg”');
+    queryParamMap.next(convertToParamMap({ marca: '8' }));
+    expect(titulo()).toBe('Apple');
+    queryParamMap.next(convertToParamMap({}));
+    expect(titulo()).toBe('Catálogo');
+  });
+
   it('cambiar un filtro NO cuenta como una búsqueda nueva', () => {
     const { comp } = crear();
     busqueda.mockClear();

@@ -17,6 +17,17 @@ export interface DetallePedido {
   cantidad: number;
   precioUnitario: number;
   total: number;
+  /** La tienda que lo vende: enlaza con {@link ParteDelPedido}. */
+  parteId: number;
+}
+
+/** Lo que vende y envía una tienda dentro de un pedido. */
+export interface ParteDelPedido {
+  id: number;
+  propietarioId: number | null;
+  tienda: string;
+  subtotal: number;
+  costoEnvio: number;
 }
 
 export interface Pedido {
@@ -41,6 +52,7 @@ export interface Pedido {
   /** Nombre del método de pago, no su id. */
   metodoPago: string;
   detalles: DetallePedido[];
+  partes: ParteDelPedido[];
 }
 
 /**
@@ -76,70 +88,3 @@ export const CLASE_ESTADO_PEDIDO: Record<EstadoPedido, string> = {
   ENTREGADO: 'bg-success',
   CANCELADO: 'bg-danger',
 };
-
-/** Transiciones permitidas, iguales que las del backend. */
-const TRANSICIONES: Record<EstadoPedido, EstadoPedido[]> = {
-  PENDIENTE: ['PAGADO', 'CONFIRMADO', 'CANCELADO'],
-  // Un contra entrega no pasa por PAGADO: se cobra al entregarlo.
-  CONFIRMADO: ['EN_TRANSITO', 'CANCELADO'],
-  PAGADO: ['EN_TRANSITO', 'CANCELADO'],
-  EN_TRANSITO: ['ENTREGADO', 'CANCELADO'],
-  ENTREGADO: [],
-  CANCELADO: [],
-};
-
-export function puedePasarA(actual: EstadoPedido, siguiente: EstadoPedido): boolean {
-  return TRANSICIONES[actual].includes(siguiente);
-}
-
-/** Siguiente paso natural del flujo, o null si el pedido ya terminó. */
-export function siguienteEstado(actual: EstadoPedido): EstadoPedido | null {
-  switch (actual) {
-    case 'PENDIENTE':
-      return 'PAGADO';
-    case 'CONFIRMADO':
-    case 'PAGADO':
-      return 'EN_TRANSITO';
-    case 'EN_TRANSITO':
-      return 'ENTREGADO';
-    default:
-      return null;
-  }
-}
-
-/** Texto del botón que avanza el pedido al siguiente estado. */
-export function accionSiguiente(actual: EstadoPedido): string | null {
-  const siguiente = siguienteEstado(actual);
-  if (!siguiente) {
-    return null;
-  }
-  return {
-    PAGADO: 'Marcar como pagado',
-    EN_TRANSITO: 'Marcar en camino',
-    ENTREGADO: 'Marcar entregado',
-  }[siguiente as 'PAGADO' | 'EN_TRANSITO' | 'ENTREGADO'];
-}
-
-export function esEstadoFinal(estado: EstadoPedido): boolean {
-  return estado === 'ENTREGADO' || estado === 'CANCELADO';
-}
-
-/**
- * Los pedidos que hay que preparar y mandar.
- *
- * El panel de envíos filtraba por `PENDIENTE`, y `PENDIENTE` es un checkout que
- * se abandonó sin pagar. El resultado era el peor de los dos posibles a la vez:
- * los pedidos PAGADOS —los que de verdad hay que enviar— no salían en ninguna
- * pestaña, y en cambio la lista se llenaba de compras que nadie pagó, con un
- * botón que ofrecía marcarlas como pagadas desde el panel de reparto.
- *
- * Son dos estados porque hay dos formas de llegar aquí: prepagado con la
- * pasarela (`PAGADO`) y contra entrega (`CONFIRMADO`, se cobra al entregarlo).
- * Para quien prepara el paquete son lo mismo; la diferencia es que en uno hay
- * que cobrar en la puerta.
- */
-export const LISTOS_PARA_ENVIAR: EstadoPedido[] = ['PAGADO', 'CONFIRMADO'];
-
-export function estaListoParaEnviar(estado: EstadoPedido): boolean {
-  return LISTOS_PARA_ENVIAR.includes(estado);
-}

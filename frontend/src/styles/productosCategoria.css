@@ -1,20 +1,20 @@
 /* Estilo personalizado para el slider de precio */
 #rangoPrecio {
-    accent-color: #198754;
+    accent-color: var(--sz-verde);
 }
 
 #rangoPrecio::-webkit-slider-thumb {
-    background: #198754;
+    background: var(--sz-verde);
     cursor: pointer;
 }
 
 #rangoPrecio::-moz-range-thumb {
-    background: #198754;
+    background: var(--sz-verde);
     cursor: pointer;
 }
 
 #rangoPrecio::-webkit-slider-runnable-track {
-    background: linear-gradient(to right, #198754 0%, #198754 var(--value), #e0e0e0 var(--value), #e0e0e0 100%);
+    background: linear-gradient(to right, var(--sz-verde) 0%, var(--sz-verde) var(--value), #e0e0e0 var(--value), #e0e0e0 100%);
 }
 
 /* Hover effect en cards */
@@ -71,8 +71,8 @@
 
 /* Checkboxes personalizados */
 .form-check-input:checked {
-    background-color: #198754;
-    border-color: #198754;
+    background-color: var(--sz-verde);
+    border-color: var(--sz-verde);
 }
 
 /* Inputs de precio */
@@ -82,7 +82,7 @@
 }
 
 .precio-input:focus {
-    border-color: #198754;
+    border-color: var(--sz-verde);
     box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.25);
 }
 
