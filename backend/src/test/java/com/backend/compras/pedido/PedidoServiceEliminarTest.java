@@ -18,8 +18,8 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import com.backend.compras.CatalogoInterno;
-import com.backend.compras.envio.Envio;
 import com.backend.compras.envio.EnvioRepository;
+import com.backend.compras.envio.SeguimientoEnvios;
 import com.backend.compras.metodopago.MetodoPagoRepository;
 import com.backend.shared.error.ConflictoException;
 import com.backend.shared.error.RecursoNoEncontradoException;
@@ -39,13 +39,15 @@ class PedidoServiceEliminarTest {
     private CatalogoInterno catalogo;
     @Mock
     private PlatformTransactionManager transacciones;
+    @Mock
+    private SeguimientoEnvios seguimiento;
 
     private PedidoService servicio;
 
     @BeforeEach
     void preparar() {
         servicio = new PedidoService(pedidoRepositorio, metodoPagoRepositorio, envioRepositorio,
-                catalogo, new TransactionTemplate(transacciones));
+                catalogo, new TransactionTemplate(transacciones), seguimiento);
     }
 
     @Test
@@ -53,7 +55,7 @@ class PedidoServiceEliminarTest {
     void eliminarSinEnvio() {
         Pedido pedido = Pedido.builder().id(1L).usuarioId(1L).build();
         when(pedidoRepositorio.findById(1L)).thenReturn(Optional.of(pedido));
-        when(envioRepositorio.findByPedidoId(1L)).thenReturn(Optional.empty());
+        when(envioRepositorio.existsByPedidoId(1L)).thenReturn(false);
 
         servicio.eliminar(1L);
 
@@ -63,7 +65,7 @@ class PedidoServiceEliminarTest {
     @Test
     @DisplayName("borrar un pedido sin entregar devuelve sus unidades; uno entregado, no")
     void eliminarDevuelveElStock() {
-        when(envioRepositorio.findByPedidoId(1L)).thenReturn(Optional.empty());
+        when(envioRepositorio.existsByPedidoId(1L)).thenReturn(false);
         when(pedidoRepositorio.findById(1L)).thenReturn(Optional.of(
                 Pedido.builder().id(1L).estado(EstadoPedido.PAGADO).referenciaSaga("sz-1").build()));
         servicio.eliminar(1L);
@@ -79,9 +81,8 @@ class PedidoServiceEliminarTest {
     @DisplayName("un pedido con envío NO se puede eliminar")
     void eliminarConEnvio() {
         Pedido pedido = Pedido.builder().id(1L).usuarioId(1L).build();
-        Envio envio = Envio.builder().id(1L).build();
         when(pedidoRepositorio.findById(1L)).thenReturn(Optional.of(pedido));
-        when(envioRepositorio.findByPedidoId(1L)).thenReturn(Optional.of(envio));
+        when(envioRepositorio.existsByPedidoId(1L)).thenReturn(true);
 
         assertThatThrownBy(() -> servicio.eliminar(1L))
                 .isInstanceOf(ConflictoException.class)

@@ -255,24 +255,33 @@ public class SecurityConfig {
 
                         /* ── Catálogo: EL ORDEN IMPORTA ── */
 
-                        // Estas cuatro van ANTES que la vitrina pública: cuelgan de los
+                        // Estas van ANTES que la vitrina pública: cuelgan de los
                         // mismos prefijos y también son GET, así que la regla pública se
                         // las tragaría. Las anotaciones de los controladores ya las
                         // protegen, pero un permiso que solo vive en una anotación
                         // desaparece el día que alguien la quita al refactorizar.
                         .requestMatchers("/api/guias/admin/**").hasAuthority("PERMISO_GUIAS_GESTIONAR")
+                        .requestMatchers("/api/preguntas/admin/**").hasAuthority("PERMISO_TIENDA_GESTIONAR")
                         .requestMatchers("/api/valoraciones/admin/**").hasAuthority("PERMISO_VALORACIONES_GESTIONAR")
                         .requestMatchers("/api/productos/mios/**").hasAuthority("PERMISO_PRODUCTOS_PROPIOS")
                         .requestMatchers("/api/productos/moderacion/**").hasAuthority("PERMISO_PRODUCTOS_GESTIONAR")
+                        .requestMatchers("/api/tiendas/mia").hasAuthority("PERMISO_PRODUCTOS_PROPIOS")
+                        .requestMatchers("/api/tiendas/admin/**")
+                        .hasAnyAuthority("PERMISO_USUARIOS_GESTIONAR", "PERMISO_PRODUCTOS_GESTIONAR")
                         // Subir una foto: quien puede publicar, sea la tienda o un
-                        // colaborador. Verla (GET) es público, como el resto de la vitrina.
+                        // colaborador, o quien edita las categorías y la portada. Verla (GET) es público, como el resto de la vitrina.
                         .requestMatchers(HttpMethod.POST, "/api/productos/imagenes")
-                        .hasAnyAuthority("PERMISO_PRODUCTOS_GESTIONAR", "PERMISO_PRODUCTOS_PROPIOS")
+                        .hasAnyAuthority("PERMISO_PRODUCTOS_GESTIONAR", "PERMISO_PRODUCTOS_PROPIOS",
+                                "PERMISO_CATEGORIAS_GESTIONAR", "PERMISO_TIENDA_GESTIONAR")
                         // Vitrina pública: cualquiera puede navegar el catálogo y leer
                         // las guías de ayuda que estén publicadas.
                         .requestMatchers(HttpMethod.GET, "/api/productos/**", "/api/categorias/**",
                                 "/api/marcas/**", "/api/guias", "/api/guias/*",
-                                "/api/valoraciones/top")
+                                "/api/valoraciones/top", "/api/tienda", "/api/preguntas",
+                                "/api/tiendas", "/api/tiendas/*", "/api/tiendas/*/productos",
+                                // Cómo se paga y cuánto cuesta el envío se mira ANTES de
+                                // tener cuenta, y la web lo enseña en el pie.
+                                "/api/metodos-pago", "/api/envios/tarifa")
                         .permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/chatbot/**").permitAll()
                         // IA aplicada: lo que usa un visitante es público; redactar y

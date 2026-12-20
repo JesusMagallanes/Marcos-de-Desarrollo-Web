@@ -850,7 +850,7 @@ public class RecomendacionService {
                         razonesDe(combinados), scoresDe(combinados), conPerfilAqui));
 
         return armar(HOME_S, modulo, null,
-                "Bien valorado y con la ficha completa", elegidos);
+                "Según lo que se valora y lo que acaba de llegar", elegidos);
     }
 
     /* ══════════════ Etapa D · diversificación ══════════════ */

@@ -79,15 +79,18 @@ public class AsistenteChat {
     private final InterpreteBusqueda interprete;
     private final ProductoService productos;
     private final ComprasDelCliente compras;
+    private final InformacionTienda informacion;
     private final JsonMapper json;
 
-    public AsistenteChat(ClienteIa ia, GuardiaPrompt guardia, InterpreteBusqueda interprete,
-            ProductoService productos, ComprasDelCliente compras, JsonMapper json) {
+    AsistenteChat(ClienteIa ia, GuardiaPrompt guardia, InterpreteBusqueda interprete,
+            ProductoService productos, ComprasDelCliente compras,
+            InformacionTienda informacion, JsonMapper json) {
         this.ia = ia;
         this.guardia = guardia;
         this.interprete = interprete;
         this.productos = productos;
         this.compras = compras;
+        this.informacion = informacion;
         this.json = json;
     }
 
@@ -192,7 +195,7 @@ public class AsistenteChat {
 
                 Responde SOLO un objeto JSON:
                 {"respuesta": "texto para el cliente", "productos": [ids de la lista, en orden de recomendación, máximo 4]}
-                """.formatted(ChatbotService.informacionTiendaEnTexto(), GuardiaPrompt.REGLA_DATOS);
+                """.formatted(informacion.enTexto(), GuardiaPrompt.REGLA_DATOS);
     }
 
     private String usuario(String mensaje, String conversacion, List<ProductoResponse> candidatos) {
@@ -245,6 +248,7 @@ public class AsistenteChat {
                 saber algo (una fecha de entrega que no consta), dilo y sugiere "Mis compras".
                 Estados: PENDIENTE = pago sin completar; CONFIRMADO = contra entrega, en preparación;
                 PAGADO = pagado, en preparación; EN_TRANSITO = en camino; ENTREGADO; CANCELADO.
+                Un pedido puede tener varios envíos, uno por tienda: si van distintos, dilo por tienda.
                 No uses markdown ni HTML.
                 %s
 
@@ -271,10 +275,9 @@ public class AsistenteChat {
      * personales, no llega al modelo sin que alguien lo añada aquí.
      */
     List<Map<String, Object>> resumenPedidos(PedidosDelCliente datos) {
-        Map<Object, Map<String, Object>> envioPorPedido = new LinkedHashMap<>();
-        for (Map<String, Object> e : datos.envios()) {
-            envioPorPedido.put(String.valueOf(e.get("pedidoId")), e);
-        }
+        // Uno por tienda: un pedido puede llegar en varios paquetes.
+        Map<String, List<Map<String, Object>>> enviosPorPedido = datos.envios().stream()
+                .collect(Collectors.groupingBy(e -> String.valueOf(e.get("pedidoId"))));
         return datos.pedidos().stream()
                 .limit(PEDIDOS_RECIENTES)
                 .map(p -> {
@@ -290,16 +293,23 @@ public class AsistenteChat {
                                 .map(d -> ((Map<?, ?>) d).get("cantidad") + " x " + ((Map<?, ?>) d).get("productoNombre"))
                                 .toList());
                     }
-                    Map<String, Object> envio = envioPorPedido.get(String.valueOf(p.get("id")));
-                    if (envio != null) {
-                        m.put("envio", envio.get("estadoEnvio"));
-                        m.put("envioProgramado", envio.get("fechaEnvioProgramado"));
-                        m.put("entregado", envio.get("fechaEnvioEntregado"));
-                        m.put("distrito", envio.get("distrito"));
+                    List<Map<String, Object>> envios = enviosPorPedido.get(String.valueOf(p.get("id")));
+                    if (envios != null) {
+                        m.put("envios", envios.stream().map(AsistenteChat::resumenEnvio).toList());
                     }
                     return m;
                 })
                 .toList();
+    }
+
+    private static Map<String, Object> resumenEnvio(Map<String, Object> envio) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("tienda", envio.get("tienda"));
+        m.put("estado", envio.get("estadoEnvio"));
+        m.put("programado", envio.get("fechaEnvioProgramado"));
+        m.put("entregado", envio.get("fechaEnvioEntregado"));
+        m.put("distrito", envio.get("distrito"));
+        return m;
     }
 
     /* ══════════════ Piezas ══════════════ */

@@ -12,7 +12,9 @@ public enum EstadoModeracion {
 
     PENDIENTE,
     APROBADO,
-    RECHAZADO;
+    RECHAZADO,
+    /** Estaba aprobado, pero la tienda de su vendedor está suspendida. Al reactivarla, vuelve. */
+    SUSPENDIDO;
 
     /** Lo único que ve quien entra en la tienda. */
     public boolean esVisibleAlPublico() {

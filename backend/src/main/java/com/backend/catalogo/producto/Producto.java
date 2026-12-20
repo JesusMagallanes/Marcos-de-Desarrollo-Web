@@ -119,8 +119,8 @@ public class Producto {
      * dentro de una columna: una violación de 1FN que impedía filtrar, comparar
      * y unificar el vocabulario. Ver la migración V19.
      *
-     * <p>{@code specifications} sigue existiendo y se compone A PARTIR de esto
-     * para no romper el frontend ni la app móvil; se retira en la etapa 3.
+     * <p>{@code specifications} sigue siendo lo que escribe el formulario; al
+     * guardar, {@code FichaTecnica} saca de ahí estas filas.
      */
     @OneToMany(mappedBy = "producto", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("posicion ASC")

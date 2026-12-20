@@ -47,7 +47,7 @@ class RevisorModeracionTest {
         productos = mock(ProductoService.class);
         valoraciones = mock(ValoracionService.class);
         CategoriaService categorias = mock(CategoriaService.class);
-        when(categorias.obtener(1L)).thenReturn(new CategoriaResponse(1L, "Laptops", "laptops", "", "", null));
+        when(categorias.obtener(1L)).thenReturn(new CategoriaResponse(1L, "Laptops", "laptops", "", "", null, null, 1));
         when(productos.buscar(any(), eq("laptops"), any(), anyInt(), anyInt()))
                 .thenReturn(new PaginaResponse<>(List.of(), 0, 60, 0, 0));
         revisor = new RevisorModeracion(ia, new GuardiaPrompt(), productos, categorias, valoraciones);

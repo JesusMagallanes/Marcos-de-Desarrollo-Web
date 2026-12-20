@@ -2,6 +2,7 @@ package com.backend.catalogo.marca;
 
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.springframework.cache.annotation.CacheEvict;
@@ -30,13 +31,19 @@ public class MarcaService {
 
     @Cacheable(cacheNames = CacheConfig.MARCAS, key = "'todas'")
     public List<MarcaResponse> listar() {
-        return repositorio.listarConCategorias().stream().map(MarcaResponse::desde).toList();
+        return responder(repositorio.listarConCategorias());
     }
 
     @Cacheable(cacheNames = CacheConfig.MARCAS, key = "'categoria:' + #categoriaId")
     public List<MarcaResponse> listarPorCategoria(Long categoriaId) {
-        return repositorio.listarPorCategoria(categoriaId).stream()
-                .map(MarcaResponse::desde)
+        return responder(repositorio.listarPorCategoria(categoriaId));
+    }
+
+    private List<MarcaResponse> responder(List<Marca> marcas) {
+        Map<Long, Long> totales = repositorio.contarProductos().stream()
+                .collect(Collectors.toMap(f -> (Long) f[0], f -> (Long) f[1]));
+        return marcas.stream()
+                .map(m -> MarcaResponse.desde(m, totales.getOrDefault(m.getId(), 0L)))
                 .toList();
     }
 
@@ -57,7 +64,7 @@ public class MarcaService {
                 .categorias(resolverCategorias(dto))
                 .build();
 
-        return MarcaResponse.desde(repositorio.save(marca));
+        return responder(List.of(repositorio.save(marca))).get(0);
     }
 
     @Transactional
@@ -78,7 +85,7 @@ public class MarcaService {
         marca.getCategorias().clear();
         marca.getCategorias().addAll(resolverCategorias(dto));
 
-        return MarcaResponse.desde(repositorio.save(marca));
+        return responder(List.of(repositorio.save(marca))).get(0);
     }
 
     /**

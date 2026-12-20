@@ -46,7 +46,7 @@ class ExplicadorRecomendacionTest {
                 null, null, null, null, null, BigDecimal.TEN, false, null, null, null, List.of(), 2, 1L, "Laptops",
                 2L, "ASUS", null, EstadoModeracion.APROBADO, null,
                 List.of(new AtributoValor("ram", "Memoria RAM", "16 GB", null, null))));
-        when(categorias.obtener(1L)).thenReturn(new CategoriaResponse(1L, "Laptops", "laptops", "", "", null));
+        when(categorias.obtener(1L)).thenReturn(new CategoriaResponse(1L, "Laptops", "laptops", "", "", null, null, 1));
         explicador = new ExplicadorRecomendacion(perfiles, productos, categorias, ia, new GuardiaPrompt());
     }
 

@@ -53,12 +53,14 @@ public class CacheConfig {
     /** Listados de categoría/búsqueda y sus facetas, con la petición entera como clave. */
     public static final String LISTADOS = "listados";
     public static final String VALORACIONES = "valoraciones";
+    /** Los datos de la tienda y sus preguntas frecuentes. */
+    public static final String TIENDA = "tienda";
 
     static final Duration VIDA = Duration.ofSeconds(60);
 
     @Bean
     CacheManager cacheManager() {
-        CaffeineCacheManager gestor = new CaffeineCacheManager(CATEGORIAS, MARCAS, GUIAS, PORTADA, SIMILARES, LISTADOS, VALORACIONES);
+        CaffeineCacheManager gestor = new CaffeineCacheManager(CATEGORIAS, MARCAS, GUIAS, PORTADA, SIMILARES, LISTADOS, VALORACIONES, TIENDA);
         gestor.setCaffeine(Caffeine.newBuilder()
                 .expireAfterWrite(VIDA)
                 .maximumSize(2_000)

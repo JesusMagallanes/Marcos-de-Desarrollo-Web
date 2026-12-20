@@ -35,4 +35,13 @@ public interface MarcaRepository extends JpaRepository<Marca, Long> {
      */
     @Query("SELECT DISTINCT m FROM Marca m LEFT JOIN FETCH m.categorias ORDER BY m.name ASC")
     List<Marca> listarConCategorias();
+
+    /** Productos publicados de cada marca: {@code [id, cuántos]}. Las que no tienen, no salen. */
+    @Query("""
+            SELECT p.marca.id, COUNT(p) FROM Producto p
+            WHERE p.marca IS NOT NULL
+              AND p.estadoModeracion = com.backend.catalogo.producto.EstadoModeracion.APROBADO
+            GROUP BY p.marca.id
+            """)
+    List<Object[]> contarProductos();
 }

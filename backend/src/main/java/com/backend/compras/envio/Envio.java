@@ -1,5 +1,7 @@
 package com.backend.compras.envio;
 
+import jakarta.persistence.ManyToOne;
+import com.backend.compras.pedido.PedidoTienda;
 import java.time.Instant;
 import java.math.BigDecimal;
 
@@ -39,9 +41,14 @@ public class Envio {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @OneToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "pedido_id", nullable = false, unique = true)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "pedido_id", nullable = false)
     private Pedido pedido;
+
+    /** La tienda que lo envía y lo que va dentro: un pedido tiene un envío por tienda. */
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "pedido_tienda_id", nullable = false, unique = true)
+    private PedidoTienda parte;
 
     @Column(nullable = false, length = 200)
     private String direccion;
@@ -119,5 +126,13 @@ public class Envio {
     public void marcarEntregado() {
         this.estadoEnvio = EstadoEnvio.ENTREGADO;
         this.fechaEnvioEntregado = Instant.now();
+    }
+
+    public void marcarCancelado() {
+        this.estadoEnvio = EstadoEnvio.CANCELADO;
+    }
+
+    public boolean sigueEnCurso() {
+        return estadoEnvio == EstadoEnvio.PENDIENTE || estadoEnvio == EstadoEnvio.EN_TRANSITO;
     }
 }

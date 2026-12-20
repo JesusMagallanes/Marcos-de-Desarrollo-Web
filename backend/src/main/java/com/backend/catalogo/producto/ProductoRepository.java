@@ -7,9 +7,11 @@ import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import com.backend.catalogo.afiliada.dto.TiendaAfiliadaDtos.ConteoTienda;
 import com.backend.catalogo.inventario.dto.InventarioDtos.ItemInventario;
 import com.backend.catalogo.inventario.dto.InventarioDtos.ResumenInventario;
 
@@ -35,16 +37,16 @@ public interface ProductoRepository extends JpaRepository<Producto, Long> {
             SELECT p FROM Producto p
             LEFT JOIN FETCH p.categoria c
             LEFT JOIN FETCH p.marca
-            WHERE c.slug = :slug
+            WHERE c.id IN :categorias
               AND p.estadoModeracion = com.backend.catalogo.producto.EstadoModeracion.APROBADO
             ORDER BY p.id
             """,
             countQuery = """
                     SELECT COUNT(p) FROM Producto p
-                    WHERE p.categoria.slug = :slug
+                    WHERE p.categoria.id IN :categorias
                       AND p.estadoModeracion = com.backend.catalogo.producto.EstadoModeracion.APROBADO
                     """)
-    Page<Producto> listarPorCategoriaSlug(@Param("slug") String slug, Pageable pageable);
+    Page<Producto> listarPorCategorias(@Param("categorias") List<Long> categorias, Pageable pageable);
 
     /**
      * La vitrina, por páginas.
@@ -352,7 +354,7 @@ public interface ProductoRepository extends JpaRepository<Producto, Long> {
     @Query(value = """
             SELECT p.id FROM Producto p LEFT JOIN p.marca m
             WHERE p.estadoModeracion = com.backend.catalogo.producto.EstadoModeracion.APROBADO
-              AND (CAST(:slug AS string) IS NULL OR p.categoria.slug = :slug)
+              AND (:todasLasCategorias = TRUE OR p.categoria.id IN :categorias)
               AND (CAST(:texto AS string) IS NULL
                    OR LOWER(p.name) LIKE LOWER(CONCAT('%', CAST(:texto AS string), '%'))
                    OR LOWER(p.description) LIKE LOWER(CONCAT('%', CAST(:texto AS string), '%'))
@@ -372,7 +374,7 @@ public interface ProductoRepository extends JpaRepository<Producto, Long> {
             countQuery = """
                     SELECT COUNT(p) FROM Producto p LEFT JOIN p.marca m
                     WHERE p.estadoModeracion = com.backend.catalogo.producto.EstadoModeracion.APROBADO
-                      AND (CAST(:slug AS string) IS NULL OR p.categoria.slug = :slug)
+                      AND (:todasLasCategorias = TRUE OR p.categoria.id IN :categorias)
                       AND (CAST(:texto AS string) IS NULL
                            OR LOWER(p.name) LIKE LOWER(CONCAT('%', CAST(:texto AS string), '%'))
                            OR LOWER(p.description) LIKE LOWER(CONCAT('%', CAST(:texto AS string), '%'))
@@ -389,7 +391,9 @@ public interface ProductoRepository extends JpaRepository<Producto, Long> {
                                        AND CONCAT(pa.atributo.codigo, ':', pa.valor) IN :atributos
                            ) = :numAtributos)
                     """)
-    Page<Long> filtrar(@Param("texto") String texto, @Param("slug") String slug,
+    Page<Long> filtrar(@Param("texto") String texto,
+            @Param("todasLasCategorias") boolean todasLasCategorias,
+            @Param("categorias") List<Long> categorias,
             @Param("precioMin") java.math.BigDecimal precioMin,
             @Param("precioMax") java.math.BigDecimal precioMax,
             @Param("sinMarcas") boolean sinMarcas, @Param("marcaIds") List<Long> marcaIds,
@@ -404,7 +408,7 @@ public interface ProductoRepository extends JpaRepository<Producto, Long> {
     @Query(value = """
             SELECT p.id FROM Producto p LEFT JOIN p.marca m
             WHERE p.estadoModeracion = com.backend.catalogo.producto.EstadoModeracion.APROBADO
-              AND (CAST(:slug AS string) IS NULL OR p.categoria.slug = :slug)
+              AND (:todasLasCategorias = TRUE OR p.categoria.id IN :categorias)
               AND (CAST(:texto AS string) IS NULL
                    OR LOWER(p.name) LIKE LOWER(CONCAT('%', CAST(:texto AS string), '%'))
                    OR LOWER(p.description) LIKE LOWER(CONCAT('%', CAST(:texto AS string), '%'))
@@ -421,7 +425,9 @@ public interface ProductoRepository extends JpaRepository<Producto, Long> {
                        AND CONCAT(pa.atributo.codigo, ':', pa.valor) IN :atributos
                    ) = :numAtributos)
             """)
-    List<Long> filtrarTodos(@Param("texto") String texto, @Param("slug") String slug,
+    List<Long> filtrarTodos(@Param("texto") String texto,
+            @Param("todasLasCategorias") boolean todasLasCategorias,
+            @Param("categorias") List<Long> categorias,
             @Param("precioMin") java.math.BigDecimal precioMin,
             @Param("precioMax") java.math.BigDecimal precioMax,
             @Param("sinMarcas") boolean sinMarcas, @Param("marcaIds") List<Long> marcaIds,
@@ -459,4 +465,47 @@ public interface ProductoRepository extends JpaRepository<Producto, Long> {
 
     /** Cuántos lleva publicados, para el tope por colaborador. */
     long countByPropietarioId(Long propietarioId);
+
+    /* ── Tiendas afiliadas ── */
+
+    /** Lo que una tienda tiene a la venta, por páginas. Solo ids, como {@link #filtrar}. */
+    @Query("""
+            SELECT p.id FROM Producto p
+            WHERE p.propietarioId = :propietarioId
+              AND p.estadoModeracion = com.backend.catalogo.producto.EstadoModeracion.APROBADO
+            """)
+    Page<Long> idsEnVentaDe(@Param("propietarioId") Long propietarioId, Pageable pagina);
+
+    @Query("""
+            SELECT new com.backend.catalogo.afiliada.dto.TiendaAfiliadaDtos$ConteoTienda(
+                p.propietarioId,
+                SUM(CASE WHEN p.estadoModeracion = com.backend.catalogo.producto.EstadoModeracion.APROBADO
+                         THEN 1L ELSE 0L END),
+                SUM(CASE WHEN p.estadoModeracion = com.backend.catalogo.producto.EstadoModeracion.PENDIENTE
+                         THEN 1L ELSE 0L END),
+                COUNT(p), SUM(p.stock))
+            FROM Producto p
+            WHERE p.propietarioId IN :propietarios
+            GROUP BY p.propietarioId
+            """)
+    List<ConteoTienda> contarPorPropietario(@Param("propietarios") List<Long> propietarios);
+
+    /** Al suspender su tienda. Lo pendiente y lo rechazado se queda como está. */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("""
+            UPDATE VERSIONED Producto p
+            SET p.estadoModeracion = com.backend.catalogo.producto.EstadoModeracion.SUSPENDIDO
+            WHERE p.propietarioId = :propietarioId
+              AND p.estadoModeracion = com.backend.catalogo.producto.EstadoModeracion.APROBADO
+            """)
+    int retirarDeLaVenta(@Param("propietarioId") Long propietarioId);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("""
+            UPDATE VERSIONED Producto p
+            SET p.estadoModeracion = com.backend.catalogo.producto.EstadoModeracion.APROBADO
+            WHERE p.propietarioId = :propietarioId
+              AND p.estadoModeracion = com.backend.catalogo.producto.EstadoModeracion.SUSPENDIDO
+            """)
+    int devolverALaVenta(@Param("propietarioId") Long propietarioId);
 }

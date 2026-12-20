@@ -1,5 +1,8 @@
 package com.backend.compras;
 
+import java.math.BigDecimal;
+import com.backend.catalogo.tienda.TiendaService;
+import com.backend.catalogo.afiliada.TiendaAfiliadaRepository;
 import java.util.List;
 
 import org.springframework.stereotype.Component;
@@ -32,10 +35,32 @@ public class CatalogoInterno {
 
     private final ProductoService productos;
     private final InventarioService inventario;
+    private final TiendaAfiliadaRepository afiliadas;
+    private final TiendaService madre;
 
     /** Precios y stock vigentes. Es la fuente de verdad para calcular totales. */
     public List<LineaPrecio> precios(List<Long> productoIds) {
         return productoIds.isEmpty() ? List.of() : productos.precios(productoIds);
+    }
+
+    /**
+     * Quién vende: nombre, página y tarifa de envío.
+     *
+     * @param slug       {@code null} en la tienda madre
+     * @param costoEnvio {@code null} si no ha puesto tarifa y vale la de la madre
+     */
+    public record Vendedor(String nombre, String slug, BigDecimal costoEnvio, BigDecimal envioGratisDesde) {
+    }
+
+    /** @param propietarioId {@code null} es la tienda madre */
+    public Vendedor vendedor(Long propietarioId) {
+        if (propietarioId == null) {
+            return new Vendedor(madre.obtener().nombre(), null, null, null);
+        }
+        return afiliadas.findByPropietarioId(propietarioId)
+                .map(t -> new Vendedor(t.getNombre(), t.getSlug(), t.getCostoEnvio(), t.getEnvioGratisDesde()))
+                // Publicó antes de que hubiera tiendas y todavía no ha creado la suya.
+                .orElseGet(() -> new Vendedor("Vendedor independiente", null, null, null));
     }
 
     /** Aparta el stock. Idempotente por {@code referencia}. */
@@ -58,6 +83,11 @@ public class CatalogoInterno {
      */
     public void anularReserva(String referencia) {
         inventario.anular(referencia);
+    }
+
+    /** Lo mismo, solo con algunos productos: los de la tienda que no va a enviar. */
+    public void anularReserva(String referencia, List<Long> productoIds) {
+        inventario.anular(referencia, productoIds);
     }
 
     /**

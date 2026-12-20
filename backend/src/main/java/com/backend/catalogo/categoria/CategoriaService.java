@@ -1,6 +1,9 @@
 package com.backend.catalogo.categoria;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -25,16 +28,60 @@ public class CategoriaService {
 
     @Cacheable(CacheConfig.CATEGORIAS)
     public List<CategoriaResponse> listar() {
-        return repositorio.findAllByOrderByNameAsc().stream().map(CategoriaResponse::desde).toList();
+        List<Categoria> todas = repositorio.findAllByOrderByNameAsc();
+        Map<Long, Long> totales = totales(todas);
+        return todas.stream()
+                .map(c -> CategoriaResponse.desde(c, totales.getOrDefault(c.getId(), 0L)))
+                .toList();
+    }
+
+    /**
+     * La categoría y todo lo que cuelga de ella, por id. Vacía si el slug no existe.
+     *
+     * <p>Los productos se dan de alta en las hojas («Laptops»), así que quien entra en
+     * «Computación» veía una página vacía.
+     */
+    @Cacheable(cacheNames = CacheConfig.CATEGORIAS, key = "'rama:' + #slug")
+    public List<Long> rama(String slug) {
+        List<Categoria> todas = repositorio.findAllByOrderByNameAsc();
+        List<Long> rama = new ArrayList<>(todas.stream()
+                .filter(c -> c.getSlug().equals(slug)).map(Categoria::getId).toList());
+        for (int i = 0; i < rama.size(); i++) {
+            Long padre = rama.get(i);
+            todas.stream()
+                    .filter(c -> c.getPadre() != null && c.getPadre().getId().equals(padre))
+                    .map(Categoria::getId)
+                    .forEach(rama::add);
+        }
+        return List.copyOf(rama);
+    }
+
+    /** Productos por categoría, sumando hacia arriba: los de «Laptops» cuentan en «Computación». */
+    private Map<Long, Long> totales(List<Categoria> todas) {
+        Map<Long, Long> padreDe = new HashMap<>();
+        todas.forEach(c -> padreDe.put(c.getId(), c.getPadre() == null ? null : c.getPadre().getId()));
+
+        Map<Long, Long> totales = new HashMap<>();
+        for (Object[] fila : repositorio.contarProductos()) {
+            for (Long id = (Long) fila[0]; id != null; id = padreDe.get(id)) {
+                totales.merge(id, (Long) fila[1], Long::sum);
+            }
+        }
+        return totales;
+    }
+
+    private CategoriaResponse responder(Categoria categoria) {
+        return CategoriaResponse.desde(categoria,
+                totales(repositorio.findAllByOrderByNameAsc()).getOrDefault(categoria.getId(), 0L));
     }
 
     public CategoriaResponse obtener(Long id) {
-        return CategoriaResponse.desde(buscar(id));
+        return responder(buscar(id));
     }
 
     public CategoriaResponse obtenerPorSlug(String slug) {
         return repositorio.findBySlug(slug)
-                .map(CategoriaResponse::desde)
+                .map(this::responder)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Categoría '" + slug + "' no encontrada"));
     }
 
@@ -63,10 +110,11 @@ public class CategoriaService {
                 .slug(dto.slug())
                 .description(dto.description())
                 .icono(dto.icono())
+                .imagenUrl(dto.imagenUrl())
                 .padre(dto.padreId() == null ? null : buscar(dto.padreId()))
                 .build();
 
-        return CategoriaResponse.desde(repositorio.save(categoria));
+        return responder(repositorio.save(categoria));
     }
 
     @Transactional
@@ -85,9 +133,10 @@ public class CategoriaService {
         categoria.setSlug(dto.slug());
         categoria.setDescription(dto.description());
         categoria.setIcono(dto.icono());
+        categoria.setImagenUrl(dto.imagenUrl());
         categoria.setPadre(resolverPadre(categoria, dto.padreId()));
 
-        return CategoriaResponse.desde(repositorio.save(categoria));
+        return responder(repositorio.save(categoria));
     }
 
     /**

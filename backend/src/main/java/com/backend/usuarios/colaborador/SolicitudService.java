@@ -68,6 +68,7 @@ public class SolicitudService {
     private final AuditoriaService auditoria;
     private final MetricasSeguridad metricas;
     private final CorreoService correo;
+    private final AperturaDeTienda tiendas;
 
     /**
      * Versión vigente de los términos. Se compara con la que dice el cliente
@@ -320,6 +321,7 @@ public class SolicitudService {
         String anterior = usuario.getRol();
         usuario.setRol(ROL_COLABORADOR);
         usuarioRepositorio.save(usuario);
+        tiendas.abrir(usuario.getId(), solicitud.getNombreComercial());
 
         auditoria.registrar(Evento.COLABORADOR_APROBADO, usuario.getEmailAddress(),
                 "solicitud=%d rol=%s->%s por=%d"

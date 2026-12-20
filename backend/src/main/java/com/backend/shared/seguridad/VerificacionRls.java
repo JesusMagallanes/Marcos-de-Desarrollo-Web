@@ -36,7 +36,9 @@ public class VerificacionRls implements ApplicationRunner {
             "usuarios.usuario", "usuarios.empleado", "usuarios.solicitud_colaborador",
             "usuarios.documento_identidad", "usuarios.token_revocado", "usuarios.codigo_recuperacion",
             "catalogo.producto", "catalogo.producto_imagen", "catalogo.valoracion",
+            "catalogo.movimiento_stock", "catalogo.tienda_afiliada",
             "compras.carrito", "compras.carrito_item", "compras.pedido", "compras.detalle_pedido",
+            "compras.pedido_tienda",
             "compras.envios", "compras.saga_checkout", "compras.clave_idempotencia"
     };
 

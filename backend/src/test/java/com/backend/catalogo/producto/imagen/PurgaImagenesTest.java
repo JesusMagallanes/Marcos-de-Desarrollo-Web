@@ -19,8 +19,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.mock.web.MockMultipartFile;
 
+import com.backend.catalogo.categoria.CategoriaRepository;
 import com.backend.catalogo.producto.ProductoImagenRepository;
 import com.backend.catalogo.producto.ProductoRepository;
+import com.backend.catalogo.afiliada.TiendaAfiliadaRepository;
+import com.backend.catalogo.tienda.TiendaRepository;
 import com.backend.shared.metricas.MetricasSeguridad;
 import com.backend.shared.seguridad.LimitadorPeticiones;
 
@@ -44,6 +47,9 @@ class PurgaImagenesTest {
     private AlmacenImagenes almacen;
     private ProductoRepository productos;
     private ProductoImagenRepository galerias;
+    private CategoriaRepository categorias;
+    private TiendaRepository tiendas;
+    private TiendaAfiliadaRepository afiliadas;
     private PurgaImagenes purga;
 
     @BeforeEach
@@ -53,7 +59,10 @@ class PurgaImagenesTest {
         almacen.prepararCarpeta();
         productos = mock(ProductoRepository.class);
         galerias = mock(ProductoImagenRepository.class);
-        purga = new PurgaImagenes(almacen, productos, galerias);
+        categorias = mock(CategoriaRepository.class);
+        tiendas = mock(TiendaRepository.class);
+        afiliadas = mock(TiendaAfiliadaRepository.class);
+        purga = new PurgaImagenes(almacen, productos, galerias, categorias, tiendas, afiliadas);
     }
 
     @Test
@@ -92,6 +101,22 @@ class PurgaImagenesTest {
 
         assertThat(purga.purgarHuerfanas(Instant.now())).isZero();
         assertThat(ajeno).exists();
+    }
+
+    @Test
+    @DisplayName("la foto de una categoría y la de la portada también están en uso")
+    void fotosDeCategoriaYDeTienda() throws IOException {
+        String deCategoria = subir();
+        String dePortada = subir();
+        Instant haceDiezDias = Instant.now().minus(10, ChronoUnit.DAYS);
+        envejecer(deCategoria, haceDiezDias);
+        envejecer(dePortada, haceDiezDias);
+        when(categorias.imagenesQueEmpiezanPor(anyString()))
+                .thenReturn(List.of(ImagenProductoController.RUTA + "/" + deCategoria));
+        when(tiendas.portadasQueEmpiezanPor(anyString()))
+                .thenReturn(List.of(ImagenProductoController.RUTA + "/" + dePortada));
+
+        assertThat(purga.purgarHuerfanas(Instant.now().minus(7, ChronoUnit.DAYS))).isZero();
     }
 
     private String subir() {

@@ -115,6 +115,10 @@ abstract class PruebaConRls extends PruebaIntegracion {
     }
 
     Long crearProducto(int stock) {
+        return crearProducto(stock, null);
+    }
+
+    Long crearProducto(int stock, Long propietarioId) {
         return ContextoRls.comoSistema(() -> {
             Categoria categoria = categorias.save(Categoria.builder()
                     .name("RLS " + Instant.now()).slug("rls-" + System.nanoTime())
@@ -122,6 +126,7 @@ abstract class PruebaConRls extends PruebaIntegracion {
             return productos.save(Producto.builder()
                     .name("Teclado RLS").description("Prueba").precio(new BigDecimal("100.00"))
                     .stock(stock).categoria(categoria).estadoModeracion(EstadoModeracion.APROBADO)
+                    .propietarioId(propietarioId)
                     .build()).getId();
         });
     }

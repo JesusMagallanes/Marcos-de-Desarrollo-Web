@@ -1,5 +1,7 @@
 package com.backend.compras.pedido;
 
+import java.util.List;
+import com.backend.compras.envio.EstadoEnvio;
 import java.util.Set;
 
 public enum EstadoPedido {
@@ -45,6 +47,21 @@ public enum EstadoPedido {
      */
     public static final Set<EstadoPedido> EN_MIS_COMPRAS =
             Set.of(CONFIRMADO, PAGADO, EN_TRANSITO, ENTREGADO);
+
+    /**
+     * El estado de un pedido según sus envíos: en camino desde que sale el primero y
+     * entregado cuando llega el último. Los cancelados no cuentan, salvo que lo estén todos.
+     */
+    public static EstadoPedido segunEnvios(EstadoPedido actual, List<EstadoEnvio> envios) {
+        List<EstadoEnvio> vivos = envios.stream().filter(e -> e != EstadoEnvio.CANCELADO).toList();
+        if (vivos.isEmpty()) {
+            return CANCELADO;
+        }
+        if (vivos.stream().allMatch(e -> e == EstadoEnvio.ENTREGADO)) {
+            return ENTREGADO;
+        }
+        return vivos.stream().allMatch(e -> e == EstadoEnvio.PENDIENTE) ? actual : EN_TRANSITO;
+    }
 
     /** Transiciones permitidas; evita saltar de ENTREGADO a PENDIENTE. */
     public boolean puedePasarA(EstadoPedido siguiente) {

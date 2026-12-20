@@ -58,6 +58,13 @@ class RutasApiIT extends PruebaIntegracion {
             "/api/pedidos/mios",
             "/api/metodos-pago",
             "/api/envios/mios",
+            "/api/envios/tarifa",
+            "/api/tienda",
+            "/api/tiendas",
+            "/api/tiendas/mia",
+            "/api/envios/ventas",
+            "/api/tiendas/admin",
+            "/api/preguntas",
             "/api/pagos/preferencia",
     })
     void cadaFamiliaDeLaApiTieneControlador(String url) {

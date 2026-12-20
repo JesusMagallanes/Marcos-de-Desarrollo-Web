@@ -3,6 +3,7 @@ package com.backend.compras.envio;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -16,6 +17,7 @@ import com.backend.compras.metodopago.MetodoPagoRepository;
 import com.backend.compras.pedido.EstadoPedido;
 import com.backend.compras.pedido.Pedido;
 import com.backend.compras.pedido.PedidoRepository;
+import com.backend.compras.pedido.PedidoTienda;
 
 /**
  * Integración contra PostgreSQL real: verifica que la máquina de estados
@@ -57,7 +59,7 @@ class EnvioRepositoryIT extends PruebaIntegracion {
     }
 
     private Pedido crearPedido() {
-        return pedidoRepositorio.save(Pedido.builder()
+        return conParte(Pedido.builder()
                 .usuarioId(1L)
                 .metodoPago(metodoPago)
                 .estado(EstadoPedido.PAGADO)
@@ -67,12 +69,20 @@ class EnvioRepositoryIT extends PruebaIntegracion {
                 .build());
     }
 
+    /** Todo envío cuelga de la parte de una tienda; aquí, la madre. */
+    private Pedido conParte(Pedido pedido) {
+        pedido.agregarParte(PedidoTienda.builder().tiendaNombre("SmartZone")
+                .subtotal(pedido.getSubtotal()).costoEnvio(pedido.getCostoEnvio())
+                .contraEntrega(true).creadoEn(Instant.now()).build());
+        return pedidoRepositorio.save(pedido);
+    }
+
     @Test
     @DisplayName("un envío se crea PENDIENTe y se puede avanzar a EN_TRANSITO")
     void cicloVidaBasico() {
         Pedido pedido = crearPedido();
         Envio envio = envioRepositorio.save(Envio.builder()
-                .pedido(pedido)
+                .pedido(pedido).parte(pedido.getPartes().get(0))
                 .direccion("Av Lima 123")
                 .estadoEnvio(EstadoEnvio.PENDIENTE)
                 .build());
@@ -93,7 +103,7 @@ class EnvioRepositoryIT extends PruebaIntegracion {
     void marcarEntregado() {
         Pedido pedido = crearPedido();
         Envio envio = envioRepositorio.save(Envio.builder()
-                .pedido(pedido)
+                .pedido(pedido).parte(pedido.getPartes().get(0))
                 .direccion("Av Lima 123")
                 .estadoEnvio(EstadoEnvio.PENDIENTE)
                 .build());
@@ -108,36 +118,37 @@ class EnvioRepositoryIT extends PruebaIntegracion {
     }
 
     @Test
-    @DisplayName("findByPedidoId encuentra el envío de un pedido")
+    @DisplayName("existsByPedidoId sabe si un pedido ya tiene envíos")
     void buscarPorPedido() {
         Pedido pedido = crearPedido();
         envioRepositorio.save(Envio.builder()
-                .pedido(pedido)
+                .pedido(pedido).parte(pedido.getPartes().get(0))
                 .direccion("Av Lima 123")
                 .estadoEnvio(EstadoEnvio.PENDIENTE)
                 .build());
 
-        assertThat(envioRepositorio.findByPedidoId(pedido.getId())).isPresent();
-        assertThat(envioRepositorio.findByPedidoId(999L)).isEmpty();
+        assertThat(envioRepositorio.existsByPedidoId(pedido.getId())).isTrue();
+        assertThat(envioRepositorio.existsByPedidoId(999L)).isFalse();
     }
 
     @Test
-    @DisplayName("findByEstadoEnvioOrderByIdDesc filtra por estado")
+    @DisplayName("listar filtra por estado")
     void filtrarPorEstado() {
         Pedido p1 = crearPedido();
         Pedido p2 = Pedido.builder()
                 .usuarioId(2L).metodoPago(metodoPago).estado(EstadoPedido.PAGADO)
                 .subtotal(new BigDecimal("50.00")).costoEnvio(new BigDecimal("15.00"))
                 .total(new BigDecimal("65.00")).build();
-        p2 = pedidoRepositorio.save(p2);
+        p2 = conParte(p2);
 
         envioRepositorio.save(Envio.builder()
-                .pedido(p1).direccion("Dir 1").estadoEnvio(EstadoEnvio.PENDIENTE).build());
+                .pedido(p1).parte(p1.getPartes().get(0)).direccion("Dir 1").estadoEnvio(EstadoEnvio.PENDIENTE).build());
         envioRepositorio.save(Envio.builder()
-                .pedido(p2).direccion("Dir 2").estadoEnvio(EstadoEnvio.EN_TRANSITO).build());
+                .pedido(p2).parte(p2.getPartes().get(0)).direccion("Dir 2").estadoEnvio(EstadoEnvio.EN_TRANSITO).build());
 
-        assertThat(envioRepositorio.findByEstadoEnvioOrderByIdDesc(EstadoEnvio.PENDIENTE)).hasSize(1);
-        assertThat(envioRepositorio.findByEstadoEnvioOrderByIdDesc(EstadoEnvio.EN_TRANSITO)).hasSize(1);
-        assertThat(envioRepositorio.findByEstadoEnvioOrderByIdDesc(EstadoEnvio.ENTREGADO)).isEmpty();
+        assertThat(envioRepositorio.listar(EstadoEnvio.PENDIENTE)).hasSize(1);
+        assertThat(envioRepositorio.listar(EstadoEnvio.EN_TRANSITO)).hasSize(1);
+        assertThat(envioRepositorio.listar(EstadoEnvio.ENTREGADO)).isEmpty();
+        assertThat(envioRepositorio.listar(null)).hasSize(2);
     }
 }

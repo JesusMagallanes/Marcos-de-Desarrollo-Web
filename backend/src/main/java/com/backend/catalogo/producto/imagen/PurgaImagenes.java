@@ -6,6 +6,7 @@ import java.nio.file.Path;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
 
@@ -13,22 +14,25 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+import com.backend.catalogo.afiliada.TiendaAfiliadaRepository;
+import com.backend.catalogo.categoria.CategoriaRepository;
 import com.backend.catalogo.producto.ProductoImagenRepository;
 import com.backend.catalogo.producto.ProductoRepository;
+import com.backend.catalogo.tienda.TiendaRepository;
 import com.backend.shared.seguridad.ContextoRls;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * Retira las fotos que se subieron y ningún producto llegó a usar.
+ * Retira las fotos que se subieron y nadie llegó a usar.
  *
  * <p>Subir va antes que guardar el formulario, así que siempre habrá fotos
  * huérfanas: la de quien cambió de idea, la que se subió dos veces, la del
  * formulario que se cerró sin guardar. Sin esto el volumen solo crece.
  *
  * <p>Se borra lo que lleva más de unos días en disco y no aparece ni como
- * imagen principal ni en ninguna galería. El plazo de gracia existe porque la
+ * imagen principal, ni en ninguna galería, ni en una categoría, ni en la portada, ni en una tienda afiliada. El plazo de gracia existe porque la
  * foto se sube ANTES de que exista el producto que la referencia: purgar al
  * instante borraría la foto de un formulario a medio rellenar.
  *
@@ -46,6 +50,9 @@ public class PurgaImagenes {
     private final AlmacenImagenes almacen;
     private final ProductoRepository productos;
     private final ProductoImagenRepository galerias;
+    private final CategoriaRepository categorias;
+    private final TiendaRepository tiendas;
+    private final TiendaAfiliadaRepository afiliadas;
 
     @Value("${smartzone.imagenes.dias-huerfanas:7}")
     private int diasHuerfanas;
@@ -62,7 +69,7 @@ public class PurgaImagenes {
     }
 
     /**
-     * Borra los ficheros anteriores al corte que ningún producto referencia.
+     * Borra los ficheros anteriores al corte que nadie referencia.
      *
      * <p>Sin {@code @Transactional} a propósito: llamado desde {@link #purgar}
      * no atravesaría el proxy y la anotación no haría nada. Cada consulta del
@@ -73,9 +80,12 @@ public class PurgaImagenes {
     public int purgarHuerfanas(Instant corte) {
         Set<String> enUso = new HashSet<>();
         String prefijo = ImagenProductoController.RUTA + "/";
-        productos.imagenesPrincipalesQueEmpiezanPor(prefijo)
-                .forEach(url -> enUso.add(url.substring(prefijo.length())));
-        galerias.urlsQueEmpiezanPor(prefijo)
+        Stream.of(productos.imagenesPrincipalesQueEmpiezanPor(prefijo),
+                galerias.urlsQueEmpiezanPor(prefijo),
+                categorias.imagenesQueEmpiezanPor(prefijo),
+                tiendas.portadasQueEmpiezanPor(prefijo),
+                afiliadas.imagenesQueEmpiezanPor(prefijo))
+                .flatMap(List::stream)
                 .forEach(url -> enUso.add(url.substring(prefijo.length())));
 
         Path raiz = almacen.raiz();

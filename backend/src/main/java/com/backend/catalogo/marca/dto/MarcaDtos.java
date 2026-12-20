@@ -29,12 +29,14 @@ public final class MarcaDtos {
             String name,
             String descripcion,
             Long categoriaId,
-            List<Long> categoriaIds) {
+            List<Long> categoriaIds,
+            /** Cuántos productos publicados tiene. */
+            long totalProductos) {
 
-        public static MarcaResponse desde(Marca m) {
+        public static MarcaResponse desde(Marca m, long totalProductos) {
             List<Long> ids = m.getCategorias().stream().map(Categoria::getId).toList();
             return new MarcaResponse(m.getId(), m.getName(), m.getDescripcion(),
-                    ids.isEmpty() ? null : ids.get(0), ids);
+                    ids.isEmpty() ? null : ids.get(0), ids, totalProductos);
         }
     }
 

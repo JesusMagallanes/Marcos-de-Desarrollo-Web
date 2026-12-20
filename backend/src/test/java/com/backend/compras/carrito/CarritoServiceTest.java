@@ -27,6 +27,7 @@ import com.backend.compras.carrito.dto.CarritoDtos.CarritoResponse;
 import com.backend.compras.envio.TarifaEnvio;
 import com.backend.catalogo.producto.dto.ProductoDtos.LineaPrecio;
 import com.backend.compras.CatalogoInterno;
+import com.backend.compras.CatalogoInterno.Vendedor;
 import com.backend.shared.error.ConflictoException;
 import com.backend.shared.error.RecursoNoEncontradoException;
 
@@ -64,6 +65,7 @@ class CarritoServiceTest {
         // La tarifa de verdad, no un mock: es una función pura y lo que se quiere
         // comprobar es que el total que se cobra lleve el envío.
         TarifaEnvio tarifa = new TarifaEnvio(new BigDecimal("200.00"), new BigDecimal("15.00"));
+        lenient().when(catalogo.vendedor(null)).thenReturn(new Vendedor("SmartZone", null, null, null));
         servicio = new CarritoService(carritos, items, catalogo, tarifa, entityManager);
     }
 
@@ -81,7 +83,7 @@ class CarritoServiceTest {
 
     private void catalogoResponde(long productoId, String precio, int stock) {
         lenient().when(catalogo.precios(anyList())).thenReturn(
-                List.of(new LineaPrecio(productoId, "Monitor LG", null, new BigDecimal(precio), stock)));
+                List.of(new LineaPrecio(productoId, "Monitor LG", null, new BigDecimal(precio), stock, null)));
     }
 
     /* ══════════════ Agregar ══════════════ */
@@ -239,7 +241,7 @@ class CarritoServiceTest {
         Carrito carrito = carritoCon(item(11L, 300L, 1), item(12L, 999L, 1));
         // Catálogo solo conoce uno de los dos.
         when(catalogo.precios(anyList())).thenReturn(
-                List.of(new LineaPrecio(300L, "Monitor LG", null, new BigDecimal("50.00"), 9)));
+                List.of(new LineaPrecio(300L, "Monitor LG", null, new BigDecimal("50.00"), 9, null)));
 
         CarritoResponse respuesta = servicio.construir(carrito);
 
@@ -256,7 +258,7 @@ class CarritoServiceTest {
         when(carritos.findByUsuarioId(USUARIO)).thenReturn(Optional.of(carrito));
         when(items.findByIdAndCarritoId(11L, 5L)).thenReturn(Optional.of(item(11L, 300L, 1)));
         when(catalogo.precios(eq(List.of(300L)))).thenReturn(
-                List.of(new LineaPrecio(300L, "Monitor LG", null, new BigDecimal("50.00"), 2)));
+                List.of(new LineaPrecio(300L, "Monitor LG", null, new BigDecimal("50.00"), 2, null)));
 
         assertThatThrownBy(() -> servicio.cambiarCantidad(USUARIO, 11L, 5))
                 .isInstanceOf(ConflictoException.class)
@@ -283,7 +285,7 @@ class CarritoServiceTest {
         Carrito carrito = carritoCon(item(11L, 300L, 2));
         when(carritos.buscarConItems(USUARIO)).thenReturn(Optional.of(carrito));
         when(catalogo.precios(anyList())).thenReturn(
-                List.of(new LineaPrecio(300L, "Monitor LG", null, new BigDecimal("100.00"), 10)));
+                List.of(new LineaPrecio(300L, "Monitor LG", null, new BigDecimal("100.00"), 10, null)));
 
         CarritoResponse respuesta = servicio.ver(USUARIO);
 

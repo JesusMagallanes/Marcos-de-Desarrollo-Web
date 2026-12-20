@@ -6,6 +6,7 @@ import java.util.Optional;
 
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import com.backend.catalogo.ComprasDelCliente;
 import com.backend.compras.envio.EnvioService;
@@ -35,6 +36,7 @@ public class ComprasDelClienteService implements ComprasDelCliente {
     private final PedidoRepository pedidos;
     private final EnvioService envios;
     private final JsonMapper json;
+    private final TransactionTemplate transaccion;
 
     @Override
     public boolean comproElProducto(Long usuarioId, Long productoId) {
@@ -44,10 +46,11 @@ public class ComprasDelClienteService implements ComprasDelCliente {
     @Override
     public Optional<PedidosDelCliente> pedidosDe(Long usuarioId) {
         try {
-            return Optional.of(new PedidosDelCliente(
+            // En una transacción: las partes de cada pedido se cargan al recorrerlo.
+            return Optional.of(transaccion.execute(estado -> new PedidosDelCliente(
                     json.convertValue(pedidos.listarComprasDeUsuario(usuarioId, EstadoPedido.EN_MIS_COMPRAS)
                             .stream().map(PedidoResponse::desde).toList(), FILAS),
-                    json.convertValue(envios.misEnvios(usuarioId), FILAS)));
+                    json.convertValue(envios.misEnvios(usuarioId), FILAS))));
         } catch (DataAccessException ex) {
             log.warn("No se pudieron consultar los pedidos para el chat: {}", ex.getClass().getSimpleName());
             return Optional.empty();

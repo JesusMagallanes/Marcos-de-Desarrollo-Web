@@ -38,16 +38,23 @@ public class TarifaEnvio {
      * enseñara 15 soles a pagar.
      */
     public BigDecimal para(BigDecimal subtotal) {
-        if (subtotal == null || subtotal.signum() <= 0 || subtotal.compareTo(umbralGratis) >= 0) {
-            return BigDecimal.ZERO;
-        }
-        return costo;
+        return cobrar(subtotal, costo, umbralGratis);
     }
 
-    /** El importe que se cobra de verdad: subtotal más envío. */
-    public BigDecimal total(BigDecimal subtotal) {
-        BigDecimal base = subtotal == null ? BigDecimal.ZERO : subtotal;
-        return base.add(para(base));
+    /**
+     * Lo mismo, con la tarifa de la tienda que envía.
+     *
+     * @param costoPropio  {@code null} si no tiene tarifa: se aplica la de SmartZone
+     * @param gratisDesde  {@code null} si siempre cobra
+     */
+    public BigDecimal para(BigDecimal subtotal, BigDecimal costoPropio, BigDecimal gratisDesde) {
+        return costoPropio == null ? para(subtotal) : cobrar(subtotal, costoPropio, gratisDesde);
+    }
+
+    private static BigDecimal cobrar(BigDecimal subtotal, BigDecimal costo, BigDecimal gratisDesde) {
+        boolean gratis = subtotal == null || subtotal.signum() <= 0
+                || (gratisDesde != null && subtotal.compareTo(gratisDesde) >= 0);
+        return gratis ? BigDecimal.ZERO : costo;
     }
 
     public BigDecimal umbralGratis() {

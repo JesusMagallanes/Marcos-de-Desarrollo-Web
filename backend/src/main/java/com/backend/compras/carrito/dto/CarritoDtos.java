@@ -24,7 +24,25 @@ public final class CarritoDtos {
             BigDecimal precio,
             Integer cantidad,
             String image,
-            Integer stockDisponible) {
+            Integer stockDisponible,
+            /** Quién lo vende: enlaza con {@link GrupoTienda}. */
+            Long propietarioId) {
+    }
+
+    /**
+     * Lo que se compra en una tienda, que llega en su propio paquete y con su envío.
+     *
+     * @param propietarioId    {@code null} es la tienda madre
+     * @param slug             su página; {@code null} en la madre
+     * @param envioGratisDesde {@code null} si siempre lo cobra
+     */
+    public record GrupoTienda(
+            Long propietarioId,
+            String tienda,
+            String slug,
+            BigDecimal subtotal,
+            BigDecimal costoEnvio,
+            BigDecimal envioGratisDesde) {
     }
 
     /**
@@ -41,7 +59,14 @@ public final class CarritoDtos {
             List<ItemResponse> items,
             BigDecimal subtotal,
             BigDecimal costoEnvio,
-            BigDecimal total) {
+            BigDecimal total,
+            /**
+             * Desde qué subtotal el envío es gratis: la web dice cuánto falta. Es
+             * {@code null} con varias tiendas, porque entonces cada una tiene el suyo.
+             */
+            BigDecimal envioGratisDesde,
+            /** Por tienda. Sus envíos suman {@code costoEnvio}. */
+            List<GrupoTienda> tiendas) {
     }
 
     /**

@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface CategoriaRepository extends JpaRepository<Categoria, Long> {
 
@@ -17,4 +19,16 @@ public interface CategoriaRepository extends JpaRepository<Categoria, Long> {
     boolean existsBySlug(String slug);
 
     List<Categoria> findAllByOrderByNameAsc();
+
+    /** Productos publicados colgados directamente de cada categoría: {@code [id, cuántos]}. */
+    @Query("""
+            SELECT p.categoria.id, COUNT(p) FROM Producto p
+            WHERE p.estadoModeracion = com.backend.catalogo.producto.EstadoModeracion.APROBADO
+            GROUP BY p.categoria.id
+            """)
+    List<Object[]> contarProductos();
+
+    /** Para la purga de imágenes: la foto de una categoría sigue en uso. */
+    @Query("SELECT c.imagenUrl FROM Categoria c WHERE c.imagenUrl LIKE CONCAT(:prefijo, '%')")
+    List<String> imagenesQueEmpiezanPor(@Param("prefijo") String prefijo);
 }

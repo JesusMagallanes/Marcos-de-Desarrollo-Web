@@ -11,6 +11,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.backend.compras.carrito.dto.CarritoDtos.GrupoTienda;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -129,8 +130,10 @@ class CheckoutOrquestadorTest {
 
     private CarritoResponse resumen() {
         return new CarritoResponse(
-                List.of(new ItemResponse(11L, 300L, "Laptop", new BigDecimal("100.00"), 1, null, 5)),
-                new BigDecimal("100.00"), new BigDecimal("15.00"), new BigDecimal("115.00"));
+                List.of(new ItemResponse(11L, 300L, "Laptop", new BigDecimal("100.00"), 1, null, 5, null)),
+                new BigDecimal("100.00"), new BigDecimal("15.00"), new BigDecimal("115.00"),
+                new BigDecimal("200.00"), List.of(new GrupoTienda(null, "SmartZone", null,
+                        new BigDecimal("100.00"), new BigDecimal("15.00"), new BigDecimal("200.00"))));
     }
 
     private Carrito carritoConUnItem() {

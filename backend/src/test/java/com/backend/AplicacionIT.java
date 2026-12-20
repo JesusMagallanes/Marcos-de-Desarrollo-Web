@@ -121,14 +121,15 @@ class AplicacionIT extends PruebaIntegracion {
 
     @ParameterizedTest(name = "{0} es pública")
     @ValueSource(strings = {"/api/productos", "/api/categorias", "/api/ubigeo/departamentos",
-            "/api/auth/proveedores", "/api/ia/estado", "/actuator/health"})
+            "/api/auth/proveedores", "/api/ia/estado", "/api/tienda", "/api/preguntas",
+            "/api/metodos-pago", "/api/envios/tarifa", "/actuator/health"})
     void laVitrinaNoPideSesion(String ruta) throws Exception {
         assertThat(pedir("GET", ruta).statusCode()).isEqualTo(200);
     }
 
     @ParameterizedTest(name = "{0} pide sesión")
     @ValueSource(strings = {"/api/carrito", "/api/pedidos/mios", "/api/envios/mios", "/api/usuarios",
-            "/api/roles", "/api/guias/admin", "/api/valoraciones/admin", "/api/productos/mios",
+            "/api/roles", "/api/guias/admin", "/api/preguntas/admin/todas", "/api/envios", "/api/valoraciones/admin", "/api/productos/mios",
             "/api/productos/moderacion", "/api/inventario/precios", "/actuator/prometheus",
             "/api/una-ruta-que-no-existe"})
     void loDemasEstaCerradoPorDefecto(String ruta) throws Exception {
@@ -137,5 +138,20 @@ class AplicacionIT extends PruebaIntegracion {
         assertThat(respuesta.statusCode()).isEqualTo(401);
         assertThat(respuesta.headers().firstValue("Content-Type").orElse(""))
                 .contains("application/problem+json");
+    }
+
+    @Test
+    @DisplayName("leer los métodos de pago es público; tocarlos, o tocar la tienda, no")
+    void leerNoEsEscribir() throws Exception {
+        assertThat(pedir("POST", "/api/metodos-pago").statusCode()).isEqualTo(401);
+        assertThat(pedir("POST", "/api/preguntas").statusCode()).isEqualTo(401);
+        assertThat(pedir("PUT", "/api/tienda").statusCode()).isEqualTo(401);
+    }
+
+    @Test
+    @DisplayName("la tarifa que se anuncia es la que se cobra")
+    void tarifaPublica() throws Exception {
+        assertThat(pedir("GET", "/api/envios/tarifa").body())
+                .contains("\"umbralGratis\":200.00").contains("\"costo\":15.00");
     }
 }

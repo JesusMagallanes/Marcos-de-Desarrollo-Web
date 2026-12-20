@@ -48,9 +48,9 @@ class InterpreteBusquedaTest {
     private InterpreteBusqueda interprete;
 
     private final Vocabulario vocabulario = new Vocabulario(
-            List.of(new CategoriaResponse(1L, "Laptops", "laptops", "", "laptop", null)),
-            List.of(new MarcaResponse(10L, "ASUS", "", 1L, List.of(1L)),
-                    new MarcaResponse(11L, "Lenovo", "", 1L, List.of(1L))),
+            List.of(new CategoriaResponse(1L, "Laptops", "laptops", "", "laptop", null, null, 1)),
+            List.of(new MarcaResponse(10L, "ASUS", "", 1L, List.of(1L), 1),
+                    new MarcaResponse(11L, "Lenovo", "", 1L, List.of(1L), 1)),
             List.of(new FacetaAtributo("ram", "Memoria RAM", null, List.of(new FacetaValor("16 GB", 4), new FacetaValor("8 GB", 9)))),
             Instant.now());
 

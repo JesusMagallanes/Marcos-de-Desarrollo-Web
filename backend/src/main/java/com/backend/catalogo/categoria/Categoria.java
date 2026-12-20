@@ -47,6 +47,10 @@ public class Categoria {
     @Column(length = 60)
     private String icono;
 
+    /** Foto para la portada y la cabecera de su página. Sin ella, solo se ve el nombre. */
+    @Column(name = "imagen_url", length = 1000)
+    private String imagenUrl;
+
     /**
      * Categoría que la contiene. {@code null} = raíz del árbol.
      *

@@ -18,7 +18,7 @@ import com.backend.catalogo.marca.MarcaRepository;
 
 /**
  * Integración contra PostgreSQL real: verifica que buscarConImagenes()
- * carga la galería de imágenes con JOIN FETCH y que listarPorCategoriaSlug()
+ * carga la galería de imágenes con JOIN FETCH y que listarPorCategorias()
  * pagina correctamente.
  */
 @EnabledIf(
@@ -113,17 +113,17 @@ class ProductoRepositoryIT extends PruebaIntegracion {
     }
 
     @Test
-    @DisplayName("listarPorCategoriaSlug pagina correctamente")
+    @DisplayName("listarPorCategorias pagina correctamente")
     void listarPorCategoriaPaginado() {
         Categoria cat = crearCategoria("Monitores", "monitores");
         for (int i = 0; i < 5; i++) {
             crearProducto(cat, "Monitor " + i);
         }
 
-        var pagina0 = productoRepositorio.listarPorCategoriaSlug(
-                "monitores", org.springframework.data.domain.PageRequest.of(0, 2));
-        var pagina1 = productoRepositorio.listarPorCategoriaSlug(
-                "monitores", org.springframework.data.domain.PageRequest.of(1, 2));
+        var pagina0 = productoRepositorio.listarPorCategorias(
+                List.of(cat.getId()), org.springframework.data.domain.PageRequest.of(0, 2));
+        var pagina1 = productoRepositorio.listarPorCategorias(
+                List.of(cat.getId()), org.springframework.data.domain.PageRequest.of(1, 2));
 
         assertThat(pagina0.getContent()).hasSize(2);
         assertThat(pagina0.getTotalElements()).isEqualTo(5);
@@ -133,7 +133,7 @@ class ProductoRepositoryIT extends PruebaIntegracion {
     }
 
     @Test
-    @DisplayName("listarPorCategoriaSlug solo devuelve productos APROBADOS")
+    @DisplayName("listarPorCategorias solo devuelve productos APROBADOS")
     void soloAprobados() {
         Categoria cat = crearCategoria("Test", "test");
         crearProducto(cat, "Aprobado");
@@ -152,8 +152,8 @@ class ProductoRepositoryIT extends PruebaIntegracion {
                 .estadoModeracion(EstadoModeracion.PENDIENTE).build();
         productoRepositorio.save(pendiente);
 
-        var pagina = productoRepositorio.listarPorCategoriaSlug(
-                "test", org.springframework.data.domain.PageRequest.of(0, 10));
+        var pagina = productoRepositorio.listarPorCategorias(
+                List.of(cat.getId()), org.springframework.data.domain.PageRequest.of(0, 10));
 
         assertThat(pagina.getContent()).hasSize(1);
         assertThat(pagina.getContent().get(0).getName()).isEqualTo("Aprobado");

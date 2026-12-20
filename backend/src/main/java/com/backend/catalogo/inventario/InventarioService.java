@@ -1,5 +1,6 @@
 package com.backend.catalogo.inventario;
 
+import java.util.Collection;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -151,6 +152,13 @@ public class InventarioService {
     public void anular(String referencia) {
         devolver(referencia, ReservaStock::retieneStock, ReservaStock.Estado.LIBERADA,
                 "Pedido cancelado");
+    }
+
+    /** Se cancela solo la parte de una tienda: vuelven esos productos y no los demás. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void anular(String referencia, Collection<Long> productoIds) {
+        devolver(referencia, r -> r.retieneStock() && productoIds.contains(r.getProductoId()),
+                ReservaStock.Estado.LIBERADA, "Envío cancelado");
     }
 
     public List<String> referenciasCaducadas() {

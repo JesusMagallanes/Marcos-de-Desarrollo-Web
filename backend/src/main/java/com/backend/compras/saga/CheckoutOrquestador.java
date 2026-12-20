@@ -189,8 +189,10 @@ public class CheckoutOrquestador {
 
         try {
             // Paso 1 — reservar stock.
-            List<AjusteStock> lineas = carrito.getItems().stream()
-                    .map(i -> new AjusteStock(i.getProductoId(), i.getCantidad()))
+            // Solo de lo que se cobra: el carrito puede guardar algo que ya no está a la
+            // venta, y apartarlo lo dejaría bloqueado sin que nadie lo hubiera comprado.
+            List<AjusteStock> lineas = resumen.items().stream()
+                    .map(i -> new AjusteStock(i.productId(), i.cantidad()))
                     .toList();
 
             catalogo.reservarStock(saga.getReferencia(), lineas);

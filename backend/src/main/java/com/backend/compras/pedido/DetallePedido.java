@@ -1,5 +1,6 @@
 package com.backend.compras.pedido;
 
+import jakarta.persistence.CascadeType;
 import java.math.BigDecimal;
 
 import jakarta.persistence.Column;
@@ -35,6 +36,11 @@ public class DetallePedido {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "pedido_id", nullable = false)
     private Pedido pedido;
+
+    /** La tienda que lo vende. En cascada, porque tiene que guardarse antes que la línea. */
+    @ManyToOne(fetch = FetchType.LAZY, optional = false, cascade = CascadeType.PERSIST)
+    @JoinColumn(name = "pedido_tienda_id", nullable = false)
+    private PedidoTienda parte;
 
     @Column(name = "producto_id", nullable = false)
     private Long productoId;

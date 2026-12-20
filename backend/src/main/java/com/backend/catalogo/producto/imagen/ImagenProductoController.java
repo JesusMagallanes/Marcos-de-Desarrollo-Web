@@ -51,7 +51,8 @@ public class ImagenProductoController {
      */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyAuthority('PERMISO_PRODUCTOS_GESTIONAR', 'PERMISO_PRODUCTOS_PROPIOS')")
+    @PreAuthorize("hasAnyAuthority('PERMISO_PRODUCTOS_GESTIONAR', 'PERMISO_PRODUCTOS_PROPIOS',"
+            + " 'PERMISO_CATEGORIAS_GESTIONAR', 'PERMISO_TIENDA_GESTIONAR')")
     public ImagenSubida subir(@RequestPart("archivo") MultipartFile archivo) {
         AlmacenImagenes.Guardada guardada = almacen.guardar(archivo);
         return new ImagenSubida(RUTA + "/" + guardada.ruta(), guardada.tipoMime(),

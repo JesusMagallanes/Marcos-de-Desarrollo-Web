@@ -9,9 +9,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.backend.compras.envio.dto.EnvioDtos.EnvioResponse;
 import com.backend.compras.pedido.Pedido;
+import com.backend.compras.pedido.PedidoTienda;
 import com.backend.compras.saga.SagaCheckout;
-import com.backend.shared.error.ConflictoException;
-import com.backend.shared.error.RecursoNoEncontradoException;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -40,12 +39,14 @@ public class EnvioService {
     private BigDecimal tiendaLon;
 
     public List<EnvioResponse> listar(EstadoEnvio estado) {
-        List<Envio> envios = estado == null
-                ? repositorio.findAll()
-                : repositorio.findByEstadoEnvioOrderByIdDesc(estado);
         // La lista del panel SÍ lleva la distancia: es la pantalla desde la que
         // se organizan los repartos.
-        return envios.stream().map(this::conDistancia).toList();
+        return repositorio.listar(estado).stream().map(this::conDistancia).toList();
+    }
+
+    /** Lo que un vendedor tiene que enviar: su parte de cada pedido, y nada más. */
+    public List<EnvioResponse> ventasDe(Long vendedorId) {
+        return repositorio.listarPorVendedor(vendedorId).stream().map(EnvioResponse::desde).toList();
     }
 
     public List<EnvioResponse> misEnvios(Long usuarioId) {
@@ -60,21 +61,29 @@ public class EnvioService {
      * repartos para agruparlos por zona y decidir qué sale antes.
      */
     public EnvioResponse conDistancia(Envio envio) {
+        // Lo de una afiliada sale de su local, no de la tienda madre.
+        if (envio.getParte().getPropietarioId() != null) {
+            return EnvioResponse.desde(envio);
+        }
         return EnvioResponse.desde(envio,
                 Distancia.desdeLaTienda(tiendaLat, tiendaLon, envio.getLatitud(), envio.getLongitud()));
     }
 
     /**
-     * Se crea al confirmarse el pago, con el destino que el comprador eligió al
+     * Uno por tienda. Se crean al confirmarse el pago, con el destino que el comprador eligió al
      * iniciar el checkout. No se le vuelve a preguntar: en ese momento ya no
      * está en la tienda, y antes esto ponía la cadena literal "Por confirmar",
      * con lo que cada pedido pagado era un pedido que no se podía entregar.
      */
     @Transactional
-    public Envio crearParaPedido(Pedido pedido, SagaCheckout saga) {
-        return repositorio.findByPedidoId(pedido.getId()).orElseGet(() -> {
-            Envio envio = Envio.builder()
+    public void crearParaPedido(Pedido pedido, SagaCheckout saga) {
+        if (repositorio.existsByPedidoId(pedido.getId())) {
+            return;
+        }
+        for (PedidoTienda parte : pedido.getPartes()) {
+            repositorio.save(Envio.builder()
                     .pedido(pedido)
+                    .parte(parte)
                     .direccion(saga.getDireccionEnvio())
                     .referencia(saga.getReferenciaEnvio())
                     .telefonoContacto(saga.getTelefonoContacto())
@@ -89,29 +98,8 @@ public class EnvioService {
                     .latitud(saga.getLatitud())
                     .longitud(saga.getLongitud())
                     .estadoEnvio(EstadoEnvio.PENDIENTE)
-                    .build();
-            log.info("Envío creado para el pedido {}", pedido.getId());
-            return repositorio.save(envio);
-        });
-    }
-
-    @Transactional
-    public EnvioResponse cambiarEstado(Long id, EstadoEnvio nuevoEstado) {
-        Envio envio = repositorio.findById(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Envío " + id + " no encontrado"));
-
-        if (!envio.getEstadoEnvio().puedePasarA(nuevoEstado)) {
-            throw new ConflictoException(
-                    "No se puede cambiar el envío de %s a %s".formatted(
-                            envio.getEstadoEnvio(), nuevoEstado));
+                    .build());
         }
-
-        switch (nuevoEstado) {
-            case EN_TRANSITO -> envio.marcarEnTransito();
-            case ENTREGADO -> envio.marcarEntregado();
-            case PENDIENTE -> envio.setEstadoEnvio(EstadoEnvio.PENDIENTE);
-        }
-
-        return EnvioResponse.desde(repositorio.save(envio));
+        log.info("{} envíos creados para el pedido {}", pedido.getPartes().size(), pedido.getId());
     }
 }

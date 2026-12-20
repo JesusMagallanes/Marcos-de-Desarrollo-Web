@@ -33,6 +33,8 @@ public class AuditoriaService {
         SOLICITUD_COLABORADOR,
         COLABORADOR_APROBADO,
         COLABORADOR_RECHAZADO,
+        TIENDA_SUSPENDIDA,
+        TIENDA_REACTIVADA,
 
         /* Documentos de identidad. La descarga se audita aparte y siempre,
          * incluso cuando la hace el propio dueño: son los datos más sensibles

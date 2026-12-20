@@ -1,5 +1,8 @@
 package com.backend.compras.carrito;
 
+import java.util.Optional;
+import com.backend.compras.carrito.dto.CarritoDtos.GrupoTienda;
+import com.backend.compras.CatalogoInterno.Vendedor;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -189,6 +192,8 @@ public class CarritoService {
         catalogo.precios(ids).forEach(l -> porId.put(l.productoId(), l));
 
         List<ItemResponse> respuesta = new ArrayList<>();
+        // Por vendedor, en el orden en que se añadieron. Vacío es la tienda madre.
+        Map<Optional<Long>, BigDecimal> porTienda = new LinkedHashMap<>();
         BigDecimal subtotal = BigDecimal.ZERO;
 
         for (CarritoItem item : items) {
@@ -209,18 +214,28 @@ public class CarritoService {
                     linea.precio(),
                     item.getCantidad(),
                     linea.imageUrl(),
-                    linea.stock()));
+                    linea.stock(),
+                    linea.propietarioId()));
+            porTienda.merge(Optional.ofNullable(linea.propietarioId()), parcial, BigDecimal::add);
         }
 
-        return conTotales(respuesta, subtotal);
+        List<GrupoTienda> tiendas = porTienda.entrySet().stream()
+                .map(t -> grupo(t.getKey().orElse(null), t.getValue())).toList();
+        BigDecimal envio = tiendas.stream().map(GrupoTienda::costoEnvio).reduce(BigDecimal.ZERO, BigDecimal::add);
+        return new CarritoResponse(respuesta, subtotal, envio, subtotal.add(envio),
+                tiendas.size() == 1 ? tiendas.get(0).envioGratisDesde() : null, tiendas);
     }
 
     private CarritoResponse vacio() {
-        return conTotales(List.of(), BigDecimal.ZERO);
+        return new CarritoResponse(List.of(), BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
+                tarifaEnvio.umbralGratis(), List.of());
     }
 
-    private CarritoResponse conTotales(List<ItemResponse> items, BigDecimal subtotal) {
-        return new CarritoResponse(items, subtotal,
-                tarifaEnvio.para(subtotal), tarifaEnvio.total(subtotal));
+    /** Cada tienda envía lo suyo: su costo y su umbral miran solo lo que se le compra a ella. */
+    private GrupoTienda grupo(Long propietarioId, BigDecimal subtotal) {
+        Vendedor vendedor = catalogo.vendedor(propietarioId);
+        return new GrupoTienda(propietarioId, vendedor.nombre(), vendedor.slug(), subtotal,
+                tarifaEnvio.para(subtotal, vendedor.costoEnvio(), vendedor.envioGratisDesde()),
+                vendedor.costoEnvio() == null ? tarifaEnvio.umbralGratis() : vendedor.envioGratisDesde());
     }
 }

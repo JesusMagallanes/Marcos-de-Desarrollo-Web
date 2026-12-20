@@ -64,6 +64,8 @@ class SolicitudServiceTest {
     private MetricasSeguridad metricas;
     @Mock
     private CorreoService correo;
+    @Mock
+    private AperturaDeTienda tiendas;
 
     private SolicitudService servicio;
 
@@ -73,7 +75,7 @@ class SolicitudServiceTest {
     @BeforeEach
     void prepararServicio() {
         servicio = new SolicitudService(repositorio, documentos, usuarioRepositorio,
-                almacen, auditoria, metricas, correo);
+                almacen, auditoria, metricas, correo, tiendas);
         // La versión de los términos llega por @Value, que no corre sin Spring.
         ReflectionTestUtils.setField(servicio, "terminosVigentes", "2026-08");
     }
@@ -180,6 +182,7 @@ class SolicitudServiceTest {
             return SolicitudColaborador.builder().id(7L).usuarioId(YO)
                     .tipoPersona(TipoPersona.NATURAL).tipoDocumento(TipoDocumento.DNI)
                     .documento("45678912").nombreTitular("Ana Vega Ríos")
+                    .nombreComercial("Taller de Ana")
                     .estado(EstadoSolicitud.PENDIENTE).creadaEn(Instant.now()).build();
         }
 
@@ -195,6 +198,7 @@ class SolicitudServiceTest {
 
             // Esta es la garantía de verdad: nadie se vuelve colaborador a ciegas.
             verify(usuarioRepositorio, never()).save(any());
+            verify(tiendas, never()).abrir(any(), any());
             verify(metricas, never()).cambioRol(anyString());
         }
 
@@ -233,6 +237,7 @@ class SolicitudServiceTest {
             // La métrica es la misma que la del cambio de rol por el panel: si no,
             // el contador excluiría la vía por la que entran casi todos.
             verify(metricas).cambioRol("COLABORADOR");
+            verify(tiendas).abrir(YO, "Taller de Ana");
         }
     }
 

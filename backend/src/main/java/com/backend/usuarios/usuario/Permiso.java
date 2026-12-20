@@ -25,6 +25,7 @@ public enum Permiso {
 
     VALORACIONES_GESTIONAR("Moderar valoraciones", "Comunicación"),
     GUIAS_GESTIONAR("Gestionar guías de ayuda", "Comunicación"),
+    TIENDA_GESTIONAR("Editar los datos de la tienda", "Comunicación"),
 
     METODOS_PAGO_GESTIONAR("Gestionar métodos de pago", "Compras"),
     PEDIDOS_GESTIONAR("Gestionar pedidos", "Compras"),

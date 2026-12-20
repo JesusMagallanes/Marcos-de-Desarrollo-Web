@@ -3,6 +3,7 @@ package com.backend.catalogo.producto;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -11,6 +12,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -19,6 +21,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.backend.catalogo.afiliada.TiendaAfiliada;
+import com.backend.catalogo.afiliada.TiendaAfiliadaRepository;
+import com.backend.catalogo.atributo.FichaTecnica;
 import com.backend.catalogo.categoria.Categoria;
 import com.backend.catalogo.categoria.CategoriaService;
 import com.backend.catalogo.marca.MarcaService;
@@ -56,9 +61,28 @@ class ProductoColaboradorTest {
     private RegistroStock registroStock;
     @Mock
     private ReservaStockRepository reservas;
+    @Mock
+    private FichaTecnica fichaTecnica;
+    @Mock
+    private TiendaAfiliadaRepository tiendas;
 
     @InjectMocks
     private ProductoService servicio;
+
+    @BeforeEach
+    void anaTieneTienda() {
+        lenient().when(tiendas.findByPropietarioId(ANA)).thenReturn(Optional.of(tiendaDeAna()));
+    }
+
+    private static TiendaAfiliada tiendaDeAna() {
+        return TiendaAfiliada.builder().propietarioId(ANA).nombre("Tecno Ana").slug("tecno-ana").build();
+    }
+
+    private void suspenderLaTiendaDeAna() {
+        TiendaAfiliada tienda = tiendaDeAna();
+        tienda.suspender("Vende artículos falsificados");
+        when(tiendas.findByPropietarioId(ANA)).thenReturn(Optional.of(tienda));
+    }
 
     private static final Long ANA = 42L;
     private static final Long BETO = 99L;
@@ -107,6 +131,26 @@ class ProductoColaboradorTest {
             assertThat(guardado.getValue().getEstadoModeracion())
                     .isEqualTo(EstadoModeracion.PENDIENTE);
             assertThat(guardado.getValue().getPropietarioId()).isEqualTo(ANA);
+        }
+
+        @Test
+        @DisplayName("sin tienda no se publica: quien compra no sabría a quién le compra")
+        void sinTienda() {
+            assertThatThrownBy(() -> servicio.crearComoColaborador(BETO, peticion()))
+                    .isInstanceOf(ConflictoException.class)
+                    .hasMessageContaining("crea tu tienda");
+
+            verify(repositorio, never()).save(any());
+        }
+
+        @Test
+        @DisplayName("con la tienda suspendida tampoco")
+        void tiendaSuspendida() {
+            suspenderLaTiendaDeAna();
+
+            assertThatThrownBy(() -> servicio.crearComoColaborador(ANA, peticion()))
+                    .isInstanceOf(ConflictoException.class)
+                    .hasMessageContaining("suspendida");
         }
 
         @Test
@@ -180,6 +224,19 @@ class ProductoColaboradorTest {
             assertThat(pendiente.getEstadoModeracion()).isEqualTo(EstadoModeracion.APROBADO);
             assertThat(pendiente.getModeradoPor()).isEqualTo(ADMIN);
             verify(metricas).moderacionProducto("aprobado");
+        }
+
+        @Test
+        @DisplayName("no se aprueba nada de una tienda suspendida: volvería a la venta")
+        void aprobarConTiendaSuspendida() {
+            Producto pendiente = deAna(EstadoModeracion.PENDIENTE);
+            when(repositorio.findById(2L)).thenReturn(Optional.of(pendiente));
+            suspenderLaTiendaDeAna();
+
+            assertThatThrownBy(() -> servicio.aprobarModeracion(2L, ADMIN))
+                    .isInstanceOf(ConflictoException.class)
+                    .hasMessageContaining("suspendida");
+            assertThat(pendiente.getEstadoModeracion()).isEqualTo(EstadoModeracion.PENDIENTE);
         }
 
         @Test

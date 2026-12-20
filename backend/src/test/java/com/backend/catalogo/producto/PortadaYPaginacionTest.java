@@ -26,6 +26,8 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
+import com.backend.catalogo.afiliada.TiendaAfiliadaRepository;
+import com.backend.catalogo.atributo.FichaTecnica;
 import com.backend.catalogo.categoria.Categoria;
 import com.backend.catalogo.categoria.CategoriaService;
 import com.backend.catalogo.categoria.dto.CategoriaDtos.CategoriaResponse;
@@ -66,12 +68,17 @@ class PortadaYPaginacionTest {
     @Mock
     private ReservaStockRepository reservas;
 
+    @Mock
+    private FichaTecnica fichaTecnica;
+    @Mock
+    private TiendaAfiliadaRepository tiendas;
+
     private ProductoService servicio;
 
     @BeforeEach
     void preparar() {
         servicio = new ProductoService(repositorio, categoriaService, marcaService,
-                valoracionService, metricas, registroStock, reservas);
+                valoracionService, metricas, registroStock, reservas, fichaTecnica, tiendas);
         lenient().when(valoracionService.resumenPorProductos(anyList())).thenReturn(Map.of());
     }
 
@@ -134,7 +141,7 @@ class PortadaYPaginacionTest {
         when(repositorio.listarEnOferta(any(Instant.class), any(Pageable.class)))
                 .thenReturn(List.of(producto(2, "Teclado")));
         when(categoriaService.listar()).thenReturn(
-                List.of(new CategoriaResponse(7L, "Monitores", "monitores", "d", null, null)));
+                List.of(new CategoriaResponse(7L, "Monitores", "monitores", "d", null, null, null, 1)));
         // Los bloques por categoría salen de UNA consulta con ventana: filas
         // [id, categoriaId]. Antes era una consulta por categoría.
         when(repositorio.primerosPorCategoria(12)).thenReturn(List.<Object[]>of(new Object[] { 1L, 7L }));
@@ -165,7 +172,7 @@ class PortadaYPaginacionTest {
         when(repositorio.listarConRelaciones(any(Pageable.class))).thenReturn(new PageImpl<>(List.of()));
         when(repositorio.listarEnOferta(any(Instant.class), any(Pageable.class))).thenReturn(List.of());
         when(categoriaService.listar()).thenReturn(
-                List.of(new CategoriaResponse(9L, "Sin nada", "sin-nada", "d", null, null)));
+                List.of(new CategoriaResponse(9L, "Sin nada", "sin-nada", "d", null, null, null, 1)));
         when(repositorio.primerosPorCategoria(12)).thenReturn(List.of());
 
         assertThat(servicio.portada().porCategoria()).isEmpty();

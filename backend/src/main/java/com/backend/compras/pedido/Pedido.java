@@ -1,5 +1,7 @@
 package com.backend.compras.pedido;
 
+import org.hibernate.annotations.BatchSize;
+import jakarta.persistence.OrderBy;
 import java.time.Instant;
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -84,6 +86,13 @@ public class Pedido {
     @Builder.Default
     private List<DetallePedido> detalles = new ArrayList<>();
 
+    /** Una por tienda. Por lotes: se listan muchos pedidos y Hibernate no trae dos listas a la vez. */
+    @OneToMany(mappedBy = "pedido", cascade = CascadeType.ALL, orphanRemoval = true)
+    @BatchSize(size = 50)
+    @OrderBy("id")
+    @Builder.Default
+    private List<PedidoTienda> partes = new ArrayList<>();
+
     @PrePersist
     void alCrear() {
         if (creadoEn == null) {
@@ -91,9 +100,16 @@ public class Pedido {
         }
     }
 
-    public void agregarDetalle(DetallePedido detalle) {
+    public void agregarParte(PedidoTienda parte) {
+        partes.add(parte);
+        parte.setPedido(this);
+    }
+
+    public void agregarDetalle(PedidoTienda parte, DetallePedido detalle) {
         detalles.add(detalle);
         detalle.setPedido(this);
+        parte.getDetalles().add(detalle);
+        detalle.setParte(parte);
     }
 
     public void cambiarEstado(EstadoPedido siguiente) {

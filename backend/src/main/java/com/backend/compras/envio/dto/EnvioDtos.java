@@ -1,5 +1,10 @@
 package com.backend.compras.envio.dto;
 
+import java.util.List;
+import com.backend.compras.pedido.dto.PedidoDtos.PedidoResponse;
+import com.backend.compras.pedido.dto.PedidoDtos.DetalleResponse;
+import com.backend.compras.pedido.PedidoTienda;
+import java.math.BigDecimal;
 import java.time.Instant;
 
 import com.backend.compras.envio.Distancia;
@@ -13,9 +18,27 @@ public final class EnvioDtos {
     private EnvioDtos() {
     }
 
+    public record TarifaResponse(BigDecimal umbralGratis, BigDecimal costo) {
+    }
+
     public record EnvioResponse(
             Long id,
             Long pedidoId,
+            /** El mismo número que ve quien compró. */
+            String numeroPedido,
+            Instant fecha,
+
+            /* Quién lo envía y qué va dentro. Sin vendedor, la tienda madre. */
+            Long parteId,
+            Long propietarioId,
+            String tienda,
+            List<DetalleResponse> articulos,
+            BigDecimal subtotal,
+            BigDecimal costoEnvio,
+            boolean contraEntrega,
+            /** Lo que hay que cobrar en la puerta; cero si ya se pagó, se cobró o se canceló. */
+            BigDecimal aCobrar,
+
             String direccion,
             String referencia,
             String telefonoContacto,
@@ -59,9 +82,20 @@ public final class EnvioDtos {
         }
 
         public static EnvioResponse desde(Envio e, Distancia.Estimacion estimacion) {
+            PedidoTienda parte = e.getParte();
             return new EnvioResponse(
                     e.getId(),
                     e.getPedido().getId(),
+                    PedidoResponse.numeroDe(e.getPedido().getId()),
+                    parte.getCreadoEn(),
+                    parte.getId(),
+                    parte.getPropietarioId(),
+                    parte.getTiendaNombre(),
+                    parte.getDetalles().stream().map(DetalleResponse::desde).toList(),
+                    parte.getSubtotal(),
+                    parte.getCostoEnvio(),
+                    parte.isContraEntrega(),
+                    parte.isContraEntrega() && e.sigueEnCurso() ? parte.total() : BigDecimal.ZERO,
                     e.getDireccion(),
                     e.getReferencia(),
                     e.getTelefonoContacto(),

@@ -1,5 +1,6 @@
 package com.backend.compras.pedido.dto;
 
+import com.backend.compras.pedido.PedidoTienda;
 import java.time.Instant;
 import java.math.BigDecimal;
 import java.util.List;
@@ -21,7 +22,9 @@ public final class PedidoDtos {
             String imagen,
             Integer cantidad,
             BigDecimal precioUnitario,
-            BigDecimal total) {
+            BigDecimal total,
+            /** La tienda que lo vende: enlaza con {@link ParteResponse}. */
+            Long parteId) {
 
         public static DetalleResponse desde(DetallePedido d) {
             return new DetalleResponse(
@@ -30,7 +33,18 @@ public final class PedidoDtos {
                     d.getProductoImagen(),
                     d.getCantidad(),
                     d.getPrecioUnitario(),
-                    d.getTotal());
+                    d.getTotal(),
+                    d.getParte().getId());
+        }
+    }
+
+    /** Lo que vende y envía una tienda dentro del pedido. Sin vendedor, la tienda madre. */
+    public record ParteResponse(Long id, Long propietarioId, String tienda, BigDecimal subtotal,
+            BigDecimal costoEnvio) {
+
+        static ParteResponse desde(PedidoTienda p) {
+            return new ParteResponse(p.getId(), p.getPropietarioId(), p.getTiendaNombre(),
+                    p.getSubtotal(), p.getCostoEnvio());
         }
     }
 
@@ -55,7 +69,8 @@ public final class PedidoDtos {
             BigDecimal costoEnvio,
             BigDecimal total,
             String metodoPago,
-            List<DetalleResponse> detalles) {
+            List<DetalleResponse> detalles,
+            List<ParteResponse> partes) {
 
         public static PedidoResponse desde(Pedido p) {
             return new PedidoResponse(
@@ -68,7 +83,8 @@ public final class PedidoDtos {
                     p.getCostoEnvio(),
                     p.getTotal(),
                     p.getMetodoPago().getName(),
-                    p.getDetalles().stream().map(DetalleResponse::desde).toList());
+                    p.getDetalles().stream().map(DetalleResponse::desde).toList(),
+                    p.getPartes().stream().map(ParteResponse::desde).toList());
         }
 
         /**
@@ -76,7 +92,7 @@ public final class PedidoDtos {
          * construye la respuesta, para que el número que ve el comprador, el que
          * aparece en el panel y el que se diga por teléfono sean el mismo.
          */
-        static String numeroDe(Long id) {
+        public static String numeroDe(Long id) {
             return id == null ? "" : "SZ-%06d".formatted(id);
         }
     }

@@ -98,10 +98,10 @@ public final class ProductoDtos {
             /**
              * Las características, ya estructuradas.
              *
-             * <p>`specifications` sigue viajando con el mismo texto de siempre
-             * para no romper las pantallas actuales, pero es un DERIVADO de
-             * esta lista. Lo nuevo que se escriba debería leer de aquí: es lo
-             * único que permite filtrar y comparar.
+             * <p>`specifications` sigue viajando con el texto que se escribió en
+             * el panel, y de él salen estas filas al guardar. Lo nuevo que se
+             * escriba debería leer de aquí: es lo único que permite filtrar y
+             * comparar.
              */
             List<AtributoValor> atributos) {
 
@@ -298,7 +298,8 @@ public final class ProductoDtos {
      * `precio` ya llega efectivo (el de oferta si está vigente): `compras`
      * calcula el subtotal del carrito con este valor sin conocer descuentos.
      */
-    public record LineaPrecio(Long productoId, String nombre, String imageUrl, BigDecimal precio, Integer stock) {
+    public record LineaPrecio(Long productoId, String nombre, String imageUrl, BigDecimal precio, Integer stock,
+            /* Quién lo vende; null es la tienda madre. */ Long propietarioId) {
 
         public static LineaPrecio desde(Producto p) {
             return desde(p, Instant.now());
@@ -306,7 +307,8 @@ public final class ProductoDtos {
 
         public static LineaPrecio desde(Producto p, Instant ahora) {
             return new LineaPrecio(
-                    p.getId(), p.getName(), p.getImageUrl(), precioEfectivo(p, ahora), p.getStock());
+                    p.getId(), p.getName(), p.getImageUrl(), precioEfectivo(p, ahora), p.getStock(),
+                    p.getPropietarioId());
         }
     }
 

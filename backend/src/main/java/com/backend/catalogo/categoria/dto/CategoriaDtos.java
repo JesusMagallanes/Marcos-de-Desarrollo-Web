@@ -2,6 +2,7 @@ package com.backend.catalogo.categoria.dto;
 
 import com.backend.catalogo.categoria.Categoria;
 import com.backend.shared.validacion.Saneador;
+import com.backend.shared.validacion.UrlSegura;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -20,11 +21,15 @@ public final class CategoriaDtos {
             String description,
             String icono,
             /** Categoría que la contiene; null si es raíz del árbol. */
-            Long padreId) {
+            Long padreId,
+            String imagenUrl,
+            /** Productos publicados en ella y en todo lo que cuelga de ella. */
+            long totalProductos) {
 
-        public static CategoriaResponse desde(Categoria c) {
+        public static CategoriaResponse desde(Categoria c, long totalProductos) {
             return new CategoriaResponse(c.getId(), c.getName(), c.getSlug(), c.getDescription(),
-                    c.getIcono(), c.getPadre() == null ? null : c.getPadre().getId());
+                    c.getIcono(), c.getPadre() == null ? null : c.getPadre().getId(),
+                    c.getImagenUrl(), totalProductos);
         }
     }
 
@@ -44,6 +49,7 @@ public final class CategoriaDtos {
             @NotBlank @Size(max = 500) String description,
             @Size(max = 60)
             @Pattern(regexp = "^[a-z0-9-]*$", message = "El icono solo admite minúsculas, números y guiones") String icono,
+            @Size(max = 1000) @UrlSegura String imagenUrl,
             /** Dónde colgarla. Null la deja como raíz, que es lo que eran todas. */
             @Positive Long padreId) {
 
@@ -60,6 +66,7 @@ public final class CategoriaDtos {
             slug = Saneador.texto(slug);
             description = Saneador.textoMultilinea(description);
             icono = Saneador.textoONulo(icono);
+            imagenUrl = Saneador.textoONulo(imagenUrl);
         }
     }
 }

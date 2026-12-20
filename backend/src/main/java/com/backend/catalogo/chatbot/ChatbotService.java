@@ -31,6 +31,7 @@ public class ChatbotService {
     private final ProductoService productoService;
     private final CategoriaService categoriaService;
     private final AsistenteChat asistente;
+    private final InformacionTienda informacion;
 
     /** Acentos y diacríticos fuera: "envío" y "envio" son la misma intención. */
     private static final Pattern DIACRITICOS = Pattern.compile("\\p{M}+");
@@ -60,13 +61,13 @@ public class ChatbotService {
             return ofertas();
         }
         if (contiene(texto, "envio", "entrega", "delivery", "enviar")) {
-            return informativa(TEXTO_ENVIO, "envio");
+            return informativa(informacion.envio(), "envio");
         }
         if (contiene(texto, "pago", "pagar", "tarjeta", "yape", "plin", "transferencia", "cuota", "cuotas")) {
-            return informativa(TEXTO_PAGO, "pago");
+            return informativa(informacion.pago(), "pago");
         }
         if (contiene(texto, "contacto", "telefono", "whatsapp", "email", "correo", "atencion")) {
-            return informativa(TEXTO_CONTACTO, "contacto");
+            return informativa(informacion.contacto(), "contacto");
         }
 
         // La categoría va antes que el saludo: "hola, laptop" debe responder la
@@ -266,47 +267,4 @@ public class ChatbotService {
                 .replace(">", "&gt;")
                 .replace("\"", "&quot;");
     }
-
-    /**
-     * Envíos, pagos y contacto en texto plano, para el prompt del asistente.
-     *
-     * <p>Sale de los MISMOS textos que enseñan las reglas: si cambia el horario o
-     * el umbral de envío gratis se cambia en un sitio, y la IA y el chat por
-     * reglas no pueden contradecirse.
-     */
-    static String informacionTiendaEnTexto() {
-        return (TEXTO_ENVIO + "\n" + TEXTO_PAGO + "\n" + TEXTO_CONTACTO)
-                .replace("<br>", "\n")
-                .replaceAll("<[^>]+>", "")
-                // Los emojis de las reglas no aportan nada al modelo.
-                .replaceAll("[\\p{So}\\p{Cn}\\x{FE0F}]", "")
-                .replaceAll("[ ]{2,}", " ")
-                .replaceAll("\\n\\s*\\n+", "\n")
-                .trim();
-    }
-
-    private static final String TEXTO_ENVIO = """
-            🚚 <b>Información de envíos:</b><br><br>
-            📦 Envío gratis en compras mayores a <b>S/ 200</b><br>
-            ⏱️ Entrega en <b>1 a 3 días hábiles</b><br>
-            🌍 Cobertura: Lima Metropolitana y provincias<br>
-            📍 Puedes seguir tu pedido desde "Mis compras"
-            """;
-
-    private static final String TEXTO_PAGO = """
-            💳 <b>Métodos de pago:</b><br><br>
-            💳 Visa, Mastercard y American Express<br>
-            📱 Yape y Plin<br>
-            🏦 Transferencia bancaria<br>
-            💰 Pago contra entrega (Lima Metropolitana)<br><br>
-            🎁 Hasta <b>12 cuotas sin intereses</b> con tarjetas participantes
-            """;
-
-    private static final String TEXTO_CONTACTO = """
-            📞 <b>Contáctanos:</b><br><br>
-            📱 Teléfono: <b>+51 987 654 321</b><br>
-            💬 WhatsApp: <b>+51 987 654 321</b><br>
-            📧 Correo: <b>soporte@smartzone.com</b><br><br>
-            ⏰ Lunes a viernes de 9:00 a 18:00, sábados de 9:00 a 13:00
-            """;
 }

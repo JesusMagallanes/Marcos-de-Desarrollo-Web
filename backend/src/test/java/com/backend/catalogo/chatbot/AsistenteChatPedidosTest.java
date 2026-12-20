@@ -51,7 +51,7 @@ class AsistenteChatPedidosTest {
         interprete = mock(InterpreteBusqueda.class);
         compras = mock(ComprasDelCliente.class);
         asistente = new AsistenteChat(ia, new GuardiaPrompt(), interprete, mock(ProductoService.class),
-                compras, json);
+                compras, mock(InformacionTienda.class), json);
     }
 
     @Test
@@ -118,5 +118,17 @@ class AsistenteChatPedidosTest {
 
         assertThat(r.respuesta()).isEqualTo("Tu pedido SZ-000001 ya fue entregado.");
         assertThat(r.productos()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("un pedido de varias tiendas cuenta cada envío, no solo el último")
+    void variasTiendas() {
+        var resumen = asistente.resumenPedidos(new PedidosDelCliente(
+                List.of(Map.of("id", 7, "numero", "SZ-000007")),
+                List.of(Map.of("pedidoId", 7, "tienda", "SmartZone", "estadoEnvio", "ENTREGADO"),
+                        Map.of("pedidoId", 7, "tienda", "Renueva Tec", "estadoEnvio", "PENDIENTE"))));
+
+        assertThat(json.writeValueAsString(resumen))
+                .contains("SmartZone", "ENTREGADO", "Renueva Tec", "PENDIENTE");
     }
 }

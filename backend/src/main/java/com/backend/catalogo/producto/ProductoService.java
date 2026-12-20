@@ -16,6 +16,9 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.backend.catalogo.afiliada.TiendaAfiliada;
+import com.backend.catalogo.afiliada.TiendaAfiliadaRepository;
+import com.backend.catalogo.atributo.FichaTecnica;
 import com.backend.catalogo.categoria.CategoriaService;
 import com.backend.catalogo.marca.MarcaService;
 import com.backend.catalogo.producto.dto.ProductoDtos.AplicarDescuentoRequest;
@@ -59,6 +62,8 @@ public class ProductoService {
     private final MetricasSeguridad metricas;
     private final RegistroStock registroStock;
     private final ReservaStockRepository reservas;
+    private final FichaTecnica fichaTecnica;
+    private final TiendaAfiliadaRepository tiendas;
 
     /** Cuántas ofertas caben en el carrusel de la portada. */
     private static final int MAX_OFERTAS_PORTADA = 24;
@@ -116,7 +121,7 @@ public class ProductoService {
 
         Pageable pagina = PageRequest.of(page, size, filtro.comoSort());
         Page<Long> ids = repositorio.filtrar(
-                limpiar(texto), slug, filtro.precioMin(), filtro.precioMax(),
+                limpiar(texto), slug == null, rama(slug), filtro.precioMin(), filtro.precioMax(),
                 filtro.sinMarcas(), filtro.marcasParaConsulta(), filtro.soloDisponibles(),
                 filtro.numCodigos(), filtro.atributosParaConsulta(), pagina);
 
@@ -136,7 +141,7 @@ public class ProductoService {
     @Cacheable(cacheNames = CacheConfig.LISTADOS, key = "'f|' + #texto + '|' + #slug + '|' + #filtro")
     public Facetas facetas(String texto, String slug, FiltroProductos filtro) {
         List<Long> ids = repositorio.filtrarTodos(
-                limpiar(texto), slug, filtro.precioMin(), filtro.precioMax(),
+                limpiar(texto), slug == null, rama(slug), filtro.precioMin(), filtro.precioMax(),
                 filtro.sinMarcas(), filtro.marcasParaConsulta(), filtro.soloDisponibles(),
                 filtro.numCodigos(), filtro.atributosParaConsulta());
 
@@ -164,6 +169,11 @@ public class ProductoService {
 
         return new Facetas(ids.size(), repositorio.contarDisponibles(ids),
                 marcas, List.copyOf(porCodigo.values()));
+    }
+
+    /** La categoría pedida y sus descendientes; sin categoría, la consulta no mira la lista. */
+    private List<Long> rama(String slug) {
+        return slug == null ? List.of() : categoriaService.rama(slug);
     }
 
     /** Carga las entidades de la página conservando el orden que dio la base. */
@@ -235,8 +245,10 @@ public class ProductoService {
         return new PortadaResponse(aRespuestas(destacados), ofertas, bloques);
     }
 
-    // La ficha es la misma para todos y son cuatro viajes: un minuto en memoria.
-    @Cacheable(cacheNames = CacheConfig.LISTADOS, key = "'d|' + #id")
+    // La ficha es la misma para todos y son cuatro viajes: un minuto en memoria. Salvo la
+    // que aún no está aprobada, que solo la puede ver su dueño o el personal.
+    @Cacheable(cacheNames = CacheConfig.LISTADOS, key = "'d|' + #id",
+            unless = "!#result.estadoModeracion().esVisibleAlPublico()")
     public ProductoResponse obtener(Long id) {
         Producto producto = repositorio.buscarConRelaciones(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Producto " + id + " no encontrado"));
@@ -245,12 +257,24 @@ public class ProductoService {
         return aRespuesta(producto, Instant.now(), resumen);
     }
 
+    /** Lo que un vendedor tiene a la venta, para la página de su tienda. */
+    public PaginaResponse<ProductoResponse> deVendedor(Long propietarioId,
+            FiltroProductos.Orden orden, int page, int size) {
+        FiltroProductos filtro = new FiltroProductos(null, null, null, null, false, orden);
+        Page<Long> ids = repositorio.idsEnVentaDe(propietarioId,
+                PageRequest.of(page, size, filtro.comoSort()));
+        return new PaginaResponse<>(enOrden(ids.getContent()), ids.getNumber(), ids.getSize(),
+                ids.getTotalElements(), ids.getTotalPages());
+    }
+
     public PaginaResponse<ProductoResponse> listarPorCategoria(String slug, int page, int size) {
-        // Valida que la categoría exista para poder responder 404 en vez de una página vacía.
-        categoriaService.obtenerPorSlug(slug);
+        List<Long> rama = categoriaService.rama(slug);
+        if (rama.isEmpty()) {
+            throw new RecursoNoEncontradoException("Categoría '" + slug + "' no encontrada");
+        }
 
         // Paso 1: paginar por IDs (sin JOIN FETCH de imágenes, que rompe LIMIT/OFFSET).
-        Page<Producto> pagina = repositorio.listarPorCategoriaSlug(slug, PageRequest.of(page, size));
+        Page<Producto> pagina = repositorio.listarPorCategorias(rama, PageRequest.of(page, size));
 
         // Paso 2: cargar las entidades completas con galería de imágenes.
         List<Long> ids = pagina.getContent().stream().map(Producto::getId).toList();
@@ -364,7 +388,8 @@ public class ProductoService {
      * lista) no cambia, para poder mostrar el "antes" en la tienda.
      */
     @Transactional
-    @CacheEvict(cacheNames = {CacheConfig.PORTADA, CacheConfig.LISTADOS}, allEntries = true)
+    @CacheEvict(cacheNames = {CacheConfig.PORTADA, CacheConfig.LISTADOS, CacheConfig.CATEGORIAS,
+            CacheConfig.MARCAS}, allEntries = true)
     public List<ProductoResponse> aplicarDescuento(AplicarDescuentoRequest dto) {
         if (dto.fin().isBefore(dto.inicio())) {
             throw new ConflictoException("La fecha de fin debe ser posterior a la de inicio");
@@ -408,7 +433,8 @@ public class ProductoService {
 
     /** Quita el descuento del lote indicado; el precio de lista queda vigente. */
     @Transactional
-    @CacheEvict(cacheNames = {CacheConfig.PORTADA, CacheConfig.LISTADOS}, allEntries = true)
+    @CacheEvict(cacheNames = {CacheConfig.PORTADA, CacheConfig.LISTADOS, CacheConfig.CATEGORIAS,
+            CacheConfig.MARCAS}, allEntries = true)
     public List<ProductoResponse> quitarDescuento(List<Long> productoIds) {
         List<Producto> productos = repositorio.findAllById(productoIds);
         for (Producto p : productos) {
@@ -426,7 +452,8 @@ public class ProductoService {
      * Para el alta de un colaborador está {@link #crearComoColaborador}.
      */
     @Transactional
-    @CacheEvict(cacheNames = {CacheConfig.PORTADA, CacheConfig.LISTADOS}, allEntries = true)
+    @CacheEvict(cacheNames = {CacheConfig.PORTADA, CacheConfig.LISTADOS, CacheConfig.CATEGORIAS,
+            CacheConfig.MARCAS}, allEntries = true)
     public ProductoResponse crear(ProductoRequest dto, Long usuarioId) {
         Producto producto = Producto.builder()
                 .name(dto.name())
@@ -438,12 +465,14 @@ public class ProductoService {
                 .marca(dto.marcaId() != null ? marcaService.buscar(dto.marcaId()) : null)
                 .build();
         aplicarImagenes(producto, dto.imagenes());
+        fichaTecnica.aplicar(producto);
 
         return ProductoResponse.desde(guardarNuevo(producto, usuarioId));
     }
 
     @Transactional
-    @CacheEvict(cacheNames = {CacheConfig.PORTADA, CacheConfig.LISTADOS}, allEntries = true)
+    @CacheEvict(cacheNames = {CacheConfig.PORTADA, CacheConfig.LISTADOS, CacheConfig.CATEGORIAS,
+            CacheConfig.MARCAS}, allEntries = true)
     public ProductoResponse actualizar(Long id, ProductoRequest dto) {
         Producto producto = repositorio.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Producto " + id + " no encontrado"));
@@ -455,6 +484,7 @@ public class ProductoService {
         producto.setCategoria(categoriaService.buscar(dto.categoriaId()));
         producto.setMarca(dto.marcaId() != null ? marcaService.buscar(dto.marcaId()) : null);
         aplicarImagenes(producto, dto.imagenes());
+        fichaTecnica.aplicar(producto);
 
         return ProductoResponse.desde(repositorio.save(producto));
     }
@@ -488,8 +518,10 @@ public class ProductoService {
      * publica en la tienda sin que lo mire una persona.
      */
     @Transactional
-    @CacheEvict(cacheNames = {CacheConfig.PORTADA, CacheConfig.LISTADOS}, allEntries = true)
+    @CacheEvict(cacheNames = {CacheConfig.PORTADA, CacheConfig.LISTADOS, CacheConfig.CATEGORIAS,
+            CacheConfig.MARCAS}, allEntries = true)
     public ProductoResponse crearComoColaborador(Long propietarioId, ProductoRequest dto) {
+        exigirTiendaActiva(propietarioId);
         if (repositorio.countByPropietarioId(propietarioId) >= MAXIMO_POR_COLABORADOR) {
             throw new ConflictoException(
                     "Has alcanzado el máximo de %d productos. Elimina alguno para publicar otro."
@@ -508,6 +540,7 @@ public class ProductoService {
                 .build();
         producto.enviarAModeracion();
         aplicarImagenes(producto, dto.imagenes());
+        fichaTecnica.aplicar(producto);
 
         log.info("Producto de colaborador {} enviado a moderación", propietarioId);
         return ProductoResponse.desde(guardarNuevo(producto, propietarioId));
@@ -527,9 +560,11 @@ public class ProductoService {
      * después por otra cosa.
      */
     @Transactional
-    @CacheEvict(cacheNames = {CacheConfig.PORTADA, CacheConfig.LISTADOS}, allEntries = true)
+    @CacheEvict(cacheNames = {CacheConfig.PORTADA, CacheConfig.LISTADOS, CacheConfig.CATEGORIAS,
+            CacheConfig.MARCAS}, allEntries = true)
     public ProductoResponse actualizarComoColaborador(Long id, Long propietarioId, ProductoRequest dto) {
         Producto producto = exigirPropio(id, propietarioId);
+        exigirTiendaActiva(propietarioId);
 
         producto.setName(dto.name());
         producto.setDescription(dto.description());
@@ -538,13 +573,15 @@ public class ProductoService {
         producto.setCategoria(categoriaService.buscar(dto.categoriaId()));
         producto.setMarca(dto.marcaId() != null ? marcaService.buscar(dto.marcaId()) : null);
         aplicarImagenes(producto, dto.imagenes());
+        fichaTecnica.aplicar(producto);
         producto.enviarAModeracion();
 
         return ProductoResponse.desde(repositorio.save(producto));
     }
 
     @Transactional
-    @CacheEvict(cacheNames = {CacheConfig.PORTADA, CacheConfig.LISTADOS}, allEntries = true)
+    @CacheEvict(cacheNames = {CacheConfig.PORTADA, CacheConfig.LISTADOS, CacheConfig.CATEGORIAS,
+            CacheConfig.MARCAS}, allEntries = true)
     public void eliminarComoColaborador(Long id, Long propietarioId) {
         Producto producto = exigirPropio(id, propietarioId);
         exigirSinVentas(id);
@@ -552,9 +589,15 @@ public class ProductoService {
     }
 
     @Transactional
-    @CacheEvict(cacheNames = {CacheConfig.PORTADA, CacheConfig.LISTADOS}, allEntries = true)
+    @CacheEvict(cacheNames = {CacheConfig.PORTADA, CacheConfig.LISTADOS, CacheConfig.CATEGORIAS,
+            CacheConfig.MARCAS}, allEntries = true)
     public ProductoResponse aprobarModeracion(Long id, Long moderadorId) {
         Producto producto = buscarParaModerar(id);
+        // Aprobarlo lo pondría a la venta en una tienda que se retiró.
+        if (tiendas.findByPropietarioId(producto.getPropietarioId())
+                .filter(t -> !t.estaActiva()).isPresent()) {
+            throw new ConflictoException("La tienda de este vendedor está suspendida");
+        }
         producto.aprobarModeracion(moderadorId);
         log.info("Producto {} aprobado por {}", id, moderadorId);
         metricas.moderacionProducto("aprobado");
@@ -562,7 +605,8 @@ public class ProductoService {
     }
 
     @Transactional
-    @CacheEvict(cacheNames = {CacheConfig.PORTADA, CacheConfig.LISTADOS}, allEntries = true)
+    @CacheEvict(cacheNames = {CacheConfig.PORTADA, CacheConfig.LISTADOS, CacheConfig.CATEGORIAS,
+            CacheConfig.MARCAS}, allEntries = true)
     public ProductoResponse rechazarModeracion(Long id, Long moderadorId, String motivo) {
         Producto producto = buscarParaModerar(id);
         producto.rechazarModeracion(moderadorId, motivo);
@@ -588,6 +632,15 @@ public class ProductoService {
             throw new RecursoNoEncontradoException("Producto " + id + " no encontrado");
         }
         return producto;
+    }
+
+    /** Quien compra tiene que poder ver a quién le compra: sin tienda no se publica. */
+    private void exigirTiendaActiva(Long propietarioId) {
+        TiendaAfiliada tienda = tiendas.findByPropietarioId(propietarioId)
+                .orElseThrow(() -> new ConflictoException("Primero crea tu tienda en «Mi tienda»"));
+        if (!tienda.estaActiva()) {
+            throw new ConflictoException("Tu tienda está suspendida y no puede publicar ni editar productos");
+        }
     }
 
     private Producto buscarParaModerar(Long id) {
@@ -639,7 +692,8 @@ public class ProductoService {
     }
 
     @Transactional
-    @CacheEvict(cacheNames = {CacheConfig.PORTADA, CacheConfig.LISTADOS}, allEntries = true)
+    @CacheEvict(cacheNames = {CacheConfig.PORTADA, CacheConfig.LISTADOS, CacheConfig.CATEGORIAS,
+            CacheConfig.MARCAS}, allEntries = true)
     public void eliminar(Long id) {
         if (!repositorio.existsById(id)) {
             throw new RecursoNoEncontradoException("Producto " + id + " no encontrado");

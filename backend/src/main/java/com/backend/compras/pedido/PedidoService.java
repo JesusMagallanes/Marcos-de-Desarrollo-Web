@@ -1,5 +1,10 @@
 package com.backend.compras.pedido;
 
+import java.util.Map;
+import java.util.HashMap;
+import java.time.Instant;
+import com.backend.compras.envio.SeguimientoEnvios;
+import com.backend.compras.carrito.dto.CarritoDtos.GrupoTienda;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -34,6 +39,7 @@ public class PedidoService {
     private final EnvioRepository envioRepositorio;
     private final CatalogoInterno catalogo;
     private final TransactionTemplate transaccion;
+    private final SeguimientoEnvios seguimiento;
 
     /**
      * «Mis compras»: lo que este usuario compró, no todo lo que empezó.
@@ -101,6 +107,22 @@ public class PedidoService {
                 .total(resumen.total())
                 .build();
 
+        Instant ahora = Instant.now();
+        pedido.setCreadoEn(ahora);
+        Map<Long, PedidoTienda> partes = new HashMap<>();
+        for (GrupoTienda grupo : resumen.tiendas()) {
+            PedidoTienda parte = PedidoTienda.builder()
+                    .propietarioId(grupo.propietarioId())
+                    .tiendaNombre(grupo.tienda())
+                    .subtotal(grupo.subtotal())
+                    .costoEnvio(grupo.costoEnvio())
+                    .contraEntrega(!metodoPago.esMercadoPago())
+                    .creadoEn(ahora)
+                    .build();
+            pedido.agregarParte(parte);
+            partes.put(grupo.propietarioId(), parte);
+        }
+
         // Los precios ya vienen resueltos por la saga; se copian a la línea de
         // pedido para que el histórico no dependa de catálogo.
         for (ItemResponse item : resumen.items()) {
@@ -112,7 +134,7 @@ public class PedidoService {
                     .precioUnitario(item.precio())
                     .build();
             detalle.calcularTotal();
-            pedido.agregarDetalle(detalle);
+            pedido.agregarDetalle(partes.get(item.propietarioId()), detalle);
         }
 
         Pedido guardado = pedidoRepositorio.save(pedido);
@@ -121,22 +143,10 @@ public class PedidoService {
         return guardado;
     }
 
-    /**
-     * Cambio de estado manual desde el panel. Cancelar devuelve las unidades a la
-     * venta, en la misma transacción: o las dos cosas o ninguna.
-     */
+    /** Cambio manual desde el panel: el pedido y todos sus envíos a la vez. */
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public PedidoResponse cambiarEstado(Long id, EstadoPedido nuevoEstado) {
-        return comoSistema(() -> {
-            Pedido pedido = pedidoRepositorio.buscarConDetalles(id)
-                    .orElseThrow(() -> new RecursoNoEncontradoException("Pedido " + id + " no encontrado"));
-
-            pedido.cambiarEstado(nuevoEstado);
-            if (nuevoEstado == EstadoPedido.CANCELADO) {
-                devolverStock(pedido);
-            }
-            return PedidoResponse.desde(pedidoRepositorio.save(pedido));
-        });
+        return seguimiento.cambiarPedido(id, nuevoEstado);
     }
 
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
@@ -147,7 +157,7 @@ public class PedidoService {
 
             // No permitir borrar si tiene envío asociado: ON DELETE CASCADE lo
             // borraría silenciosamente y se perdería el seguimiento del reparto.
-            if (envioRepositorio.findByPedidoId(id).isPresent()) {
+            if (envioRepositorio.existsByPedidoId(id)) {
                 throw new ConflictoException(
                         "No se puede eliminar el pedido porque tiene un envío asociado");
             }

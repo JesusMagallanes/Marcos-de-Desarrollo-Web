@@ -46,7 +46,8 @@ class AsistenteChatTest {
     void preparar() {
         ia = mock(ClienteIa.class);
         asistente = new AsistenteChat(ia, new GuardiaPrompt(), mock(InterpreteBusqueda.class),
-                mock(ProductoService.class), mock(ComprasDelCliente.class), json);
+                mock(ProductoService.class), mock(ComprasDelCliente.class),
+                mock(InformacionTienda.class), json);
     }
 
     private static ProductoResponse producto(long id, String nombre) {
@@ -101,13 +102,5 @@ class AsistenteChatTest {
         assertThat(chat).isPresent();
         assertThat(chat.get().productos()).isEmpty();
         verify(ia, never()).json(any(), any(), any(), anyInt());
-    }
-
-    @Test
-    @DisplayName("la información de la tienda llega al modelo en texto, sin HTML ni emojis")
-    void informacionEnTexto() {
-        String info = ChatbotService.informacionTiendaEnTexto();
-
-        assertThat(info).contains("S/ 200").contains("Yape").doesNotContain("<b>").doesNotContain("🚚");
     }
 }
