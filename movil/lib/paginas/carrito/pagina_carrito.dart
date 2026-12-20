@@ -254,11 +254,22 @@ class _PieCarrito extends StatelessWidget {
               valor: soles(carrito.subtotal),
             ),
             const SizedBox(height: 6),
-            _FilaResumen(
-              etiqueta: 'Envío a domicilio',
-              valor: carrito.envioGratis ? 'GRATIS' : soles(carrito.costoEnvio),
-              valorVerde: carrito.envioGratis,
-            ),
+            // Con varias tiendas, cada una cobra y manda su propio paquete.
+            if (carrito.tiendas.length > 1)
+              for (final (i, t) in carrito.tiendas.indexed) ...[
+                if (i > 0) const SizedBox(height: 6),
+                _FilaResumen(
+                  etiqueta: 'Envío de ${t.tienda}',
+                  valor: t.costoEnvio <= 0 ? 'GRATIS' : soles(t.costoEnvio),
+                  valorVerde: t.costoEnvio <= 0,
+                ),
+              ]
+            else
+              _FilaResumen(
+                etiqueta: 'Envío a domicilio',
+                valor: carrito.envioGratis ? 'GRATIS' : soles(carrito.costoEnvio),
+                valorVerde: carrito.envioGratis,
+              ),
             if (carrito.cuponCodigo != null && carrito.cuponCodigo!.isNotEmpty) ...[
               const SizedBox(height: 6),
               _FilaResumen(

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartzone_movil/nucleo/api/error_api.dart';
 import 'package:smartzone_movil/nucleo/modelos/carrito.dart';
+import 'package:smartzone_movil/nucleo/modelos/pedido.dart';
 import 'package:smartzone_movil/nucleo/modelos/producto.dart';
 import 'package:smartzone_movil/widgets/formatos.dart';
 
@@ -121,6 +122,52 @@ void main() {
       expect(ErrorApi.desdeJson(401, const {}).noAutenticado, isTrue);
       expect(ErrorApi.desdeJson(403, const {}).sinPermiso, isTrue);
       expect(ErrorApi.desdeJson(429, const {}).demasiadasPeticiones, isTrue);
+    });
+  });
+
+  group('compras a varias tiendas', () {
+    Map<String, dynamic> envio(String estado, double aCobrar) => {
+          'id': 3,
+          'pedidoId': 7,
+          'tienda': 'Renueva Tec',
+          'articulos': [
+            {'productoId': 4, 'productoNombre': 'Mouse', 'cantidad': 2},
+          ],
+          'costoEnvio': 12,
+          'aCobrar': aCobrar,
+          'estadoEnvio': estado,
+        };
+
+    test('cada envío dice de qué tienda es, qué lleva y cuánto se paga al recibir', () {
+      final e = Envio.desdeJson(envio('PENDIENTE', 112));
+
+      expect(e.tienda, 'Renueva Tec');
+      expect(e.contenido, '2 × Mouse');
+      expect(e.aCobrar, 112);
+      expect(e.etiquetaEstado, 'Preparando');
+    });
+
+    test('un envío cancelado no se enseña como si se estuviera preparando', () {
+      final e = Envio.desdeJson(envio('CANCELADO', 0));
+
+      expect(e.cancelado, isTrue);
+      expect(e.etiquetaEstado, 'Cancelado');
+    });
+
+    test('el carrito trae el envío de cada tienda', () {
+      final c = Carrito.desdeJson({
+        'items': const [],
+        'subtotal': 200,
+        'costoEnvio': 12,
+        'total': 212,
+        'tiendas': [
+          {'tienda': 'SmartZone', 'costoEnvio': 0},
+          {'tienda': 'Renueva Tec', 'costoEnvio': 12},
+        ],
+      });
+
+      expect(c.tiendas.map((t) => (t.tienda, t.costoEnvio)),
+          [('SmartZone', 0.0), ('Renueva Tec', 12.0)]);
     });
   });
 

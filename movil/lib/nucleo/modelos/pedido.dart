@@ -87,10 +87,16 @@ class Pedido {
       );
 }
 
-/// Envío asociado a un pedido. La logística es un estado distinto del pago.
+/// El envío de una tienda dentro de un pedido: cada una manda el suyo.
 class Envio {
   final int id;
   final int pedidoId;
+  final String tienda;
+  final List<DetallePedido> articulos;
+  final double costoEnvio;
+
+  /// Lo que se paga en efectivo al recibirlo; 0 si ya está pagado.
+  final double aCobrar;
   final String direccion;
   final String? referencia;
   final String? telefonoContacto;
@@ -112,6 +118,10 @@ class Envio {
   const Envio({
     required this.id,
     required this.pedidoId,
+    required this.tienda,
+    required this.articulos,
+    required this.costoEnvio,
+    required this.aCobrar,
     required this.direccion,
     required this.referencia,
     required this.telefonoContacto,
@@ -131,8 +141,13 @@ class Envio {
     required this.distanciaEsEstimada,
   });
 
+  bool get cancelado => estadoEnvio == 'CANCELADO';
+  String get contenido => articulos.map((a) => '${a.cantidad} × ${a.nombre}').join(', ');
+
   String get etiquetaEstado {
     switch (estadoEnvio) {
+      case 'CANCELADO':
+        return 'Cancelado';
       case 'EN_TRANSITO':
         return 'En reparto';
       case 'ENTREGADO':
@@ -145,6 +160,12 @@ class Envio {
   factory Envio.desdeJson(Map<String, dynamic> j) => Envio(
         id: (j['id'] as num).toInt(),
         pedidoId: (j['pedidoId'] as num).toInt(),
+        tienda: (j['tienda'] ?? '') as String,
+        articulos: ((j['articulos'] as List?) ?? const [])
+            .map((e) => DetallePedido.desdeJson(e as Map<String, dynamic>))
+            .toList(),
+        costoEnvio: _aDouble(j['costoEnvio']),
+        aCobrar: _aDouble(j['aCobrar']),
         direccion: (j['direccion'] ?? '') as String,
         referencia: j['referencia'] as String?,
         telefonoContacto: j['telefonoContacto'] as String?,

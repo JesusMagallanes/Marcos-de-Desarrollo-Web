@@ -3,7 +3,7 @@ import '../modelos/direccion.dart';
 import '../modelos/metodo_pago.dart';
 import '../modelos/pedido.dart';
 
-/// Lecturas del microservicio de compras y escritura de la dirección del perfil.
+/// Lecturas del módulo de compras y escritura de la dirección del perfil.
 ///
 /// No guarda copias de los pedidos: cada pantalla pide los suyos al backend para
 /// que los estados nunca se queden congelados en el móvil.

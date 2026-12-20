@@ -25,8 +25,8 @@ class PaginaDetallePedido extends StatefulWidget {
 }
 
 class _PaginaDetallePedidoEstado extends State<PaginaDetallePedido> {
-  late final Future<Pedido> _pedido;
-  late final Future<List<Envio>> _envios;
+  late Future<Pedido> _pedido;
+  late Future<List<Envio>> _envios;
 
   @override
   void initState() {
@@ -96,17 +96,18 @@ class _PaginaDetallePedidoEstado extends State<PaginaDetallePedido> {
                           if (estadoEnvios.connectionState == ConnectionState.waiting) {
                             return const _TarjetaCargando(titulo: 'Seguimiento');
                           }
-                          final envios = estadoEnvios.data ?? const <Envio>[];
-                          Envio? envio;
-                          for (final e in envios) {
-                            if (e.pedidoId == pedido.id) {
-                              envio = e;
-                              break;
-                            }
-                          }
-                          return envio == null
-                              ? const _SeguimientoSinDatos()
-                              : _Seguimiento(envio: envio);
+                          final envios = (estadoEnvios.data ?? const <Envio>[])
+                              .where((e) => e.pedidoId == pedido.id)
+                              .toList();
+                          if (envios.isEmpty) return const _SeguimientoSinDatos();
+                          return Column(
+                            children: [
+                              for (final (i, envio) in envios.indexed) ...[
+                                if (i > 0) const SizedBox(height: 10),
+                                _Seguimiento(envio: envio),
+                              ],
+                            ],
+                          );
                         },
                       ),
                       const SizedBox(height: 14),
@@ -350,20 +351,31 @@ class _Seguimiento extends StatelessWidget {
                 const Icon(Icons.local_shipping_outlined,
                     size: 18, color: Paleta.verdeOscuro),
                 const SizedBox(width: 8),
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'Seguimiento de entrega',
-                    style: TextStyle(
+                    'Envía ${envio.tienda}',
+                    style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: Paleta.textoPrimario,
                     ),
                   ),
                 ),
-                ChipEstado(etiqueta: envio.etiquetaEstado),
+                ChipEstado(
+                  etiqueta: envio.etiquetaEstado,
+                  fondo: envio.cancelado ? const Color(0xFFFFE7E7) : null,
+                  colorTexto: envio.cancelado ? Paleta.rojo : null,
+                ),
               ],
             ),
             const SizedBox(height: 12),
+            if (envio.contenido.isNotEmpty)
+              _Fila(icono: Icons.inventory_2_outlined, texto: envio.contenido),
+            if (envio.aCobrar > 0)
+              _Fila(
+                icono: Icons.payments_outlined,
+                texto: 'Pagas ${soles(envio.aCobrar)} en efectivo al recibirlo',
+              ),
             _Fila(
               icono: Icons.place_outlined,
               texto: envio.direccion.isEmpty ? 'Dirección no registrada' : envio.direccion,

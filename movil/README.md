@@ -20,7 +20,7 @@ movil/lib/
 Primero el backend, que es de donde salen los datos:
 
 ```bash
-docker compose --profile neon up -d      # desde la raíz del repositorio
+docker compose up -d      # desde la raíz del repositorio
 ```
 
 Y después la app:

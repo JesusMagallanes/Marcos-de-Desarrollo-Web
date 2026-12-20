@@ -33,6 +33,19 @@ class ItemCarrito {
       );
 }
 
+/// Lo que cobra por enviar cada tienda del carrito: cada una manda su paquete.
+class EnvioDeTienda {
+  final String tienda;
+  final double costoEnvio;
+
+  const EnvioDeTienda({required this.tienda, required this.costoEnvio});
+
+  factory EnvioDeTienda.desdeJson(Map<String, dynamic> j) => EnvioDeTienda(
+        tienda: (j['tienda'] ?? '') as String,
+        costoEnvio: _aDouble(j['costoEnvio']),
+      );
+}
+
 /// El backend devuelve el carrito completo tras CADA operación, así que no
 /// hace falta pedirlo otra vez después de añadir o quitar.
 class Carrito {
@@ -40,6 +53,7 @@ class Carrito {
   final double subtotal;
   final double costoEnvio;
   final double total;
+  final List<EnvioDeTienda> tiendas;
 
   /// El backend todavía no expone cupones. Estos dos campos se leen si algún
   /// día llegan en la respuesta, pero nunca se inventan en el cliente.
@@ -51,6 +65,7 @@ class Carrito {
     required this.subtotal,
     this.costoEnvio = 0,
     this.total = 0,
+    this.tiendas = const [],
     this.cuponCodigo,
     this.descuento = 0,
   });
@@ -60,6 +75,7 @@ class Carrito {
         subtotal = 0,
         costoEnvio = 0,
         total = 0,
+        tiendas = const [],
         cuponCodigo = null,
         descuento = 0;
 
@@ -74,6 +90,9 @@ class Carrito {
         subtotal: _aDouble(j['subtotal']),
         costoEnvio: _aDouble(j['costoEnvio']),
         total: _aDouble(j['total']),
+        tiendas: ((j['tiendas'] as List?) ?? const [])
+            .map((e) => EnvioDeTienda.desdeJson(e as Map<String, dynamic>))
+            .toList(),
         cuponCodigo: j['cuponCodigo'] as String?,
         descuento: _aDouble(j['descuento']),
       );
